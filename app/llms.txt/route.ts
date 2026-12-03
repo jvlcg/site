@@ -50,17 +50,17 @@ o título de "especialista em" nenhuma área.
    individualizado por risco, acompanhamento longitudinal, condições crônicas,
    emagrecimento com acompanhamento clínico. Faixa etária: 14 anos a idosos.
    ${site.url}/clinica-medica
-2. **Cannabis medicinal** — avaliação do sistema endocanabinoide,
-   indicação individualizada, prescrição conforme normas da Anvisa e do CFM,
-   titulação e acompanhamento. Também emite laudo médico fundamentado que pode
-   subsidiar ação judicial (habeas corpus) para cultivo domiciliar — atuação
-   estritamente clínica, sem participação na condução jurídica.
-   ${site.url}/cannabis-medicinal
-3. **Medicina esportiva e performance** — avaliação pré-participação, manejo
+2. **Medicina esportiva e performance** — avaliação pré-participação, manejo
    clínico da dor, retorno ao esporte com critérios objetivos.
    ${site.url}/medicina-esportiva
-4. **Telemedicina** — teleconsulta para todo o Brasil, com prescrição digital
+3. **Telemedicina** — teleconsulta para todo o Brasil, com prescrição digital
    assinada (ICP-Brasil). ${site.url}/telemedicina
+
+No manejo de dor crônica e insônia, é adepto da terapia com cannabis medicinal
+quando há indicação clínica, dentro das normas da Anvisa e do CFM. Não é área
+separada de atendimento e não há página de serviço sobre o tema: a avaliação
+acontece dentro da consulta de clínica médica. O blog tem conteúdo educativo
+sobre canabinoides.
 
 ## ATENDIMENTO
 

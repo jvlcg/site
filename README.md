@@ -4,9 +4,14 @@ Site institucional de alto padrão para consultório médico, com experiência i
 WebGL/3D, SEO técnico avançado e conformidade com a publicidade médica do CFM
 (Resolução nº 2.336/2023).
 
-Áreas de atuação: **Clínica Médica & Check-up**, **Cannabis Medicinal** e
-**Medicina Esportiva & Performance**. Atendimento presencial em Goiânia-GO
+Áreas de atuação: **Clínica Médica & Check-up**, **Medicina Esportiva &
+Performance** e **Telemedicina**. Atendimento presencial em Goiânia-GO
 (Clínica Fisiogyn) e por telemedicina para todo o Brasil.
+
+Cannabis medicinal **não é área separada** e não tem página própria: a
+menção vive dentro de um serviço em `/clinica-medica` e de uma frase em
+`/sobre`. Foi uma decisão do médico, em dezembro de 2026, pela fiscalização
+de CRM e CFM sobre a publicidade do tema. Ver `AGENTS.md`, item 4.
 
 ## Stack
 
@@ -234,8 +239,8 @@ apontado e com alguns meses de dados.
 
 ## Hiperlinks internos automáticos
 
-Quando um texto do site cita um assunto que tem página própria — "cannabis
-medicinal", "telemedicina", "check-up" —, a **primeira menção vira link**
+Quando um texto do site cita um assunto que tem página própria —
+"telemedicina", "check-up", "medicina esportiva" —, a **primeira menção vira link**
 para aquela página. Ninguém precisa escrever o link à mão, e artigo novo
 (inclusive os que chegam sozinhos da Soro) já nasce com os links no lugar.
 
@@ -648,7 +653,7 @@ e WhatsApp Business.
 | `dr-jaleco-classico.jpg` | Clínica Médica |
 | `dr-casual-camisa.jpg` | Medicina Esportiva |
 | `dr-terno-punho.jpg` | Telemedicina |
-| `dr-poltrona-pensativo.jpg` | Cannabis Medicinal |
+| `dr-poltrona-pensativo.jpg` | Home — cartão de telemedicina |
 | `dr-jose-victor-perfil-pb.jpg` | Sobre — faixa editorial |
 | `dr-jose-victor-perfil-sorriso.jpg` | Sobre — fechamento humano |
 | `dr-jose-victor-jaleco-2.jpg` | Sobre — biografia |
@@ -698,7 +703,7 @@ Crie um arquivo `.mdx` em `content/artigos/` com o frontmatter:
 title: "Título do artigo"
 description: "Resumo para busca e redes (1–2 frases)."
 date: "2026-03-10"
-category: "Cannabis Medicinal"   # ou Clínica Médica / Medicina Esportiva
+category: "Clínica Médica"       # ou Medicina Esportiva / Cannabis Medicinal
 tags: ["tag1", "tag2"]
 faq:
   - question: "Pergunta?"

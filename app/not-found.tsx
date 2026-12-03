@@ -33,7 +33,7 @@ export const metadata = {
 };
 
 /** Os quatro destinos que resolvem a maioria das visitas perdidas. */
-const ATALHOS = ["/contato", "/cannabis-medicinal", "/blog", "/consultorio"]
+const ATALHOS = ["/contato", "/clinica-medica", "/blog", "/consultorio"]
   .map((href) => PAGINAS_FIXAS.find((p) => p.href === href))
   .filter((p): p is NonNullable<typeof p> => Boolean(p));
 
@@ -67,7 +67,7 @@ export default function NotFound() {
           <span>
             <span className="font-medium">Buscar por assunto</span>
             <span className="mt-0.5 block text-sm text-muted">
-              Insônia, canabidiol, telemedicina, check-up…
+              Insônia, dor crônica, telemedicina, check-up…
             </span>
           </span>
         </Link>

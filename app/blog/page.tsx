@@ -9,7 +9,7 @@ import { JsonLd, breadcrumbSchema } from "@/lib/schema";
 export const metadata: Metadata = {
   title: "Artigos de educação em saúde",
   description:
-    "Conteúdo médico educativo sobre cannabis medicinal, clínica médica, check-up e medicina esportiva, escrito pelo Dr. José Victor (CRM-GO 38508).",
+    "Conteúdo médico educativo sobre clínica médica, check-up, sono e medicina esportiva, escrito pelo Dr. José Victor (CRM-GO 38508).",
   alternates: { canonical: "/blog" },
 };
 

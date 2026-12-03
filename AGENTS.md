@@ -61,10 +61,10 @@ Artigos sem `origem: soro` são escritos à mão e o sync nunca os toca.
 | parece | é |
 |---|---|
 | `alt=""` nas capas de aula (`components/cursos/Capa.tsx`) | **correto.** A imagem fica ao lado do próprio título; com texto alternativo o leitor de tela anunciaria a mesma frase duas vezes |
-| a cena 3D dos heróis só monta depois que o visitante mexe o mouse, rola ou toca | **é o portão que sustenta o site.** `components/three/` não é código morto: `ThreeScene` está em `app/page.tsx`, `/cannabis-medicinal` e `PageHero`. Montada de imediato, ela leva o bloqueio da thread principal de 163 ms para **12.518 ms** — praticamente todo o custo do site. Adiar só para depois do `load` já foi tentado: o desktop caiu de 97 para 59. Até o gesto, o que aparece é o degradê animado de `lib/fundos.ts` |
+| a cena 3D dos heróis só monta depois que o visitante mexe o mouse, rola ou toca | **é o portão que sustenta o site.** `components/three/` não é código morto: `ThreeScene` está em `app/page.tsx` e no `PageHero` (também estava na antiga página de cannabis medicinal, removida). Montada de imediato, ela leva o bloqueio da thread principal de 163 ms para **12.518 ms** — praticamente todo o custo do site. Adiar só para depois do `load` já foi tentado: o desktop caiu de 97 para 59. Até o gesto, o que aparece é o degradê animado de `lib/fundos.ts` |
 | nenhum `filter: blur()` nas camadas de fundo | **medido.** Três desfoques de tela cheia custaram 16 pontos de Lighthouse (97→81 desktop, 78→63 celular) |
 | títulos de artigo acima de 60 caracteres | **tolerado de propósito.** É manchete escrita pelo médico; encurtar piora o site para quem lê. Só os rótulos de página de serviço foram encurtados |
-| `/cannabis-medicinal` com menu escrito "Endocanabinoide" | **correto.** O rótulo nomeia a abordagem médica; o endereço ficou por SEO |
+| nenhuma página de cannabis medicinal, nem item de menu, mesmo com artigos sobre o tema no blog | **decisão do médico (dez/2026): CRM e CFM estão fiscalizando a publicidade desse tema.** A menção sobrou em `/clinica-medica` (um serviço) e em `/sobre` (uma frase em primeira pessoa), e em nenhum outro lugar: sem rótulo no menu, sem `availableService` no Schema, sem grupo em `lib/auto-links.ts`, sem entrada em `content/paginas.ts`. `/cannabis-medicinal` e `/medicina-endocanabinoide` dão 301 para `/clinica-medica`. **Não repor nada disso sem ele pedir** |
 
 ## 5. Como medir sem se enganar
 
@@ -75,8 +75,9 @@ identidade mesmo com a animação rodando. Use
 `elemento.getAnimations({ subtree: true })`, que dá o estado real.
 
 **`textContent` não é o nome acessível.** Um link que envolve
-`<img alt="Fachada da clínica">` não tem texto e **tem** nome. Use
-`page.accessibility.snapshot()`.
+`<img alt="Fachada da clínica">` não tem texto e **tem** nome. Leia a árvore de
+acessibilidade: `locator.ariaSnapshot()` (`page.accessibility.snapshot()` foi
+removida do Playwright e quebrava o script).
 
 **Conferir o repositório não basta.** O pior problema de conformidade deste site
 — depoimentos de pacientes publicados na home — passou por uma revisão que

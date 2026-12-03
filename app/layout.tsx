@@ -37,12 +37,11 @@ const jetbrainsMono = JetBrains_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: {
-    default: `${site.shortName} — cannabis medicinal e clínica médica`,
+    default: `${site.shortName} — clínica médica e medicina esportiva`,
     template: `%s | ${site.shortName}`,
   },
   description: site.description,
   keywords: [
-    "cannabis medicinal Goiânia",
     "clínica médica Goiânia",
     "médico particular Goiânia",
     "telemedicina",
@@ -57,12 +56,12 @@ export const metadata: Metadata = {
     locale: "pt_BR",
     url: site.url,
     siteName: site.shortName,
-    title: `${site.shortName} — Cannabis Medicinal e Clínica Médica`,
+    title: `${site.shortName} — Clínica Médica e Medicina Esportiva`,
     description: site.description,
   },
   twitter: {
     card: "summary_large_image",
-    title: `${site.shortName} — Cannabis Medicinal e Clínica Médica`,
+    title: `${site.shortName} — Clínica Médica e Medicina Esportiva`,
     description: site.description,
   },
   robots: {

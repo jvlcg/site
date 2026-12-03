@@ -1,8 +1,8 @@
 /**
  * Hiperlinks internos automáticos.
  *
- * Sempre que um texto do site cita um assunto que tem página própria — "medicina
- * endocanabinoide", "telemedicina", "check-up" —, a primeira menção vira link
+ * Sempre que um texto do site cita um assunto que tem página própria —
+ * "telemedicina", "check-up", "medicina esportiva" —, a primeira menção vira link
  * para essa página. Vale para os artigos já publicados e, principalmente, para
  * os que ainda vão entrar: o artigo novo (inclusive os que chegam sozinhos da
  * Soro) já nasce com os links no lugar, sem ninguém precisar revisar.
@@ -10,8 +10,13 @@
  * Por que isso importa, além da conveniência do leitor:
  *
  * - **Google.** Link interno distribui autoridade entre as páginas e ensina ao
- *   buscador qual página responde por qual assunto. Um artigo sobre insônia que
- *   aponta para a página de endocanabinoide reforça as duas.
+ *   buscador qual página responde por qual assunto. Um artigo sobre check-up que
+ *   aponta para a página de clínica médica reforça as duas.
+ *
+ * Não há grupo de termos de cannabis/canabidiol aqui, e a ausência é deliberada:
+ * a página própria do tema saiu do site, e apontar a primeira menção de
+ * "canabidiol" de dezenas de artigos para uma página de serviço é exatamente o
+ * tipo de reforço que o médico pediu para evitar.
  * - **Leitura.** Quem chega por um artigo encontra o caminho natural para o
  *   serviço, em vez de ter que procurar no menu.
  *
@@ -39,17 +44,6 @@ export type Destino = {
 export const MAX_LINKS = 6;
 
 export const DESTINOS: Destino[] = [
-  {
-    href: "/cannabis-medicinal",
-    termos: [
-      "cannabis medicinal",
-      "medicina canabinoide",
-      "sistema endocanabinoide",
-      "canabidiol",
-      "tratamento canabinoide",
-      "terapia canabinoide",
-    ],
-  },
   {
     href: "/clinica-medica",
     termos: [
@@ -159,7 +153,7 @@ export const DESTINOS: Destino[] = [
 ];
 
 /**
- * Tira acentos e caixa alta para comparar "Endocanabinoide" com "endocanabinóide".
+ * Tira acentos e caixa alta para comparar "Telemedicina" com "telemedicína".
  *
  * A decomposição NFD separa a letra do acento e a remoção do acento devolve a
  * letra sozinha — o texto normalizado tem exatamente o mesmo comprimento do

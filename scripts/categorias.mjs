@@ -25,11 +25,14 @@
  *
  * ## Sobre o nome "cannabis medicinal"
  *
- * É o nome que o site usa na navegação e no endereço da página. "Medicina
- * endocanabinoide" continua correto no texto quando se fala do **sistema**
- * endocanabinoide — a rede biológica —, e é assim que aparece nas páginas de
- * conteúdo. Como rótulo de assunto para o leitor, porém, o termo que ele
- * reconhece é o outro.
+ * É o nome que o leitor reconhece, e é o rótulo que os artigos do blog
+ * carregam. "Medicina endocanabinoide" continua correto no texto quando se
+ * fala do **sistema** endocanabinoide — a rede biológica.
+ *
+ * A categoria continua existindo porque os artigos existem. O que saiu do
+ * site foi a **página de serviço** do tema, por decisão do médico: não há
+ * mais item de menu, nem endereço próprio, nem Schema de serviço. Categoria
+ * de artigo educativo é outra coisa, e esta classificação segue valendo.
  */
 
 /**

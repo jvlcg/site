@@ -31,7 +31,6 @@ export type Fundo =
   | "pendulo"
   | "cintila"
   | "convergencia"
-  | "germina"
   | "constelacao"
   | "semear"
   | "acolhe"
@@ -113,7 +112,6 @@ function embaralhar(semente: string) {
 const PAGINAS_DISTRIBUIDAS = [
   "/",
   "/sobre",
-  "/cannabis-medicinal",
   "/clinica-medica",
   "/medicina-esportiva",
   "/telemedicina",
@@ -240,8 +238,9 @@ function distribuida(
 
     O dourado precisa de mais força que as outras duas. Não é capricho: sobre
     o branco do tema claro ele rende muito menos que o esmeralda — capturei
-    `/cannabis-medicinal`, que caiu com dourado dominante, e a página saía
-    lavada ao lado das vizinhas. Mesma porcentagem, metade da presença.
+    a antiga página de cannabis medicinal (removida depois), que caiu com
+    dourado dominante, e ela saía lavada ao lado das vizinhas. Mesma
+    porcentagem, metade da presença.
   */
   const dominante = i % 3;
   const forca = (n: number) => {

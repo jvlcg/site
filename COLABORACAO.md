@@ -39,7 +39,8 @@ outra.
 
 Oito arquivos, Three.js instalado, e para qualquer leitura rápida isso diz "já
 está pronto, só falta usar". Não é o caso. `ThreeScene` **está** montado em
-`app/page.tsx`, em `/cannabis-medicinal` e no `PageHero`.
+`app/page.tsx` e no `PageHero` (e estava também na antiga página de cannabis
+medicinal, que saiu do site).
 
 O que sustenta o desempenho do site não é a cena existir ou não, é **o portão**:
 ela só monta depois do primeiro gesto do visitante — mexer o mouse, rolar, tocar,

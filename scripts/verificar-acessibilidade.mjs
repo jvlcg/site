@@ -27,8 +27,19 @@
  * título é o **certo**, e um teste ingênuo pede para "corrigir" — o conserto
  * faria o leitor anunciar a mesma frase duas vezes.
  *
- * Por isso a fonte aqui é `page.accessibility.snapshot()`, que é a árvore que o
- * leitor de tela realmente lê.
+ * Por isso a fonte aqui é a **árvore de acessibilidade**, que é o que o leitor
+ * de tela realmente lê, e não o texto do elemento.
+ *
+ * ## `page.accessibility.snapshot()` não existe mais
+ *
+ * Era a API usada aqui, e o Playwright a removeu (não existe na 1.63 — o
+ * script quebrava com `Cannot read properties of undefined`). A substituta é
+ * `locator.ariaSnapshot()`, que devolve a mesma árvore em YAML em vez de
+ * objetos. Um controle sem nome aparece como `- button` ou `- link:`, sem o
+ * texto entre aspas — e é isso que a expressão abaixo procura.
+ *
+ * Conferido antes de confiar: com um `<button>` vazio e um `<a>` em volta de
+ * `<img alt="">` injetados na home, a contagem sai 2; sem eles, 0.
  */
 import { spawn, execSync } from "node:child_process";
 import { createRequire } from "node:module";
@@ -117,13 +128,10 @@ try {
     await page.waitForTimeout(400);
 
     /* ---------- nome acessível, pela árvore ---------- */
-    const arvore = await page.accessibility.snapshot({ interestingOnly: true });
-    let semNome = 0;
-    (function anda(no) {
-      if (!no) return;
-      if ((no.role === "link" || no.role === "button") && !(no.name ?? "").trim()) semNome++;
-      for (const filho of no.children ?? []) anda(filho);
-    })(arvore);
+    const arvore = await page.locator("body").ariaSnapshot();
+    const semNome = arvore
+      .split("\n")
+      .filter((linha) => /^\s*-\s*(link|button)\s*:?\s*$/.test(linha)).length;
     if (semNome > 0) problemas.push(`${semNome} controle(s) sem nome acessível: ${rota}`);
 
     /* ---------- estrutura ---------- */

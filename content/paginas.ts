@@ -32,8 +32,7 @@ export type PaginaFixa = {
 
 export const PAGINAS_FIXAS: PaginaFixa[] = [
   // Atendimento
-  { grupo: "Atendimento", href: "/clinica-medica", label: "Clínica Médica e Check-up", desc: "Consultas aprofundadas, prevenção e acompanhamento contínuo.", busca: "emagrecimento diabetes colesterol pressão alta exames de sangue prevenção clínico geral médico geral" },
-  { grupo: "Atendimento", href: "/cannabis-medicinal", label: "Cannabis Medicinal", desc: "Avaliação criteriosa, prescrição regulamentada e laudo para cultivo.", busca: "ansiedade insônia dor crônica epilepsia canabidiol cbd óleo receita laudo cultivo habeas corpus anvisa" },
+  { grupo: "Atendimento", href: "/clinica-medica", label: "Clínica Médica e Check-up", desc: "Consultas aprofundadas, prevenção e acompanhamento contínuo.", busca: "emagrecimento diabetes colesterol pressão alta exames de sangue prevenção clínico geral médico geral ansiedade insônia dor crônica" },
   { grupo: "Atendimento", href: "/medicina-esportiva", label: "Medicina Esportiva e Performance", desc: "Manejo de dor, retorno ao esporte e saúde de quem treina.", busca: "lesão dor no joelho dor nas costas tendinite treino academia corrida atleta voltar a treinar" },
   { grupo: "Atendimento", href: "/telemedicina", label: "Telemedicina", desc: "Consulta por vídeo para todo o Brasil, com prescrição digital.", busca: "consulta online consulta por vídeo receita digital atendimento a distância outro estado" },
 
