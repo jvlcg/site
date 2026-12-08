@@ -7,6 +7,13 @@ que tem consequência fora do código.
 O `README.md` explica como rodar e operar. Este arquivo explica o que **não**
 fazer, e por quê.
 
+Havia também um `COLABORACAO.md`, que dividia o repositório entre dois agentes —
+um cuidava do visual, outro do back end — e dizia como os dois combinavam as
+coisas pelo corpo do PR. **Agora é um só.** O arquivo saiu, e o que ele tinha de
+próprio (o orçamento de desempenho, e onde dá para mexer sem quebrá-lo) está no
+item 7 aqui. Se um PR antigo ou um commit do histórico citar aquele arquivo, é
+este que ele quer dizer.
+
 ---
 
 ## 1. A restrição que manda em tudo: publicidade médica
@@ -101,7 +108,38 @@ Precisam de `npm run build` antes, e do Playwright instalado na máquina (não �
 dependência do projeto, de propósito — a Vercel não deve baixar um navegador a
 cada build).
 
-## 7. Ações irreversíveis
+## 7. Onde dá para melhorar, e com qual folga
+
+Os itens acima são limites. Este é o espaço livre, que é maior — e vale dizer
+onde ele está, porque é fácil gastar desempenho sem perceber e deixar intocado o
+que melhoraria a aparência de graça.
+
+**Território sem custo nenhum de runtime:** tipografia, escala, espaçamento,
+hierarquia, estados de foco, contraste, microcópia, ordem dos blocos na página.
+É onde quase todo ganho real de aparência deste site ainda está.
+
+**Animação:** `transform` e `opacity` são compostas pela GPU e saem de graça.
+Animar `width`, `height`, `top`, `box-shadow` ou `filter` força layout ou pintura
+a cada quadro — é o mesmo erro do `blur` do item 4, em outra roupa.
+
+**Movimento reduzido é honrado em treze arquivos.** `prefers-reduced-motion` não
+é enfeite de acessibilidade aqui, é parte do contrato. Animação nova respeita.
+
+**O CLS está em 0,000 em todas as páginas.** Qualquer coisa que entre depois do
+primeiro quadro precisa de espaço reservado antes.
+
+**Há folga de desempenho, e ela foi comprada.** LCP medido entre 0,38 s e 1,66 s
+no desktop, e entre 0,66 s e 1,63 s no celular com CPU 4× mais lenta. Essa folga
+é o que sobrou depois do portão da cena 3D. Dá para gastar — sabendo que está
+gastando.
+
+**`lib/fundos.ts` é o chão de todo mundo.** Decide o fundo de cada página: 21
+variações e 6 desenhos, distribuídos por ângulo áureo (137,5°) para que páginas
+vizinhas no menu não fiquem parecidas. É também o que aparece enquanto a cena 3D
+não montou. Estender é bem-vindo; qualquer mudança aqui passa no
+`npm run verificar-fundos`.
+
+## 8. Ações irreversíveis
 
 **`CADASTRO_CHAVE` nunca pode mudar.** Os cadastros de pacientes são cifrados com
 ela. Trocar a variável torna todos os registros existentes permanentemente
@@ -114,9 +152,10 @@ públicas; um segredo marcado para Preview expõe dado real de paciente.
 
 `VAPID_PRIVATE_KEY` vive só nos GitHub Secrets. `CADASTRO_CHAVE` vive só na Vercel.
 
-## 8. Publicação
+## 9. Publicação
 
 `main` faz deploy automático na Vercel para `drjosevictor.com`. Não há etapa de
 aprovação: o que entra em `main` vai ao ar.
 
-Branch de trabalho, PR, e só então merge.
+Branch de trabalho, PR, e só então merge. **Não mergeie sem o médico pedir** —
+o merge é a publicação.
