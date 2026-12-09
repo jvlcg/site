@@ -4,8 +4,7 @@ import { MAX_LINKS, repartirComLinks } from "./auto-links";
  * Plugin que insere os hiperlinks internos automáticos nos artigos.
  *
  * Roda na hora de transformar o Markdown em HTML, então vale para todo artigo
- * que existe hoje e para todo artigo que entrar depois — inclusive os que
- * chegam sozinhos da Soro pelo `scripts/sync-soro.mjs`. Nenhum arquivo `.mdx`
+ * que existe hoje e para todo artigo que entrar depois. Nenhum arquivo `.mdx`
  * precisa ser editado: o texto continua limpo, e os links aparecem na hora de
  * publicar.
  *

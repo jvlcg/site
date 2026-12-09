@@ -147,11 +147,16 @@ export function classificar(titulo, corpo = "") {
  *
  * Eu as escrevi à mão uma vez, nos dezesseis artigos. O `sync-soro` rodou
  * sozinho na madrugada seguinte e devolveu `tags: []` a onze deles — e estava
- * certo: aqueles arquivos são propriedade do robô, é o que a marca
- * `origem: soro` significa. Anotação à mão em arquivo de máquina dura até a
+ * certo: aqueles arquivos eram propriedade do robô, é o que a marca
+ * `origem: soro` significava. Anotação à mão em arquivo de máquina durava até a
  * próxima execução.
  *
- * Derivadas do mesmo vocabulário que decide a categoria, elas sobrevivem.
+ * Derivadas do mesmo vocabulário que decide a categoria, elas sobreviviam.
+ *
+ * O robô saiu do projeto em dez/2026 e hoje nada sobrescreve artigo nenhum,
+ * então a escolha deixou de ser obrigatória — mas continua sendo a melhor: tag
+ * derivada do texto não envelhece sozinha quando o artigo é reescrito, e
+ * ninguém precisa se lembrar de atualizar uma lista à mão.
  *
  * Só entram termos que **aparecem com alguma insistência**, e no máximo quatro.
  * Sem o piso, uma menção de passagem virava tag: "sono" entrava em quase todo

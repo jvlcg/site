@@ -120,9 +120,8 @@ export default async function ArtigoPage({ params }: Props) {
           <div className="prose-medical mt-10">
             {/*
               Os hiperlinks internos são inseridos aqui, na renderização — não
-              no arquivo do artigo. Assim todo artigo novo já sai com eles,
-              inclusive os que chegam sozinhos da Soro, e o texto em `.mdx`
-              continua limpo. Ver `lib/auto-links.ts`.
+              no arquivo do artigo. Assim todo artigo novo já sai com eles e o
+              texto em `.mdx` continua limpo. Ver `lib/auto-links.ts`.
             */}
             <MDXRemote
               source={article.content}

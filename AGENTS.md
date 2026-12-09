@@ -48,20 +48,28 @@ A home já exibiu nota, estrelas, textos de avaliações com nome do autor e
 Religar é decisão do médico com o CRM-GO. Não é uma melhoria de SEO a ser feita
 por iniciativa própria, por mais que as estrelas no Google sejam tentadoras.
 
-## 3. Arquivos que são de máquina, não seus
+## 3. `origem: soro` no frontmatter não quer dizer mais nada
 
-`content/artigos/*.mdx` com `origem: soro` no frontmatter pertencem ao
-`scripts/sync-soro.mjs`, que roda sozinho e sobrescreve. **Edição à mão ali dura
-até a próxima execução.**
+Oitenta e um dos artigos em `content/artigos/*.mdx` têm `origem: soro` no
+frontmatter. **Isso é histórico, não um aviso.**
 
-Isso já aconteceu duas vezes: tags escritas à mão voltaram a `[]`, e uma
-descrição encurtada voltou ao tamanho antigo, ambas na mesma madrugada.
+A marca existia porque um robô (`scripts/sync-soro.mjs`, rodando de 15 em 15
+minutos) buscava os textos na plataforma Soro e sobrescrevia esses arquivos —
+editar à mão ali durava até a próxima execução, e isso aconteceu duas vezes:
+tags escritas à mão voltaram a `[]`, e uma descrição encurtada voltou ao tamanho
+antigo, ambas na mesma madrugada.
 
-Para mudar o comportamento desses arquivos, mude o **gerador**:
-`scripts/sync-soro.mjs` e `scripts/categorias.mjs`. Categoria, tags e tamanho da
-descrição já são derivados lá.
+Em dezembro de 2026 o médico deixou de usar a Soro. O robô e o fluxo que o
+chamava saíram do repositório. **Hoje todos os artigos são escritos à mão e
+nenhum é sobrescrito por nada.** Pode editar qualquer `.mdx`.
 
-Artigos sem `origem: soro` são escritos à mão e o sync nunca os toca.
+Duas coisas ainda valem:
+
+- a marca pode sair do frontmatter de um artigo quando ele for editado, mas não
+  vale um commit que mexa em 81 arquivos só para limpar metadado morto;
+- `scripts/categorias.mjs` continua vivo e é de onde `npm run verificar-categorias`
+  tira a lista de categorias válidas. A classificação por palavra-chave que está
+  lá dentro não roda mais sozinha; serve de referência de qual categoria usar.
 
 ## 4. Coisas que parecem defeito e não são
 

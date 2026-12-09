@@ -218,9 +218,8 @@ pergunta pode virar um *rich result* no Google.
    configurada; as três etapas acima são calculadas do próprio conteúdo e não
    dependem de IA nenhuma.
 
-O fluxo `.github/workflows/faq-oportunidades.yml` roda toda segunda-feira (e
-logo depois de cada sincronização com a Soro, que é quando entram assuntos
-novos) e **abre um Pull Request** com o relatório em
+O fluxo `.github/workflows/faq-oportunidades.yml` roda toda segunda-feira e
+**abre um Pull Request** com o relatório em
 `content/faq-oportunidades.md`.
 
 > **Por que Pull Request e não publicação direta:** o texto do FAQ vai ao ar com
@@ -241,8 +240,8 @@ apontado e com alguns meses de dados.
 
 Quando um texto do site cita um assunto que tem página própria —
 "telemedicina", "check-up", "medicina esportiva" —, a **primeira menção vira link**
-para aquela página. Ninguém precisa escrever o link à mão, e artigo novo
-(inclusive os que chegam sozinhos da Soro) já nasce com os links no lugar.
+para aquela página. Ninguém precisa escrever o link à mão, e artigo
+novo já nasce com os links no lugar.
 
 | Arquivo | Papel |
 | --- | --- |
@@ -280,7 +279,7 @@ muita gente recusa, ele passa a esconder o pedido para todo mundo.
 | `app/api/notificacoes/route.ts` | Inscrição e cancelamento, com as mesmas barreiras da rota do chat |
 | `lib/assinaturas.ts` | Onde as inscrições ficam guardadas |
 | `scripts/enviar-notificacoes.mjs` | Dispara os avisos |
-| `.github/workflows/notificar.yml` | Roda o envio após a sincronização da Soro |
+| `.github/workflows/notificar.yml` | Roda o envio quando um artigo entra na `main` |
 
 ### O que é preciso ligar (uma vez)
 
@@ -331,8 +330,8 @@ site não mostra um botão que não funciona.
 
 ### Como os avisos saem
 
-- **Artigo novo:** o fluxo roda depois de cada sincronização com a Soro e avisa
-  os artigos que ainda não foram avisados.
+- **Artigo novo:** o fluxo roda quando um push na `main` mexe em
+  `content/artigos/` e avisa os artigos que ainda não foram avisados.
 - **Comunicado avulso:** aba **Actions** → *Avisar sobre conteúdo novo* → **Run
   workflow**, preenchendo título, texto e destino.
 
@@ -547,62 +546,34 @@ dados estruturados. URLs antigas `/artigos/<slug>` redirecionam para `/blog/<slu
 
 > Os textos do blog saem **assinados com seu nome e CRM** — revise antes de publicar.
 
-### Publicando pela Soro (automático)
+### A publicação automática pela Soro saiu do projeto
 
-Você pode escrever na Soro e o texto chega ao blog sozinho. **A cada 15 minutos**
-uma rotina do GitHub (`.github/workflows/sync-soro.yml`) roda
-`scripts/sync-soro.mjs`, que:
+Até dezembro de 2026 havia um segundo caminho: escrever na plataforma Soro e o
+texto chegar ao blog sozinho. Uma rotina do GitHub rodava de 15 em 15 minutos,
+buscava os artigos publicados lá, convertia o HTML em Markdown, baixava a imagem
+de destaque e mandava o commit para a `main`.
 
-1. busca os artigos publicados na Soro;
-2. converte o HTML em Markdown;
-3. baixa a imagem de destaque para `public/images/blog/` — assim a página não depende
-   de servidor de terceiro e a foto sobrevive se a Soro apagar o arquivo;
-4. grava o `.mdx` em `content/artigos/`;
-5. confere que o site ainda compila e envia o commit para a `main`, o que dispara o
-   deploy na Vercel.
+**O médico deixou de usar a Soro.** O fluxo (`.github/workflows/sync-soro.yml`) e
+o robô (`scripts/sync-soro.mjs`) foram removidos, junto com o `npm run soro:sync`
+e a dependência `turndown`, que existia só para aquela conversão.
 
-**Quanto tempo até o texto aparecer no site:** cerca de **20 minutos** — até 15
-esperando a próxima checagem, mais ~1 minuto do robô e ~2 do deploy na Vercel. O
-agendamento do GitHub é "melhor esforço" e em horário de pico pode atrasar uns
-minutos a mais.
+Fica registrado porque o histórico e os arquivos ainda mostram o rastro:
 
-Por que não é instantâneo: **a Soro não avisa quando algo é publicado.** Não há
-webhook no painel dela, então a única forma de saber é perguntar de tempos em
-tempos. Se um dia ela passar a oferecer webhook, já existe gancho pronto — o
-fluxo aceita `repository_dispatch` com o tipo `soro-publicou`, e basta apontar o
-webhook para lá (ou ligar um Zapier/Make gratuito no meio).
+- **81 dos artigos têm `origem: soro` no frontmatter.** Era a marca de "este
+  arquivo é do robô, não edite à mão". Hoje não quer dizer nada: todos os
+  artigos são escritos à mão e nenhum é sobrescrito. Ver `AGENTS.md`, item 3.
+- **As notificações do navegador eram disparadas pela sincronização.** O gatilho
+  agora é um push na `main` que mexa em `content/artigos/` — mesmo efeito,
+  origem diferente.
+- **A análise de oportunidades do FAQ** era chamada a cada publicação. Agora
+  roda só no horário semanal dela.
+- `content/plano-soro.md` e `content/keywords-soro.md` são o planejamento de
+  conteúdo daquela época. Ficaram como registro; não alimentam nada.
 
-**Para publicar na hora, sem esperar:** aba **Actions** do GitHub → *Sincronizar
-artigos da Soro* → **Run workflow**. Leva cerca de 3 minutos até estar no ar.
-Localmente, `npm run soro:sync`.
-
-> Rodando a cada 15 minutos, quase toda execução não encontra nada. Por isso o
-> fluxo só compila o site quando algo mudou de verdade — as execuções vazias
-> terminam em segundos.
-
-O artigo que chega por aqui já sai com os **hiperlinks internos automáticos**
-(ver seção própria) e, logo depois da sincronização, dispara a **análise de
-oportunidade do FAQ** — assunto novo no blog costuma ser exatamente o assunto que
-ainda não tem pergunta no FAQ.
-
-**Os artigos escritos à mão nunca são tocados.** Só arquivos com `origem: soro` no
-frontmatter podem ser sobrescritos. Se um texto da Soro tiver o mesmo nome de arquivo
-de um artigo seu, o seu é preservado e a sincronização avisa no log.
-
-**Editar um texto vindo da Soro:** edite na Soro, não no `.mdx` — a próxima
-sincronização sobrescreve o arquivo. Se quiser assumir o texto no repositório e parar
-de sincronizá-lo, apague as linhas `origem: soro` e `soroId` do frontmatter; ele passa
-a contar como escrito à mão.
-
-**Campos que ficam vazios:** `tags` e `faq` saem em branco, porque a Soro não tem esses
-campos. Vale preencher à mão nos textos importantes — o `faq` vira dados estruturados de
-perguntas e respostas no Google. Ao preencher, lembre de remover a marca `origem: soro`,
-senão a próxima sincronização apaga o que você escreveu.
-
-> A página `/novidades` mostra o mesmo conteúdo direto da Soro e está **fora do índice**
-> de propósito: o texto sincronizado em `/blog` é a versão com Schema, imagem de
-> compartilhamento e URL própria. Deixar os dois indexados criaria conteúdo duplicado no
-> mesmo domínio.
+> A página `/novidades` embute o blog da Soro num iframe e está **fora do índice**
+> de propósito, para não duplicar com `/blog`. O embed ainda responde e mostra os
+> textos já publicados lá, mas nada novo vai aparecer. Se você quiser tirar a
+> página do ar, é uma linha — peça.
 
 ### Artigos científicos — como atualizar
 

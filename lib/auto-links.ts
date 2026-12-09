@@ -4,8 +4,8 @@
  * Sempre que um texto do site cita um assunto que tem página própria —
  * "telemedicina", "check-up", "medicina esportiva" —, a primeira menção vira link
  * para essa página. Vale para os artigos já publicados e, principalmente, para
- * os que ainda vão entrar: o artigo novo (inclusive os que chegam sozinhos da
- * Soro) já nasce com os links no lugar, sem ninguém precisar revisar.
+ * os que ainda vão entrar: o artigo novo já nasce com os links no lugar, sem
+ * ninguém precisar revisar.
  *
  * Por que isso importa, além da conveniência do leitor:
  *
