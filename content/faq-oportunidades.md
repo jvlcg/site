@@ -1,10 +1,10 @@
-# Oportunidades para o FAQ — 2026-08-01
+# Oportunidades para o FAQ — 2026-12-21
 
 Relatório gerado automaticamente por `scripts/faq-oportunidades.mjs`. **Nada aqui está no ar.**
 Para publicar uma pergunta, copie o bloco correspondente para `lib/chat-faq.ts`.
 Perguntas com `soPagina: true` aparecem só na página do FAQ; sem esse campo, aparecem também no chat.
 
-Situação atual: **39 perguntas** no site (26 também no chat), **6 artigos** publicados.
+Situação atual: **39 perguntas** no site (26 também no chat), **86 artigos** publicados.
 
 ## 1. Perguntas já respondidas nos artigos e ausentes do FAQ
 
@@ -121,7 +121,39 @@ Origem: `content/artigos/telemedicina-como-funciona-consulta-online.mdx` — Tel
 
 ## 2. Assuntos publicados sem pergunta correspondente
 
+- **Avaliação médica antes de começar academia** (`avaliacao-medica-antes-de-comecar-academia`) — sem cobertura para: exercício
+- **Canabidiol interage com remédio? Entenda os riscos** (`canabidiol-interage-com-remedio`) — sem cobertura para: sonolência
+- **Canabidiol para fibromialgia pode ajudar?** (`canabidiol-para-fibromialgia`) — sem cobertura para: fibromialgia
+- **Caso clínico de dor lombar e decisão clínica** (`caso-clinico-de-dor-lombar`) — sem cobertura para: lesão
+- **Causas de cansaço constante e quando investigar** (`causas-de-cansaco-constante`) — sem cobertura para: sonolência, dormir
+- **Check-up médico: o que avaliar além dos exames** (`check-up-medico-o-que-avaliar`) — sem cobertura para: exercício
+- **Check-up para quem treina: o que avaliar** (`check-up-para-quem-treina`) — sem cobertura para: exercício
+- **Colesterol alto: o que fazer com segurança** (`colesterol-alto-o-que-fazer`) — sem cobertura para: exercício
+- **Como investigar dor persistente com segurança** (`como-investigar-dor-persistente`) — sem cobertura para: dor persistente
+- **Como melhorar performance no treino com segurança** (`como-melhorar-performance-no-treino`) — sem cobertura para: performance
+- **Como retomar exercícios após dor com segurança** (`como-retomar-exercicios-apos-dor`) — sem cobertura para: exercício
+- **Como voltar a treinar após lesão com segurança** (`como-voltar-a-treinar-apos-lesao`) — sem cobertura para: lesão, exercício
+- **Creatina faz mal ao rim? O que diz a ciência** (`creatina-faz-mal-ao-rim`) — sem cobertura para: lesão
+- **Dor após treino é normal? Saiba diferenciar** (`dor-apos-treino-e-normal`) — sem cobertura para: exercício, lesão
+- **Dor lombar em quem treina: é hora de investigar?** (`dor-lombar-em-quem-treina`) — sem cobertura para: exercício, lesão
+- **Dor muscular após treino: quando se preocupar?** (`dor-muscular-apos-treino-quando-se-preocupar`) — sem cobertura para: lesão, exercício
+- **Dor muscular versus lesão esportiva: sinais de alerta** (`dor-muscular-versus-lesao-esportiva`) — sem cobertura para: lesão, exercício
+- **Dor no joelho ao correr: quando investigar?** (`dor-no-joelho-ao-correr`) — sem cobertura para: exercício, lesão
 - **Dor no treino: quando é normal e quando você precisa investigar** (`dor-no-treino-quando-investigar`) — sem cobertura para: lesão, performance
+- **Emagrecimento com acompanhamento médico seguro** (`emagrecimento-com-acompanhamento-medico-seguro`) — sem cobertura para: exercício
+- **Quando pedir exames hormonais masculinos?** (`exames-hormonais-masculinos`) — sem cobertura para: performance
+- **Guia para dor no treino sem ignorar sinais** (`guia-para-dor-no-treino`) — sem cobertura para: exercício
+- **Hábitos para sono reparador que funcionam** (`habitos-para-sono-reparador`) — sem cobertura para: dormir, sonolência
+- **Insônia crônica: tratamento sem remédio** (`insonia-cronica-tratamento-sem-remedio`) — sem cobertura para: dormir, sonolência
+- **Medicina esportiva para treinar com segurança** (`medicina-esportiva-treinar-seguranca`) — sem cobertura para: exercício
+- **Quando procurar médico do esporte em Goiânia?** (`medico-do-esporte-goiania`) — sem cobertura para: exercício, lesão
+- **Quando procurar médico para dor crônica?** (`medico-para-dor-cronica`) — sem cobertura para: exercício
+- **Melhores estratégias para dor crônica na prática** (`melhores-estrategias-para-dor-cronica`) — sem cobertura para: dormir
+- **Melhores exames para check-up com critério** (`melhores-exames-para-check-up`) — sem cobertura para: exercício
+- **Quando procurar médico por insônia persistente?** (`quando-procurar-medico-por-insonia`) — sem cobertura para: dormir, sonolência
+- **Quanto tempo o canabidiol faz efeito no corpo?** (`quanto-tempo-canabidiol-faz-efeito`) — sem cobertura para: sonolência
+- **Sintomas de overtraining que pedem atenção** (`sintomas-de-overtraining`) — sem cobertura para: exercício, performance
+- **Sintomas de resistência à insulina: o que observar** (`sintomas-de-resistencia-a-insulina`) — sem cobertura para: sonolência, exercício
 
 ## 3. Cobertura por categoria
 
@@ -137,10 +169,76 @@ _Ordenado da menor para a maior cobertura._
 
 ## 4. Perguntas sugeridas
 
-_Etapa não executada: `ANTHROPIC_API_KEY` ausente. As seções 1 a 3 acima são calculadas
-direto do conteúdo do site e não dependem de IA._
+Rascunhos gerados por IA a partir das lacunas acima. **Leia e edite antes de usar** —
+o texto sai com o nome e o CRM do médico.
+
+### Canabidiol interage com remédio? Quais medicamentos pedem cuidado especial?
+_Por que agora:_ Pacientes com tratamentos crônicos temem interações antes de agendar; blog trata do tema mas FAQ não responde essa dúvida específica que antecede a consulta.
+
+```ts
+{
+  categoria: "Tratamentos",
+  q: "Canabidiol interage com meus remédios atuais?",
+  full: "Canabidiol interage com remédio? Quais medicamentos pedem cuidado especial?",
+  a: "Sim, canabidiol pode interagir com alguns medicamentos, especialmente aqueles metabolizados pelo fígado (como anticoagulantes, antiarrítmicos e alguns psicofármacos). A interação pode alterar a concentração do medicamento no sangue, reduzindo ou aumentando seu efeito.\n\nPor isso, é essencial informar na consulta TODOS os medicamentos que você usa — prescritos, suplementos e até fitoterápicos. Uma avaliação médica individualizada verifica essas interações, ajusta doses se necessário e define o acompanhamento seguro para você continuar com seu outro tratamento sem riscos.",
+  cta: true,
+},
+```
+
+### Canabidiol ajuda na fibromialgia? Quando considerar essa abordagem?
+_Por que agora:_ Blog possui artigo específico sobre canabidiol e fibromialgia; FAQ não responde essa pergunta comum de pacientes com dor crônica.
+
+```ts
+{
+  categoria: "Tratamentos",
+  q: "Canabidiol funciona para fibromialgia?",
+  full: "Canabidiol ajuda na fibromialgia? Quando considerar essa abordagem?",
+  a: "Canabidiol é estudado na fibromialgia porque a condição envolve dor crônica, sono alterado e processos inflamatórios onde o sistema endocanabinoide participa. Existem relatos de pacientes com alívio de sintomas, mas a evidência científica ainda é limitada e não permite afirmar eficácia.\n\nCada paciente com fibromialgia responde de forma diferente. Uma avaliação médica individualizada analisa seu histórico de dor, sono, medicamentos atuais e qualidade de vida para decidir se canabidiol pode fazer parte do seu plano de cuidado — sempre com acompanhamento regular para monitorar segurança e resultado real.",
+  cta: true,
+},
+```
+
+### Como saber se posso retomar exercícios depois de dor ou lesão? Preciso de liberação médica?
+_Por que agora:_ Blog trata de retomada após lesão; FAQ não possui pergunta sobre necessidade de avaliação antes de voltar a treinar, dúvida comum de pacientes com histórico de dor.
+
+```ts
+{
+  categoria: "Tratamentos",
+  q: "Devo fazer avaliação médica antes de voltar a treinar após dor?",
+  full: "Como saber se posso retomar exercícios depois de dor ou lesão? Preciso de liberação médica?",
+  a: "Sim, uma avaliação médica antes de retomar exercícios após dor ou lesão ajuda a identificar se você se recuperou de verdade, se há riscos de agravar a lesão e como progredir a carga com segurança. O médico examina a região, avalia amplitude de movimento, força e sinais de alerta que você não consegue perceber sozinho.\n\nSem essa avaliação, o risco de recidiva ou agravamento é alto. Durante a consulta, discutimos o tipo de atividade que você quer fazer, os sintomas que surgiram antes e ajustamos um plano progressivo para você voltar ao treino com segurança real e confiança, sem atalhos.",
+  cta: true,
+},
+```
+
+### Cansaço e sonolência persistentes: quando investigar? Pode ser relacionado aos meus hábitos?
+_Por que agora:_ Blog possui artigos sobre cansaço constante e sono; FAQ não responde essa pergunta tão frequente que antecede agendamento.
+
+```ts
+{
+  categoria: "Tratamentos",
+  q: "O que fazer se sinto muita sonolência ou falta de energia?",
+  full: "Cansaço e sonolência persistentes: quando investigar? Pode ser relacionado aos meus hábitos?",
+  a: "Cansaço e sonolência persistentes podem ter muitas causas — deficiência de vitaminas, problemas de sono, resistência à insulina, problemas de tireoide, ansiedade ou até overtraining se você treina. Uma consulta médica avalia seu sono real (duração, qualidade, despertares), sua rotina, medicamentos que você toma e faz exames direcionados.\n\nFrequentemente o problema está em hábitos — luz azul à noite, horários irregulares, falta de exercício ou exercício em excesso. Uma investigação individualizada identifica a causa e orienta ajustes seguros: desde higiene do sono até acompanhamento específico, sem generalizações.",
+  cta: true,
+},
+```
+
+### Qual é a idade mínima para atender? Adolescentes podem agendar consulta?
+_Por que agora:_ FAQ menciona que atende crianças mas sem detalhe; adolescentes e pais frequentemente perguntam faixa etária antes de agendar.
+
+```ts
+{
+  categoria: "Consultório",
+  q: "Qual a idade mínima para consulta? Atende crianças e adolescentes?",
+  full: "Qual é a idade mínima para atender? Adolescentes podem agendar consulta?",
+  a: "O consultório atende adolescentes para avaliação clínica geral, medicina esportiva (se treina), sono e acompanhamento de condições crônicas. Para crianças pequenas (menores de 12 anos aproximadamente), a consulta geralmente é feita com responsável/guardião presente.\n\nPara confirmar a idade exata aceita e discutir o caso específico do seu filho ou dependente, entre em contato pelo WhatsApp ou telefone — a equipe informa os detalhes, agenda com cuidado e explica como será o atendimento individualizado.",
+  cta: true,
+},
+```
+
 ---
 
 Toda resposta publicada precisa continuar respeitando as regras de publicidade médica:
 sem promessa de resultado, sem diagnóstico ou conduta, sem preço, sem superlativo, e
-cannabis medicinal sempre como **área de atuação** — nunca como especialidade.
+medicina endocanabinoide sempre como **área de atuação** — nunca como especialidade.
