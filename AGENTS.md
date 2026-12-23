@@ -7,6 +7,13 @@ que tem consequência fora do código.
 O `README.md` explica como rodar e operar. Este arquivo explica o que **não**
 fazer, e por quê.
 
+Havia também um `COLABORACAO.md`, que dividia o repositório entre dois agentes —
+um cuidava do visual, outro do back end — e dizia como os dois combinavam as
+coisas pelo corpo do PR. **Agora é um só.** O arquivo saiu, e o que ele tinha de
+próprio (o orçamento de desempenho, e onde dá para mexer sem quebrá-lo) está no
+item 7 aqui. Se um PR antigo ou um commit do histórico citar aquele arquivo, é
+este que ele quer dizer.
+
 ---
 
 ## 1. A restrição que manda em tudo: publicidade médica
@@ -41,30 +48,38 @@ A home já exibiu nota, estrelas, textos de avaliações com nome do autor e
 Religar é decisão do médico com o CRM-GO. Não é uma melhoria de SEO a ser feita
 por iniciativa própria, por mais que as estrelas no Google sejam tentadoras.
 
-## 3. Arquivos que são de máquina, não seus
+## 3. `origem: soro` no frontmatter não quer dizer mais nada
 
-`content/artigos/*.mdx` com `origem: soro` no frontmatter pertencem ao
-`scripts/sync-soro.mjs`, que roda sozinho e sobrescreve. **Edição à mão ali dura
-até a próxima execução.**
+Oitenta e um dos artigos em `content/artigos/*.mdx` têm `origem: soro` no
+frontmatter. **Isso é histórico, não um aviso.**
 
-Isso já aconteceu duas vezes: tags escritas à mão voltaram a `[]`, e uma
-descrição encurtada voltou ao tamanho antigo, ambas na mesma madrugada.
+A marca existia porque um robô (`scripts/sync-soro.mjs`, rodando de 15 em 15
+minutos) buscava os textos na plataforma Soro e sobrescrevia esses arquivos —
+editar à mão ali durava até a próxima execução, e isso aconteceu duas vezes:
+tags escritas à mão voltaram a `[]`, e uma descrição encurtada voltou ao tamanho
+antigo, ambas na mesma madrugada.
 
-Para mudar o comportamento desses arquivos, mude o **gerador**:
-`scripts/sync-soro.mjs` e `scripts/categorias.mjs`. Categoria, tags e tamanho da
-descrição já são derivados lá.
+Em dezembro de 2026 o médico deixou de usar a Soro. O robô e o fluxo que o
+chamava saíram do repositório. **Hoje todos os artigos são escritos à mão e
+nenhum é sobrescrito por nada.** Pode editar qualquer `.mdx`.
 
-Artigos sem `origem: soro` são escritos à mão e o sync nunca os toca.
+Duas coisas ainda valem:
+
+- a marca pode sair do frontmatter de um artigo quando ele for editado, mas não
+  vale um commit que mexa em 81 arquivos só para limpar metadado morto;
+- `scripts/categorias.mjs` continua vivo e é de onde `npm run verificar-categorias`
+  tira a lista de categorias válidas. A classificação por palavra-chave que está
+  lá dentro não roda mais sozinha; serve de referência de qual categoria usar.
 
 ## 4. Coisas que parecem defeito e não são
 
 | parece | é |
 |---|---|
 | `alt=""` nas capas de aula (`components/cursos/Capa.tsx`) | **correto.** A imagem fica ao lado do próprio título; com texto alternativo o leitor de tela anunciaria a mesma frase duas vezes |
-| a cena 3D dos heróis só monta depois que o visitante mexe o mouse, rola ou toca | **é o portão que sustenta o site.** `components/three/` não é código morto: `ThreeScene` está em `app/page.tsx`, `/cannabis-medicinal` e `PageHero`. Montada de imediato, ela leva o bloqueio da thread principal de 163 ms para **12.518 ms** — praticamente todo o custo do site. Adiar só para depois do `load` já foi tentado: o desktop caiu de 97 para 59. Até o gesto, o que aparece é o degradê animado de `lib/fundos.ts` |
+| a cena 3D dos heróis só monta depois que o visitante mexe o mouse, rola ou toca | **é o portão que sustenta o site.** `components/three/` não é código morto: `ThreeScene` está em `app/page.tsx` e no `PageHero` (também estava na antiga página de cannabis medicinal, removida). Montada de imediato, ela leva o bloqueio da thread principal de 163 ms para **12.518 ms** — praticamente todo o custo do site. Adiar só para depois do `load` já foi tentado: o desktop caiu de 97 para 59. Até o gesto, o que aparece é o degradê animado de `lib/fundos.ts` |
 | nenhum `filter: blur()` nas camadas de fundo | **medido.** Três desfoques de tela cheia custaram 16 pontos de Lighthouse (97→81 desktop, 78→63 celular) |
 | títulos de artigo acima de 60 caracteres | **tolerado de propósito.** É manchete escrita pelo médico; encurtar piora o site para quem lê. Só os rótulos de página de serviço foram encurtados |
-| `/cannabis-medicinal` com menu escrito "Endocanabinoide" | **correto.** O rótulo nomeia a abordagem médica; o endereço ficou por SEO |
+| nenhuma página de cannabis medicinal, nem item de menu, mesmo com artigos sobre o tema no blog | **decisão do médico (dez/2026): CRM e CFM estão fiscalizando a publicidade desse tema.** A menção sobrou em `/clinica-medica` (um serviço) e em `/sobre` (uma frase em primeira pessoa), e em nenhum outro lugar: sem rótulo no menu, sem `availableService` no Schema, sem grupo em `lib/auto-links.ts`, sem entrada em `content/paginas.ts`. `/cannabis-medicinal` e `/medicina-endocanabinoide` dão 301 para `/clinica-medica`. **Não repor nada disso sem ele pedir** |
 
 ## 5. Como medir sem se enganar
 
@@ -75,8 +90,9 @@ identidade mesmo com a animação rodando. Use
 `elemento.getAnimations({ subtree: true })`, que dá o estado real.
 
 **`textContent` não é o nome acessível.** Um link que envolve
-`<img alt="Fachada da clínica">` não tem texto e **tem** nome. Use
-`page.accessibility.snapshot()`.
+`<img alt="Fachada da clínica">` não tem texto e **tem** nome. Leia a árvore de
+acessibilidade: `locator.ariaSnapshot()` (`page.accessibility.snapshot()` foi
+removida do Playwright e quebrava o script).
 
 **Conferir o repositório não basta.** O pior problema de conformidade deste site
 — depoimentos de pacientes publicados na home — passou por uma revisão que
@@ -100,7 +116,38 @@ Precisam de `npm run build` antes, e do Playwright instalado na máquina (não �
 dependência do projeto, de propósito — a Vercel não deve baixar um navegador a
 cada build).
 
-## 7. Ações irreversíveis
+## 7. Onde dá para melhorar, e com qual folga
+
+Os itens acima são limites. Este é o espaço livre, que é maior — e vale dizer
+onde ele está, porque é fácil gastar desempenho sem perceber e deixar intocado o
+que melhoraria a aparência de graça.
+
+**Território sem custo nenhum de runtime:** tipografia, escala, espaçamento,
+hierarquia, estados de foco, contraste, microcópia, ordem dos blocos na página.
+É onde quase todo ganho real de aparência deste site ainda está.
+
+**Animação:** `transform` e `opacity` são compostas pela GPU e saem de graça.
+Animar `width`, `height`, `top`, `box-shadow` ou `filter` força layout ou pintura
+a cada quadro — é o mesmo erro do `blur` do item 4, em outra roupa.
+
+**Movimento reduzido é honrado em treze arquivos.** `prefers-reduced-motion` não
+é enfeite de acessibilidade aqui, é parte do contrato. Animação nova respeita.
+
+**O CLS está em 0,000 em todas as páginas.** Qualquer coisa que entre depois do
+primeiro quadro precisa de espaço reservado antes.
+
+**Há folga de desempenho, e ela foi comprada.** LCP medido entre 0,38 s e 1,66 s
+no desktop, e entre 0,66 s e 1,63 s no celular com CPU 4× mais lenta. Essa folga
+é o que sobrou depois do portão da cena 3D. Dá para gastar — sabendo que está
+gastando.
+
+**`lib/fundos.ts` é o chão de todo mundo.** Decide o fundo de cada página: 21
+variações e 6 desenhos, distribuídos por ângulo áureo (137,5°) para que páginas
+vizinhas no menu não fiquem parecidas. É também o que aparece enquanto a cena 3D
+não montou. Estender é bem-vindo; qualquer mudança aqui passa no
+`npm run verificar-fundos`.
+
+## 8. Ações irreversíveis
 
 **`CADASTRO_CHAVE` nunca pode mudar.** Os cadastros de pacientes são cifrados com
 ela. Trocar a variável torna todos os registros existentes permanentemente
@@ -113,9 +160,10 @@ públicas; um segredo marcado para Preview expõe dado real de paciente.
 
 `VAPID_PRIVATE_KEY` vive só nos GitHub Secrets. `CADASTRO_CHAVE` vive só na Vercel.
 
-## 8. Publicação
+## 9. Publicação
 
 `main` faz deploy automático na Vercel para `drjosevictor.com`. Não há etapa de
 aprovação: o que entra em `main` vai ao ar.
 
-Branch de trabalho, PR, e só então merge.
+Branch de trabalho, PR, e só então merge. **Não mergeie sem o médico pedir** —
+o merge é a publicação.

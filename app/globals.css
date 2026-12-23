@@ -509,7 +509,6 @@ html[data-menu="aberto"] [data-flutuante] {
   --nav-sobre: #734d00;
   --nav-consultorio: #645500;
   --nav-esportiva: #4b5e00;
-  --nav-cannabis: #26652b;
   --nav-contato: #006743;
   --nav-clinica: #006858;
   --nav-cursos: #00666b;
@@ -522,7 +521,6 @@ html[data-menu="aberto"] [data-flutuante] {
   --nav-sobre: #fbc865;
   --nav-consultorio: #e5d367;
   --nav-esportiva: #c3df7b;
-  --nav-cannabis: #99e89b;
   --nav-contato: #77ecb8;
   --nav-clinica: #5aedd4;
   --nav-cursos: #49ebf0;
@@ -1088,7 +1086,7 @@ html[data-menu="aberto"] [data-flutuante] {
   que a página trata:
 
     sobre         espiral      trajetória, uma coisa que gira e volta
-    cannabis      orbita       receptores em órbita, a rede endocanabinoide
+    home          orbita       a rede de nós girando, do próprio desenho 3D
     clinica       mare         maré, o acompanhamento que vai e volta
     esportiva     pulso        batimento — o único com ritmo marcado
     telemedicina  varredura    o sinal atravessando a distância
@@ -1221,7 +1219,6 @@ html[data-menu="aberto"] [data-flutuante] {
   site — artigo, poema, curso e aula —, além do cadastro e do mapa. E três se
   repetiam entre si, o que faz "um por página" deixar de ser um por página.
 */
-.aurora[data-fundo="germina"]::before     { animation: fundo-germina 13s ease-in-out infinite alternate; }
 .aurora[data-fundo="constelacao"]::before { animation: fundo-constelacao 19s linear infinite; }
 .aurora[data-fundo="semear"]::before      { animation: fundo-semear 14s ease-in-out infinite alternate; }
 .aurora[data-fundo="acolhe"]::before      { animation: fundo-acolhe 10s ease-in-out infinite alternate; }
@@ -1258,11 +1255,13 @@ html[data-menu="aberto"] [data-flutuante] {
 */
 .aurora[data-fundo="acervo"]::before      { animation: fundo-acervo 21s ease-in-out infinite alternate; }
 
-/* cannabis: brota do centro e se espalha — o sistema que regula por dentro */
-@keyframes fundo-germina {
-  from { transform: scale(0.82) translate3d(0, 6%, 0); opacity: 0.5; }
-  to   { transform: scale(1.36) translate3d(0, -6%, 0); opacity: 1; }
-}
+/*
+  `germina` — brotar do centro e se espalhar — era o movimento da página de
+  cannabis medicinal, que saiu do site. Saiu com ela, e não foi reaproveitado
+  em outra página de propósito: cada movimento aqui foi escolhido pelo que a
+  página trata, e um movimento sobrando é melhor do que um movimento posto
+  numa página porque estava sobrando.
+*/
 /* aplicativos: pontos à deriva em rotação lenta, como constelação */
 @keyframes fundo-constelacao {
   from { transform: rotate(0deg) scale(1.14) translate3d(-4%, 0, 0); }

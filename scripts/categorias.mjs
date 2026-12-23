@@ -25,11 +25,14 @@
  *
  * ## Sobre o nome "cannabis medicinal"
  *
- * É o nome que o site usa na navegação e no endereço da página. "Medicina
- * endocanabinoide" continua correto no texto quando se fala do **sistema**
- * endocanabinoide — a rede biológica —, e é assim que aparece nas páginas de
- * conteúdo. Como rótulo de assunto para o leitor, porém, o termo que ele
- * reconhece é o outro.
+ * É o nome que o leitor reconhece, e é o rótulo que os artigos do blog
+ * carregam. "Medicina endocanabinoide" continua correto no texto quando se
+ * fala do **sistema** endocanabinoide — a rede biológica.
+ *
+ * A categoria continua existindo porque os artigos existem. O que saiu do
+ * site foi a **página de serviço** do tema, por decisão do médico: não há
+ * mais item de menu, nem endereço próprio, nem Schema de serviço. Categoria
+ * de artigo educativo é outra coisa, e esta classificação segue valendo.
  */
 
 /**
@@ -144,11 +147,16 @@ export function classificar(titulo, corpo = "") {
  *
  * Eu as escrevi à mão uma vez, nos dezesseis artigos. O `sync-soro` rodou
  * sozinho na madrugada seguinte e devolveu `tags: []` a onze deles — e estava
- * certo: aqueles arquivos são propriedade do robô, é o que a marca
- * `origem: soro` significa. Anotação à mão em arquivo de máquina dura até a
+ * certo: aqueles arquivos eram propriedade do robô, é o que a marca
+ * `origem: soro` significava. Anotação à mão em arquivo de máquina durava até a
  * próxima execução.
  *
- * Derivadas do mesmo vocabulário que decide a categoria, elas sobrevivem.
+ * Derivadas do mesmo vocabulário que decide a categoria, elas sobreviviam.
+ *
+ * O robô saiu do projeto em dez/2026 e hoje nada sobrescreve artigo nenhum,
+ * então a escolha deixou de ser obrigatória — mas continua sendo a melhor: tag
+ * derivada do texto não envelhece sozinha quando o artigo é reescrito, e
+ * ninguém precisa se lembrar de atualizar uma lista à mão.
  *
  * Só entram termos que **aparecem com alguma insistência**, e no máximo quatro.
  * Sem o piso, uma menção de passagem virava tag: "sono" entrava em quase todo

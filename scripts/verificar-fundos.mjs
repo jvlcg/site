@@ -94,7 +94,6 @@ const PORTA = new URL(BASE).port;
 const ROTAS = [
   "/",
   "/sobre",
-  "/cannabis-medicinal",
   "/clinica-medica",
   "/medicina-esportiva",
   "/telemedicina",

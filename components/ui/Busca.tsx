@@ -62,7 +62,7 @@ export function Busca({ itens, inicial = "" }: { itens: ItemBusca[]; inicial?: s
           type="search"
           value={consulta}
           onChange={(e) => setConsulta(e.target.value)}
-          placeholder="Insônia, canabidiol, telemedicina, check-up…"
+          placeholder="Insônia, dor crônica, telemedicina, check-up…"
           aria-label="Buscar no site"
           className="w-full bg-transparent text-lg outline-none placeholder:text-faint"
         />

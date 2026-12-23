@@ -40,6 +40,20 @@ const services = [
     title: "Prevenção baseada em risco",
     text: "Estratégia preventiva construída sobre dados: estratificação de risco cardiovascular, metabólico e oncológico.",
   },
+  /*
+    Dor crônica e sono entraram nesta lista quando a página própria de cannabis
+    medicinal saiu do site. É aqui que o tema passa a existir: dentro de um
+    serviço de clínica médica, em terceira pessoa como o resto do bloco, sem
+    página, sem menu e sem Schema de serviço próprio.
+
+    O texto diz "quando há indicação" e não diz mais nada — nenhuma condição
+    listada como tratável, nenhum resultado esperado. Era essa lista de
+    indicações, na página antiga, que fazia o tema parecer oferta.
+  */
+  {
+    title: "Dor crônica e distúrbios do sono",
+    text: "Investigação da causa, manejo clínico e reavaliação periódica dentro do acompanhamento. Quando há indicação clínica, isso pode incluir a terapia com cannabis medicinal, prescrita dentro das normas da Anvisa e do CFM — como parte do plano, não como atendimento à parte.",
+  },
   {
     title: "Segunda opinião médica",
     text: "Análise independente e fundamentada de diagnósticos e propostas terapêuticas, com revisão de exames e literatura.",

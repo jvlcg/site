@@ -9,7 +9,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const staticRoutes = [
     "",
     "/sobre",
-    "/cannabis-medicinal",
     "/clinica-medica",
     "/medicina-esportiva",
     "/telemedicina",

@@ -114,17 +114,30 @@ Se em algum momento o seu caso exigir exame físico, você será orientado com h
   },
 
   // ---------------- Tratamentos ----------------
+  /*
+    Uma entrada sobre cannabis medicinal, e não quatro.
+
+    Havia quatro — "o que é", "CBD é liberado no Brasil", "causa dependência" e
+    "existe cura". Todas honestas, mas `faqForSchema()` manda o FAQ inteiro para
+    o JSON-LD da home e da página de FAQ: quatro perguntas sobre o tema ali
+    é destaque, que é o que o médico pediu para tirar. As duas que saíram são
+    cobertas em profundidade pelos artigos educativos do blog.
+
+    Esta ficou porque é a pergunta que o paciente faz, e a resposta serve ao
+    propósito oposto do anúncio: diz que não é área separada e que indicação só
+    se define em consulta. "Existe cura" ficou pelo mesmo motivo — é uma negativa.
+
+    Sem `cta`: botão de agendar embaixo de resposta sobre cannabis transforma a
+    resposta em oferta.
+  */
   {
     categoria: "Tratamentos",
-    q: "O que é cannabis medicinal?",
-    a: `O sistema endocanabinoide é uma rede de sinalização natural do corpo humano, que participa da regulação de **dor, sono, apetite, humor e resposta imune**. Ele existe em todos nós, independentemente de qualquer uso de cannabis.
+    q: "O Dr. José Victor trabalha com cannabis medicinal?",
+    a: `Ele é **adepto da terapia com cannabis medicinal quando há indicação clínica** — sobretudo no manejo de dor crônica e de distúrbios do sono —, com prescrição dentro das normas da Anvisa e do CFM.
 
-A cannabis medicinal estuda como esse sistema se comporta na saúde e na doença, e em quais situações intervenções sobre ele têm respaldo científico.
+Não é uma área separada de atendimento: a avaliação acontece **dentro da consulta de clínica médica**, junto com o resto do seu quadro, e indicação só se define ali.
 
-Na prática do consultório, isso significa **avaliação criteriosa caso a caso**: analisar indicação, segurança, interações e alternativas já estabelecidas. Quando há indicação, a prescrição segue as normas da Anvisa e do CFM, com acompanhamento e ajustes.
-
-Importante: a existência de estudos sobre um tema não significa indicação automática. Se a evidência não sustentar para o seu caso, você vai ouvir isso com clareza.`,
-    cta: true,
+A existência de estudos sobre um tema não significa indicação automática. Se a evidência não sustentar para o seu caso, você vai ouvir isso com clareza.`,
   },
   {
     categoria: "Tratamentos",
@@ -164,7 +177,7 @@ Para saber se o seu caso se encaixa, o melhor caminho é uma avaliação — cad
 
 Tem produção científica publicada — **6 artigos em periódicos** sobre dor, anestesia e intervenção guiada por imagem, além de livro organizado, capítulo e trabalhos apresentados em congressos. Atua também como revisor de periódico científico e tem certificação **ACLS** (suporte avançado de vida).
 
-Atende em clínica médica, cannabis medicinal e medicina esportiva — **áreas de atuação clínica**, não títulos de especialista.
+Atende em clínica médica, medicina esportiva e telemedicina — **áreas de atuação clínica**, não títulos de especialista.
 
 Na página "Sobre" você encontra a trajetória completa, e em "Artigos" a produção científica.`,
     cta: true,
@@ -200,34 +213,12 @@ Nada disso é obrigatório: se você não tiver nenhum documento, a consulta aco
     cta: true,
   },
   {
-    categoria: "Tratamentos",
-    soPagina: true,
-    q: "Canabidiol (CBD) é liberado no Brasil?",
-    a: `Sim, com regras. A **Anvisa regulamenta** produtos à base de canabinoides no Brasil, autorizando a importação e a venda de produtos específicos **mediante prescrição médica**.
-
-O que a legislação não permite é o uso recreativo ou a produção caseira sem autorização judicial.
-
-Na prática, isso significa que existe um caminho legal e seguro — e parte do trabalho do médico é orientar esse processo corretamente, incluindo a documentação exigida.`,
-    cta: true,
-  },
-  {
-    categoria: "Tratamentos",
-    soPagina: true,
-    q: "O tratamento com canabinoides causa dependência?",
-    a: `Depende da composição, da dose e do perfil de cada pessoa — não existe resposta única.
-
-Produtos ricos em **CBD** não têm efeito psicoativo relevante. Já formulações com **THC** exigem critério e monitoramento mais próximos, com análise individual de risco.
-
-Essa avaliação de segurança é parte central da consulta e do acompanhamento: dose inicial baixa, ajuste gradual e reavaliações programadas — inclusive para interromper, se necessário.`,
-    cta: true,
-  },
-  {
     categoria: "Sobre",
     soPagina: true,
     q: "O Dr. José Victor é especialista?",
     a: `Ele é médico regularmente inscrito no **${site.crm}**, graduado pela PUC Goiás com honraria Magna Cum Laude.
 
-As áreas citadas no site — clínica médica, cannabis medicinal e medicina esportiva — são **campos de atuação clínica**, não títulos de especialista. Anunciar especialidade exige Registro de Qualificação de Especialista (RQE) no Conselho Federal de Medicina, e o site segue rigorosamente essa distinção.
+As áreas e abordagens citadas no site são **campos de atuação clínica**, não títulos de especialista. Anunciar especialidade exige Registro de Qualificação de Especialista (RQE) no Conselho Federal de Medicina, e o site segue rigorosamente essa distinção.
 
 O que sustenta a prática é a formação continuada e a produção científica: 6 artigos publicados em periódicos, livro, capítulo e trabalhos em congressos, além de atuação como revisor de periódico.`,
     cta: true,

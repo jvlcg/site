@@ -177,20 +177,30 @@ const nextConfig: NextConfig = {
     return [
       { source: "/artigos/:slug", destination: "/blog/:slug", permanent: true },
       /*
-        O endereço antigo da página de cannabis medicinal.
+        Os dois endereços da antiga página de cannabis medicinal.
 
-        **Sem isto, o trabalho de SEO daquela página ia para o lixo.** Ela está
-        indexada em `/medicina-endocanabinoide`, é a mais disputada do site, e
-        já foi compartilhada em conversa e em rede social. Trocar o endereço
-        sem redirecionar transformaria cada um desses links num 404 e faria o
-        Google recomeçar a página do zero.
+        A página separada saiu do site por decisão do médico: o CRM-GO e o CFM
+        vêm fiscalizando de perto a divulgação do tema, e uma página própria,
+        com herói, serviço e FAQ, é justamente o que se lê como anúncio da
+        abordagem. O assunto continua citado — brevemente — em `/clinica-medica`
+        e em `/sobre`, como área de atuação.
 
-        `permanent: true` emite 301, que é o que manda o Google **transferir**
-        a posição para o endereço novo em vez de tratá-lo como página nova.
+        Os dois caminhos **precisam** continuar respondendo. `/cannabis-medicinal`
+        esteve indexado por meses, foi compartilhado em conversa e em rede
+        social, e `/medicina-endocanabinoide` era o endereço anterior a ele.
+        Apagar sem redirecionar transformaria cada um desses links num 404.
+
+        `permanent: true` emite 301: o Google transfere o que a página tinha
+        para o destino em vez de tratar tudo como perda.
       */
       {
+        source: "/cannabis-medicinal",
+        destination: "/clinica-medica",
+        permanent: true,
+      },
+      {
         source: "/medicina-endocanabinoide",
-        destination: "/cannabis-medicinal",
+        destination: "/clinica-medica",
         permanent: true,
       },
     ];

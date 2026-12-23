@@ -16,12 +16,16 @@ export const metadata: Metadata = {
     "Atualizações e publicações recentes do consultório do Dr. José Victor Lisboa Cardoso Gomes — CRM-GO 38508, Goiânia-GO.",
   alternates: { canonical: "/novidades" },
   /**
-   * Fora do índice de propósito: o mesmo texto é sincronizado para o blog em
-   * MDX (scripts/sync-soro.mjs), e lá ele tem Schema, imagem de
-   * compartilhamento e URL própria. Deixar os dois indexados criaria conteúdo
-   * duplicado no mesmo domínio, disputando posição um com o outro.
+   * Fora do índice de propósito: os mesmos textos existem no blog em MDX, e lá
+   * eles têm Schema, imagem de compartilhamento e URL própria. Deixar os dois
+   * indexados criaria conteúdo duplicado no mesmo domínio, disputando posição
+   * um com o outro.
    *
-   * Esta página continua servindo como leitura rápida do que saiu na Soro.
+   * Isto vale ainda mais agora: o médico deixou de usar a Soro (dez/2026) e a
+   * sincronização que trazia aqueles textos para o `.mdx` saiu do projeto. O
+   * embed continua respondendo e mostrando o que já foi publicado lá, mas nada
+   * novo vai aparecer — esta página virou arquivo. Se um dia sair do ar,
+   * lembre do redirecionamento e da liberação de CSP abaixo.
    */
   robots: { index: false, follow: true },
 };

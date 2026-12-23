@@ -1,11 +1,22 @@
 name: Avisar sobre conteúdo novo
 
-# Dispara as notificações do navegador. Roda sozinho depois que a Soro traz
-# artigos novos, e pode ser disparado à mão para um comunicado avulso.
+# Dispara as notificações do navegador. Roda sozinho quando um artigo entra na
+# `main`, e pode ser disparado à mão para um comunicado avulso.
+#
+# O gatilho era `workflow_run` na sincronização da Soro. Ela saiu do projeto
+# (dez/2026, o médico deixou de usar a Soro), e sem substituir o gatilho os
+# inscritos simplesmente paravam de ser avisados — sem erro, sem aviso, sem
+# ninguém notar. Agora o gatilho é o que de fato significa "artigo novo" num
+# blog escrito à mão: um push na `main` que mexe em `content/artigos/`.
+#
+# Rodar em todo push de artigo não gera aviso repetido: o envio compara com
+# `content/notificados.json` e só avisa o que ainda não foi avisado. Corrigir
+# uma vírgula num artigo antigo não notifica ninguém.
 on:
-  workflow_run:
-    workflows: ["Sincronizar artigos da Soro"]
-    types: [completed]
+  push:
+    branches: [main]
+    paths:
+      - "content/artigos/**"
   workflow_dispatch:
     inputs:
       titulo:

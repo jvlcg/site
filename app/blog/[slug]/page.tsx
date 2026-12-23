@@ -120,9 +120,8 @@ export default async function ArtigoPage({ params }: Props) {
           <div className="prose-medical mt-10">
             {/*
               Os hiperlinks internos são inseridos aqui, na renderização — não
-              no arquivo do artigo. Assim todo artigo novo já sai com eles,
-              inclusive os que chegam sozinhos da Soro, e o texto em `.mdx`
-              continua limpo. Ver `lib/auto-links.ts`.
+              no arquivo do artigo. Assim todo artigo novo já sai com eles e o
+              texto em `.mdx` continua limpo. Ver `lib/auto-links.ts`.
             */}
             <MDXRemote
               source={article.content}
@@ -155,7 +154,7 @@ export default async function ArtigoPage({ params }: Props) {
               <p className="font-display font-semibold">{site.name}</p>
               <p className="mt-0.5 text-sm text-faint">{site.crm} · Médico pela PUC-GO</p>
               <p className="mt-2 text-sm leading-relaxed text-muted">
-                Clínica médica, cannabis medicinal e medicina esportiva, em
+                Clínica médica, check-up e medicina esportiva, em
                 Goiânia e por telemedicina. Autor de publicações científicas em dor e
                 intervenção guiada por imagem.
               </p>

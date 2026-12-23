@@ -20,7 +20,7 @@ import { getAllArticles, getArticle } from "@/lib/articles";
  *
  * Um arquivo por artigo é uma imagem para produzir à mão a cada texto novo, e
  * foi assim que onze ficaram sem. Gerada a partir do próprio frontmatter, todo
- * artigo já nasce com a sua — inclusive os que chegam sozinhos da Soro.
+ * artigo já nasce com a sua.
  *
  * A tarja é a **categoria** do artigo. Quem recebe o link vê "Sono" ou
  * "Cannabis medicinal" antes de abrir, em vez de um logotipo genérico.

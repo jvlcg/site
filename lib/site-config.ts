@@ -27,7 +27,7 @@ export const site = {
    * são campos próprios.
    */
   description:
-    "Clínica médica, cannabis medicinal e medicina esportiva em Goiânia-GO. Atendimento presencial no Setor Sul e por telemedicina para todo o Brasil.",
+    "Clínica médica, check-up e medicina esportiva em Goiânia-GO. Atendimento presencial no Setor Sul e por telemedicina para todo o Brasil.",
   email: "jvlcg.work@gmail.com",
   /**
    * Chave PIX das doações do conteúdo gratuito.
@@ -186,7 +186,6 @@ export function whatsappLink(
 
 export const navLinks = [
   { href: "/sobre", label: "Sobre" },
-  { href: "/cannabis-medicinal", label: "Cannabis Medicinal" },
   { href: "/clinica-medica", label: "Clínica Médica" },
   { href: "/medicina-esportiva", label: "Medicina Esportiva" },
   { href: "/telemedicina", label: "Telemedicina" },

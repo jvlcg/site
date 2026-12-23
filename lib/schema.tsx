@@ -47,8 +47,6 @@ export function physicianSchema() {
      * de atuação/conhecimento, não títulos de especialista.
      */
     knowsAbout: [
-      "Cannabis medicinal",
-      "Sistema endocanabinoide",
       "Clínica médica",
       "Check-up e medicina preventiva",
       "Medicina esportiva",
@@ -110,8 +108,13 @@ export function medicalClinicSchema() {
     },
     hasMap: site.address.mapsUrl,
     areaServed: site.areaServed.map((name) => ({ "@type": "AdministrativeArea", name })),
+    /*
+     * Cannabis medicinal saiu de `availableService` e de `knowsAbout` junto com
+     * a página própria do tema. `availableService` é a declaração mais literal
+     * de "ofereço este serviço" que o Schema tem, e era ela que alimentava o
+     * cartão do Google com o tema em destaque.
+     */
     availableService: [
-      { "@type": "MedicalProcedure", name: "Cannabis medicinal" },
       { "@type": "MedicalProcedure", name: "Clínica médica e check-up" },
       { "@type": "MedicalProcedure", name: "Medicina esportiva" },
       { "@type": "MedicalProcedure", name: "Telemedicina" },

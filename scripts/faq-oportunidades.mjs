@@ -147,7 +147,7 @@ async function pedirSugestoes(analise, artigos) {
     ...analise.porCategoria.slice(0, 2).map((c) => `- categoria "${c.categoria}" tem só ${c.total} perguntas`),
   ].join("\n");
 
-  const instrucoes = `Você ajuda a manter o FAQ do site de um médico brasileiro (clínica médica, medicina endocanabinoide, medicina esportiva, telemedicina; consultório em Goiânia-GO).
+  const instrucoes = `Você ajuda a manter o FAQ do site de um médico brasileiro (clínica médica e check-up, medicina esportiva, telemedicina; consultório em Goiânia-GO).
 
 Proponha ${QUANTAS} perguntas NOVAS que pacientes realmente fariam e que o site ainda não responde. Priorize dúvidas que antecedem o agendamento e assuntos que o blog já trata mas o FAQ ignora.
 
@@ -156,8 +156,10 @@ REGRAS OBRIGATÓRIAS (publicidade médica, CFM 2.336/2023) — uma resposta que 
 - Nunca dê diagnóstico, conduta, tratamento ou dose.
 - Nunca cite preço, desconto ou promoção; valores só "informados no agendamento".
 - Nunca use superlativo ou autopromoção ("o melhor", "referência", "pioneiro").
-- Nunca trate medicina endocanabinoide como especialidade — é área de atuação.
-- Nunca faça publicidade de produto à base de cannabis.
+- Nunca trate área de atuação como especialidade: o médico não tem RQE.
+- Nunca faça publicidade de produto à base de cannabis, e não proponha pergunta
+  nova sobre cannabis medicinal: o tema saiu do site como área própria, por
+  decisão do médico, e já tem o espaço que deve ter no FAQ.
 - Nunca invente horário, endereço, número, nota de avaliação ou estatística.
 
 FORMATO: devolva SOMENTE um array JSON, sem texto em volta, com objetos:
@@ -301,7 +303,7 @@ function montarRelatorio({ prontas, semCobertura, porCategoria }, sugestoes, art
   l.push(
     "Toda resposta publicada precisa continuar respeitando as regras de publicidade médica:",
     "sem promessa de resultado, sem diagnóstico ou conduta, sem preço, sem superlativo, e",
-    "medicina endocanabinoide sempre como **área de atuação** — nunca como especialidade."
+    "as áreas citadas sempre como **área de atuação** — nunca como especialidade."
   );
   l.push("");
 

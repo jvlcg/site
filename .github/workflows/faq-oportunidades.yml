@@ -10,11 +10,11 @@ on:
   schedule:
     # toda segunda-feira, 11h UTC (8h em Goiânia)
     - cron: "0 11 * * 1"
-  # A sincronização da Soro chama esta análise quando REALMENTE publica algo
-  # (ver sync-soro.yml). Antes isto era um `workflow_run` em toda conclusão
-  # daquele fluxo — e, como ele passou a rodar de 15 em 15 minutos, a análise
-  # disparava dezenas de vezes por dia sem nada novo para analisar, gastando
-  # chamada de IA à toa.
+  # Semanal, e nada mais. Esta análise já foi chamada pela sincronização da
+  # Soro a cada publicação; a sincronização saiu do projeto (dez/2026). Não a
+  # ligue num push de `content/artigos/` sem pensar: cada execução gasta
+  # chamada de IA, e um artigo novo não muda o quadro de lacunas do FAQ o
+  # suficiente para justificar uma análise por artigo. A segunda-feira basta.
   workflow_dispatch:
 
 permissions:

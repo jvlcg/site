@@ -20,21 +20,6 @@ import { variacaoDoFundo, desenhoDoFundo } from "@/lib/fundos";
 
 const areas = [
   {
-    href: "/cannabis-medicinal",
-    title: "Cannabis Medicinal",
-    text: "Abordagem científica do sistema endocanabinoide no cuidado de condições crônicas, com prescrição criteriosa, individualizada e dentro das normas regulatórias.",
-    icon: (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" className="h-7 w-7">
-        <circle cx="12" cy="12" r="2.4" />
-        <circle cx="5" cy="7" r="1.6" />
-        <circle cx="19" cy="7" r="1.6" />
-        <circle cx="5" cy="17" r="1.6" />
-        <circle cx="19" cy="17" r="1.6" />
-        <path d="M6.4 7.9 10 10.7M17.6 7.9 14 10.7M6.4 16.1 10 13.3M17.6 16.1 14 13.3" />
-      </svg>
-    ),
-  },
-  {
     href: "/clinica-medica",
     title: "Clínica Médica & Check-up",
     text: "Avaliação clínica completa, prevenção e acompanhamento longitudinal — um médico de referência que enxerga sua saúde como um todo.",
@@ -53,6 +38,24 @@ const areas = [
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" className="h-7 w-7">
         <path d="M4 17c2.5 0 3.5-9 6-9s3.5 12 6 12 2.5-6 4-6" />
         <circle cx="4" cy="17" r="1.4" />
+      </svg>
+    ),
+  },
+  /*
+    Telemedicina entrou nesta lista quando a página de cannabis medicinal saiu
+    dela — e não é tapa-buraco. A seção se chama "Três frentes" e o arranjo
+    reserva um cartão grande e dois menores: com duas áreas, sobrava uma célula
+    vazia no canto do grid. A telemedicina já era área de atuação declarada no
+    `llms.txt`, no Schema e no menu; só não aparecia aqui.
+  */
+  {
+    href: "/telemedicina",
+    title: "Telemedicina",
+    text: "Consulta por vídeo para todo o Brasil, com prescrição digital assinada e a mesma profundidade de avaliação do atendimento presencial.",
+    icon: (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="h-7 w-7">
+        <rect x="2.5" y="5.5" width="13" height="13" rx="2.5" />
+        <path d="M15.5 10.5 21.5 7.5v9l-6-3z" />
       </svg>
     ),
   },
@@ -88,8 +91,41 @@ const credentials = [
   { value: "ACLS", label: "Suporte Avançado de Vida — American Heart Association" },
 ];
 
+/**
+ * Os três artigos da home: os mais recentes, **um por assunto**.
+ *
+ * Antes era `slice(0, 3)` puro, e o resultado no HTML servido era dois dos
+ * três cartões sobre cannabis medicinal — porque 22 dos 86 artigos são desse
+ * assunto e os dois mais novos caíram juntos no topo. A página inteira foi
+ * ajustada para não dar destaque ao tema, e a vitrine da home desfazia isso
+ * sozinha, sem ninguém ter escrito nada.
+ *
+ * A regra não nomeia assunto nenhum: vale para qualquer categoria que venha a
+ * ficar numerosa. É também o que uma vitrine de três cartões deveria fazer de
+ * qualquer jeito — mostrar três coisas diferentes, não três variações da mesma.
+ *
+ * Se as categorias acabarem (não vai acontecer: são sete), ela completa com os
+ * mais recentes que sobraram, para a home nunca ficar com menos de três.
+ */
+function tresArtigosVariados() {
+  const todos = getAllArticles();
+  const vistas = new Set<string>();
+  const escolhidos = todos.filter((a) => {
+    if (vistas.has(a.category)) return false;
+    vistas.add(a.category);
+    return true;
+  });
+  if (escolhidos.length < 3) {
+    for (const a of todos) {
+      if (escolhidos.length >= 3) break;
+      if (!escolhidos.includes(a)) escolhidos.push(a);
+    }
+  }
+  return escolhidos.slice(0, 3);
+}
+
 export default function HomePage() {
-  const articles = getAllArticles().slice(0, 3);
+  const articles = tresArtigosVariados();
 
   return (
     <>
@@ -143,8 +179,8 @@ export default function HomePage() {
               contexto.
             </Reveal>
             <Reveal imediato as="p" delay={170} className="mt-7 max-w-xl text-lg leading-relaxed text-muted sm:text-xl">
-              Clínica médica, cannabis medicinal e medicina esportiva em um
-              cuidado integrado: consultas aprofundadas, plano terapêutico
+              Clínica médica, check-up e medicina esportiva em um cuidado
+              integrado: consultas aprofundadas, plano terapêutico
               individualizado e acompanhamento próximo — no consultório ou onde você
               estiver.
             </Reveal>
