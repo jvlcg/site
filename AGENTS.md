@@ -63,6 +63,10 @@ Em dezembro de 2026 o médico deixou de usar a Soro. O robô e o fluxo que o
 chamava saíram do repositório. **Hoje todos os artigos são escritos à mão e
 nenhum é sobrescrito por nada.** Pode editar qualquer `.mdx`.
 
+Para escrever ou rever um artigo, siga `.claude/skills/artigo-do-blog/`: tem o
+passo a passo, o jeito do texto e a pauta. As fontes ficam em `referencias:` no
+frontmatter e aparecem na página e no Schema.
+
 Duas coisas ainda valem:
 
 - a marca pode sair do frontmatter de um artigo quando ele for editado, mas não
@@ -108,6 +112,7 @@ defeito que passou:
 npm run verificar-links            links internos (3.700+)
 npm run verificar-fundos           um fundo próprio por página, desktop e 390px
 npm run verificar-categorias       classificação dos artigos
+npm run verificar-artigos          fontes, perguntas, regras do CFM e frase pronta
 npm run verificar-metadados        título, descrição, canonical, h1, JSON-LD
 npm run verificar-acessibilidade   teclado, foco visível, leitor de tela
 ```
