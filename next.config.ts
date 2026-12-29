@@ -193,6 +193,15 @@ const nextConfig: NextConfig = {
         `permanent: true` emite 301: o Google transfere o que a página tinha
         para o destino em vez de tratar tudo como perda.
       */
+      /* Três artigos explicavam a mesma teleconsulta e disputavam a mesma busca.
+         Viraram um; os dois endereços antigos levam a ele. */
+      ...["telemedicina-como-funciona-consulta-online", "como-funciona-teleconsulta-medica"].map(
+        (slug) => ({
+          source: `/blog/${slug}`,
+          destination: "/blog/como-funciona-consulta-por-telemedicina",
+          permanent: true,
+        })
+      ),
       {
         source: "/cannabis-medicinal",
         destination: "/clinica-medica",

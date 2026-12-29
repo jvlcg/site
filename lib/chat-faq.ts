@@ -96,7 +96,7 @@ Você pode conhecer tudo antes de vir: a página do consultório traz uma galeri
 
 **1.** Você agenda pelo WhatsApp e escolhe o horário.
 **2.** Antes da consulta, recebe um link seguro de videochamada — basta um celular ou computador com câmera e internet estável.
-**3.** A consulta acontece por vídeo, com a mesma profundidade da presencial: anamnese completa, análise de exames e plano explicado com clareza.
+**3.** A consulta acontece por vídeo: anamnese completa, análise de exames e plano explicado com clareza.
 **4.** Prescrições, pedidos de exame e atestados são enviados com **assinatura digital certificada (ICP-Brasil)**, válidos em farmácias e laboratórios de todo o Brasil.
 
 A telemedicina é regulamentada pelo Conselho Federal de Medicina e segue os mesmos deveres éticos da consulta presencial, incluindo sigilo.`,

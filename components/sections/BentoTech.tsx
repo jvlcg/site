@@ -15,7 +15,7 @@ const itens = [
   },
   {
     title: "Consulta por vídeo",
-    text: "A mesma avaliação, sem deslocamento. Se o caso pedir exame físico, você é orientado a vir ao consultório.",
+    text: "Boa parte das dúvidas se resolve sem deslocamento. Se o caso pedir exame físico, você é orientado a vir ao consultório.",
   },
 ];
 

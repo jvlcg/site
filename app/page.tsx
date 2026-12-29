@@ -38,7 +38,7 @@ const areas = [
   {
     href: "/telemedicina",
     title: "Telemedicina",
-    text: "Consulta por vídeo para todo o Brasil, com prescrição digital assinada e a mesma profundidade de avaliação do atendimento presencial.",
+    text: "Consulta por vídeo para todo o Brasil, com receita digital assinada. Quando o exame físico faz diferença, a consulta passa a ser presencial.",
   },
 ];
 

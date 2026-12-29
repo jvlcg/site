@@ -29,7 +29,7 @@ const steps = [
   {
     n: "03",
     title: "Consulta por vídeo",
-    text: "Mesma profundidade da consulta presencial: anamnese completa, análise de exames e plano de conduta explicado com clareza.",
+    text: "Conversa detalhada, análise de exames e plano de conduta explicado com clareza.",
   },
   {
     n: "04",
@@ -80,7 +80,7 @@ export default function TelemedicinaPage() {
             O consultório onde você estiver
           </>
         }
-        lede="Consulta por vídeo com a mesma profundidade do atendimento presencial: tempo de escuta, análise criteriosa e documentos digitais válidos em todo o Brasil."
+        lede="Consulta por vídeo com tempo de escuta, análise dos seus exames e documentos digitais válidos em todo o Brasil. Se o caso pedir exame físico, você é orientado a vir ao consultório."
         scene="particles"
         breadcrumbs={[
           { name: "Início", path: "/" },
