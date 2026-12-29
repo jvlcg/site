@@ -11,7 +11,8 @@ import { ReadingProgress } from "@/components/ui/ReadingProgress";
 import { FaqAccordion } from "@/components/ui/FaqAccordion";
 import { CtaSection } from "@/components/ui/CtaSection";
 import { Notificacoes } from "@/components/ui/Notificacoes";
-import { getAllArticles, getArticle } from "@/lib/articles";
+import { artigosRelacionados, getAllArticles, getArticle } from "@/lib/articles";
+import remarkGfm from "remark-gfm";
 import { rehypeLinksInternos } from "@/lib/rehype-auto-link";
 import { JsonLd, articleSchema, breadcrumbSchema, faqSchema } from "@/lib/schema";
 import { site } from "@/lib/site-config";
@@ -65,9 +66,7 @@ export default async function ArtigoPage({ params }: Props) {
   const article = getArticle(slug);
   if (!article) notFound();
 
-  const related = getAllArticles()
-    .filter((a) => a.slug !== slug)
-    .slice(0, 2);
+  const related = artigosRelacionados(slug);
 
   return (
     <>
@@ -114,6 +113,16 @@ export default async function ArtigoPage({ params }: Props) {
                 year: "numeric",
               })}
             </span>
+            {article.updated && article.updated !== article.date && (
+              <span>
+                Atualizado em{" "}
+                {new Date(article.updated + "T12:00:00").toLocaleDateString("pt-BR", {
+                  day: "2-digit",
+                  month: "long",
+                  year: "numeric",
+                })}
+              </span>
+            )}
             <span>{article.readingMinutes} min de leitura</span>
           </Reveal>
 
@@ -126,7 +135,14 @@ export default async function ArtigoPage({ params }: Props) {
             <MDXRemote
               source={article.content}
               components={{ SoParaAlunos }}
-              options={{ mdxOptions: { rehypePlugins: [rehypeLinksInternos] } }}
+              options={{
+                mdxOptions: {
+                  /* `remark-gfm` existe aqui pelas tabelas (metas, valores de
+                     exame). Roda só no build: não manda nada ao navegador. */
+                  remarkPlugins: [remarkGfm],
+                  rehypePlugins: [rehypeLinksInternos],
+                },
+              }}
             />
           </div>
 
@@ -139,6 +155,32 @@ export default async function ArtigoPage({ params }: Props) {
                 <FaqAccordion items={article.faq} />
               </div>
             </div>
+          )}
+
+          {article.referencias.length > 0 && (
+            <section className="mt-14" aria-labelledby="referencias">
+              <h2
+                id="referencias"
+                className="font-display text-2xl font-semibold tracking-tight"
+              >
+                Referências
+              </h2>
+              <ol className="mt-5 list-decimal space-y-3 pl-5 text-sm leading-relaxed text-muted">
+                {article.referencias.map((r) => (
+                  <li key={r.url}>
+                    {r.texto}{" "}
+                    <a
+                      href={r.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="break-words text-[var(--accent)] underline underline-offset-2"
+                    >
+                      {r.url.replace(/^https?:\/\/(www\.)?/, "")}
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            </section>
           )}
 
           {/* autor */}
@@ -221,6 +263,7 @@ export default async function ArtigoPage({ params }: Props) {
             slug: article.slug,
             date: article.date,
             modified: article.updated,
+            referencias: article.referencias,
             /**
              * Declara ao Google que parte do artigo é restrita.
              *

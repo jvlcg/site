@@ -1500,6 +1500,23 @@ html[data-menu="aberto"] [data-flutuante] {
   color: var(--fg);
   font-style: italic;
 }
+/* Tabela curta (metas, faixas de exame). `display: block` com rolagem própria:
+   se um dia vier uma larga, quem rola é ela, e não a página no celular. */
+.prose-medical table {
+  display: block;
+  overflow-x: auto;
+  margin: 1.6rem 0;
+  border-collapse: collapse;
+  font-size: 0.98rem;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+.prose-medical th, .prose-medical td {
+  padding: 0.6rem 1.8rem 0.6rem 0;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+}
+.prose-medical th { color: var(--fg); font-weight: 600; }
 
 /*
   ---------- Pular para o conteúdo ----------

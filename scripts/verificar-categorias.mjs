@@ -27,6 +27,13 @@ import { CATEGORIAS, classificar } from "./categorias.mjs";
 
 const DIR = "content/artigos";
 const problemas = [];
+/*
+  Divergência não reprova mais. A contagem de palavras punha "Pressão alta" e
+  "TSH alterado" em Sono, porque os textos citam sono, e esta conferência
+  obrigava o erro a ficar. Quem decide a categoria é quem escreve; a contagem
+  só aponta o que vale olhar de novo.
+*/
+const divergencias = [];
 const porCategoria = new Map();
 
 for (const arquivo of readdirSync(DIR).filter((f) => f.endsWith(".mdx"))) {
@@ -59,9 +66,7 @@ for (const arquivo of readdirSync(DIR).filter((f) => f.endsWith(".mdx"))) {
 
   const automatica = classificar(titulo ?? "", corpo);
   if (automatica !== categoria) {
-    problemas.push(
-      `${slug} — está em "${categoria}", mas o classificador diria "${automatica}"`
-    );
+    divergencias.push(`${slug} — está em "${categoria}"; a contagem diria "${automatica}"`);
   }
 }
 
@@ -79,4 +84,8 @@ if (problemas.length > 0) {
   process.exit(1);
 }
 
-console.log("Cada artigo no seu assunto.");
+console.log("Toda categoria é válida.");
+if (divergencias.length > 0) {
+  console.log(`\n${divergencias.length} para olhar de novo (não reprova):`);
+  for (const d of divergencias) console.log(`  · ${d}`);
+}

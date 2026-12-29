@@ -4,6 +4,9 @@ import matter from "gray-matter";
 
 export type ArticleFaq = { question: string; answer: string };
 
+/** Fonte consultada. `texto` é a citação como se lê; `url`, o DOI ou a página oficial. */
+export type ArticleReferencia = { texto: string; url: string };
+
 export type ArticleMeta = {
   slug: string;
   title: string;
@@ -14,6 +17,7 @@ export type ArticleMeta = {
   tags: string[];
   readingMinutes: number;
   faq: ArticleFaq[];
+  referencias: ArticleReferencia[];
 };
 
 export type Article = ArticleMeta & { content: string };
@@ -39,6 +43,7 @@ function parseFile(filename: string): Article {
     category: data.category ?? "Clínica médica",
     tags: data.tags ?? [],
     faq: data.faq ?? [],
+    referencias: data.referencias ?? [],
     readingMinutes: Math.max(2, Math.round(words / 200)),
     content,
   };
@@ -51,6 +56,26 @@ export function getAllArticles(): Article[] {
     .filter((f) => f.endsWith(".mdx"))
     .map(parseFile)
     .sort((a, b) => (a.date < b.date ? 1 : -1));
+}
+
+/**
+ * O que oferecer no fim da leitura: primeiro o mesmo assunto, depois o resto.
+ *
+ * Antes eram sempre os dois artigos mais novos do blog, em toda página: quem
+ * terminava de ler sobre pressão alta recebia o que tivesse saído por último,
+ * e os artigos mais antigos não recebiam link nenhum por aqui.
+ */
+export function artigosRelacionados(slug: string, quantos = 2): Article[] {
+  const todos = getAllArticles();
+  const atual = todos.find((a) => a.slug === slug);
+  const outros = todos.filter((a) => a.slug !== slug);
+  const mesmoAssunto = outros.filter((a) => a.category === atual?.category);
+  /* Começa logo depois do próprio artigo e dá a volta, para que cada um aponte
+     para vizinhos diferentes, em vez de todos apontarem para o mesmo par. */
+  const depois = mesmoAssunto.filter((a) => atual && a.date <= atual.date);
+  const antes = mesmoAssunto.filter((a) => !depois.includes(a));
+  const resto = outros.filter((a) => !mesmoAssunto.includes(a));
+  return [...depois, ...antes, ...resto].slice(0, quantos);
 }
 
 export function getArticle(slug: string): Article | undefined {
