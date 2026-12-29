@@ -52,7 +52,7 @@ export function AnalisePoema({ slug, titulo, paragrafos }: Props) {
       </summary>
 
       <div className="mt-5 border-l-2 border-[color-mix(in_oklab,var(--accent)_45%,transparent)] pl-5 sm:pl-6">
-        <p className="font-mono-tech text-[0.66rem] uppercase tracking-[0.16em] text-faint">
+        <p className="font-mono-tech text-[0.88rem] text-faint">
           Análise literária
         </p>
         <div className="mt-4 space-y-4 text-[0.95rem] leading-[1.75] text-muted">
@@ -64,7 +64,7 @@ export function AnalisePoema({ slug, titulo, paragrafos }: Props) {
           href={`/poemas/${slug}`}
           className="mt-5 inline-block text-sm font-medium text-[var(--accent)] transition-opacity hover:opacity-80"
         >
-          Abrir a página do poema →
+          Abrir a página do poema
         </Link>
       </div>
     </details>

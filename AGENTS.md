@@ -147,6 +147,20 @@ vizinhas no menu não fiquem parecidas. É também o que aparece enquanto a cena
 não montou. Estender é bem-vindo; qualquer mudança aqui passa no
 `npm run verificar-fundos`.
 
+**O visual foi simplificado de propósito (dez/2026).** O médico pediu para tirar
+o "ar de site feito por IA". Não reponha, por mais que pareça melhoria:
+
+- rótulo pequeno em caixa-alta espaçada acima de cada título (só o `PageHero`
+  tem rótulo, em texto comum)
+- palavra do título em degradê ou em outra cor
+- vidro fosco, brilho, inclinação no mouse, canto muito redondo, seta em botão
+- número gigante atrás do texto, selo flutuando sobre foto, ícone em todo cartão
+- cartão onde uma lista separada por fios resolve
+
+Cores, cantos e fontes saem dos tokens no topo de `app/globals.css`. Títulos em
+Newsreader, texto em Source Sans 3 (`display: "optional"` no texto é medido).
+As classes das fontes ficam no `<html>`: no `<body>`, elas não funcionam.
+
 ## 8. Ações irreversíveis
 
 **`CADASTRO_CHAVE` nunca pode mudar.** Os cadastros de pacientes são cifrados com

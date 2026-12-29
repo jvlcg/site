@@ -57,7 +57,7 @@ export function PhotoGallery({ photos }: { photos: Photo[] }) {
                 type="button"
                 onClick={() => setOpen(i)}
                 aria-label={`Ampliar foto: ${p.caption}`}
-                className="holo glass group relative block h-full w-full overflow-hidden rounded-2xl p-0 text-left"
+                className="glass group relative block h-full w-full overflow-hidden rounded-2xl p-0 text-left"
               >
                 <span className={`block overflow-hidden rounded-2xl ${tall ? "aspect-[3/4]" : "aspect-[4/3]"}`}>
                   <Image
@@ -70,7 +70,7 @@ export function PhotoGallery({ photos }: { photos: Photo[] }) {
                   />
                 </span>
                 <span className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 to-transparent p-4 pt-10">
-                  <span className="font-mono-tech block text-[0.68rem] uppercase tracking-[0.14em] text-white/90">
+                  <span className="font-mono-tech block text-[0.88rem] text-white/90">
                     {p.caption}
                   </span>
                 </span>

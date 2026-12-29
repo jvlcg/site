@@ -4,7 +4,6 @@ import { SectionHeading } from "./SectionHeading";
 import { Parallax } from "./Parallax";
 
 type Props = {
-  eyebrow: string;
   title: React.ReactNode;
   lede: string;
   image: string;
@@ -19,7 +18,6 @@ type Props = {
  * de um texto. Empilha no mobile, lado a lado a partir de lg.
  */
 export function PortraitSection({
-  eyebrow,
   title,
   lede,
   image,
@@ -35,8 +33,8 @@ export function PortraitSection({
             reverse ? "order-1 lg:order-2" : "order-1"
           }`}
         >
-          <div className="glass overflow-hidden rounded-[1.8rem] p-2">
-            <div className="overflow-hidden rounded-[1.4rem]">
+          <div>
+            <div className="overflow-hidden rounded-xl">
               <Parallax speed={0.13}>
                 <Image
                   src={image}
@@ -44,7 +42,7 @@ export function PortraitSection({
                   width={650}
                   height={975}
                   sizes="(max-width: 1024px) 90vw, 420px"
-                  className="scale-[1.1] rounded-[1.4rem] object-cover"
+                  className="scale-[1.1] object-cover"
                 />
               </Parallax>
             </div>
@@ -52,7 +50,7 @@ export function PortraitSection({
         </Reveal>
 
         <div className={reverse ? "order-2 lg:order-1" : "order-2"}>
-          <SectionHeading eyebrow={eyebrow} title={title} lede={lede} />
+          <SectionHeading title={title} lede={lede} />
           {children && <div className="mt-8">{children}</div>}
         </div>
       </div>

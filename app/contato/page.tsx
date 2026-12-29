@@ -21,7 +21,7 @@ export default function ContatoPage() {
         eyebrow="Contato"
         title={
           <>
-            Vamos <span className="text-gradient">começar?</span>
+            Vamos começar?
           </>
         }
         lede="O agendamento é feito diretamente pelo WhatsApp — resposta humana, sem robôs de triagem intermináveis."
@@ -37,7 +37,6 @@ export default function ContatoPage() {
           className="btn-primary"
         >
           Agendar pelo WhatsApp
-          <span aria-hidden="true">→</span>
         </a>
       </PageHero>
 
@@ -75,7 +74,7 @@ export default function ContatoPage() {
               href="/telemedicina"
               className="mt-5 inline-flex items-center gap-2 text-sm font-medium text-[var(--accent)]"
             >
-              Como funciona →
+              Como funciona
             </a>
           </Reveal>
 
@@ -83,7 +82,7 @@ export default function ContatoPage() {
             <h2 className="font-display text-lg font-semibold tracking-tight">Canais</h2>
             <ul className="mt-4 space-y-3 leading-relaxed text-muted">
               <li>
-                <span className="font-mono-tech block text-xs uppercase tracking-[0.16em] text-faint">
+                <span className="font-mono-tech block text-xs text-faint">
                   WhatsApp · Particular
                 </span>
                 <a
@@ -96,7 +95,7 @@ export default function ContatoPage() {
                 </a>
               </li>
               <li>
-                <span className="font-mono-tech block text-xs uppercase tracking-[0.16em] text-faint">
+                <span className="font-mono-tech block text-xs text-faint">
                   Instagram
                 </span>
                 <a
@@ -109,7 +108,7 @@ export default function ContatoPage() {
                 </a>
               </li>
               <li>
-                <span className="font-mono-tech block text-xs uppercase tracking-[0.16em] text-faint">
+                <span className="font-mono-tech block text-xs text-faint">
                   E-mail
                 </span>
                 <a
@@ -120,7 +119,7 @@ export default function ContatoPage() {
                 </a>
               </li>
               <li className="border-t hairline pt-3">
-                <span className="font-mono-tech block text-xs uppercase tracking-[0.16em] text-faint">
+                <span className="font-mono-tech block text-xs text-faint">
                   Planos de saúde
                 </span>
                 <a

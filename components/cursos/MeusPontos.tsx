@@ -30,14 +30,14 @@ export function MeusPontos({ conta }: { conta: Conta }) {
     <section className="glass rounded-2xl p-6 sm:p-7">
       <div className="flex flex-wrap items-baseline justify-between gap-3">
         <div>
-          <p className="font-mono-tech text-[0.66rem] uppercase tracking-[0.16em] text-faint">
+          <p className="font-mono-tech text-[0.88rem] text-faint">
             Seu nível
           </p>
           <p className="font-display mt-1.5 text-2xl font-semibold text-[var(--accent)]">
             {nivel.nome}
           </p>
         </div>
-        <p className="font-mono-tech text-[0.72rem] uppercase tracking-[0.14em] text-muted">
+        <p className="font-mono-tech text-[0.88rem] text-muted">
           {conta.total} pontos
         </p>
       </div>
@@ -115,7 +115,7 @@ export function MeusPontos({ conta }: { conta: Conta }) {
           {NIVEIS.map((n) => (
             <li key={n.nome} className="contents text-[0.84rem] leading-relaxed">
               <span
-                className={`font-mono-tech text-[0.7rem] uppercase leading-relaxed tracking-[0.12em] ${
+                className={`font-mono-tech text-[0.88rem] leading-relaxed ${
                   conta.total >= n.minimo ? "text-[var(--accent)]" : "text-faint"
                 }`}
               >

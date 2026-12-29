@@ -42,7 +42,7 @@ export default function NotFound() {
     <section className="relative overflow-hidden pt-32 pb-24 sm:pt-36">
       <div className="mesh-bg" />
       <div className="relative mx-auto max-w-3xl px-5 sm:px-8">
-        <p className="font-display text-6xl font-semibold text-gradient">404</p>
+        <p className="font-display text-6xl font-semibold">404</p>
         <h1 className="font-display mt-4 text-3xl font-semibold tracking-tight">
           Esta página não existe
         </h1>

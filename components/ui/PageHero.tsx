@@ -81,7 +81,7 @@ export function PageHero({ eyebrow, title, lede, scene = "none", fundo, semente,
       <div className="relative mx-auto max-w-7xl px-5 sm:px-8">
         {breadcrumbs && breadcrumbs.length > 0 && (
           <nav aria-label="Trilha de navegação" className="mb-8">
-            <ol className="font-mono-tech flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.7rem] uppercase tracking-[0.14em] text-faint">
+            <ol className="font-mono-tech flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.88rem] text-faint">
               {breadcrumbs.map((item, i) => {
                 const last = i === breadcrumbs.length - 1;
                 return (
@@ -125,7 +125,7 @@ export function PageHero({ eyebrow, title, lede, scene = "none", fundo, semente,
             imediato
             as="h1"
             delay={70}
-            className="display-apple text-[2.6rem] sm:text-6xl lg:text-7xl"
+            className="display-apple text-[2.4rem] sm:text-5xl lg:text-[3.9rem]"
           >
             {title}
           </Reveal>

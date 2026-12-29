@@ -75,7 +75,7 @@ export default async function ArtigoPage({ params }: Props) {
         <FundoDaPagina fundo="leitura" semente={article.slug} />
         <div className="relative mx-auto max-w-3xl px-5 sm:px-8">
           <nav aria-label="Trilha de navegação" className="mb-7">
-            <ol className="font-mono-tech flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.68rem] uppercase tracking-[0.14em] text-faint">
+            <ol className="font-mono-tech flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.88rem] text-faint">
               <li className="flex items-center gap-2">
                 <Link href="/" className="transition-colors hover:text-[var(--fg)]">Início</Link>
                 <span aria-hidden="true" className="opacity-50">/</span>
@@ -204,7 +204,7 @@ export default async function ArtigoPage({ params }: Props) {
                 href="/sobre"
                 className="mt-3 inline-block text-sm font-medium text-[var(--accent)]"
               >
-                Conhecer trajetória →
+                Conhecer trajetória
               </Link>
             </div>
           </div>
@@ -239,7 +239,7 @@ export default async function ArtigoPage({ params }: Props) {
                 href={`/blog/${a.slug}`}
                 className="glass card-hover rounded-2xl p-6"
               >
-                <p className="text-[0.68rem] font-semibold uppercase tracking-[0.18em] text-[var(--accent)]">
+                <p className="text-[0.88rem] font-semibold text-[var(--accent)]">
                   {a.category}
                 </p>
                 <p className="font-display mt-3 font-semibold leading-snug">{a.title}</p>

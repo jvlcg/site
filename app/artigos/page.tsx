@@ -41,9 +41,9 @@ function Authors({ value }: { value: string }) {
 
 function PubCard({ pub, delay }: { pub: Publication; delay: number }) {
   return (
-    <Reveal delay={delay} className="holo glass card-hover flex h-full flex-col rounded-3xl p-7">
+    <Reveal delay={delay} className="glass card-hover flex h-full flex-col rounded-3xl p-7">
       <div className="flex items-center justify-between gap-4">
-        <span className="font-mono-tech text-[0.66rem] uppercase tracking-[0.16em] text-[var(--accent)]">
+        <span className="font-mono-tech text-[0.88rem] text-[var(--accent)]">
           {TYPE_LABEL[pub.type]}
         </span>
         <span className="font-mono-tech text-[0.8rem] text-faint">{pub.year}</span>
@@ -86,7 +86,7 @@ export default function ArtigosCientificosPage() {
         eyebrow="Produção científica"
         title={
           <>
-            Artigos <span className="text-gradient">científicos</span>
+            Artigos científicos
           </>
         }
         lede="Pesquisa publicada em periódicos, livro, capítulo e trabalhos apresentados em congressos — a base científica que sustenta a prática clínica no consultório."
@@ -105,7 +105,7 @@ export default function ArtigosCientificosPage() {
             { v: String(publicationStats.apresentacoes), l: "Trabalhos apresentados em congressos" },
             { v: "1", l: "Atuação como revisor de periódico científico" },
           ].map((s, i) => (
-            <Reveal key={s.l} delay={i * 70} className="holo glass rounded-2xl p-6">
+            <Reveal key={s.l} delay={i * 70} className="glass rounded-2xl p-6">
               <dd className="font-mono-tech text-3xl font-semibold text-[var(--accent)]">
                 <Counter value={s.v} />
               </dd>
@@ -140,7 +140,7 @@ export default function ArtigosCientificosPage() {
         if (!itens.length) return null;
         return (
           <section key={g.type} className="mx-auto mt-24 max-w-7xl px-5 sm:px-8">
-            <SectionHeading eyebrow={`0${gi + 1}`} title={g.titulo} lede={g.lede} />
+            <SectionHeading title={g.titulo} lede={g.lede} />
             <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
               {itens.map((p, i) => (
                 <PubCard key={p.title} pub={p} delay={(i % 3) * 80} />

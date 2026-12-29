@@ -74,7 +74,7 @@ export default function MedicinaEsportivaPage() {
         eyebrow="Medicina Esportiva & Performance"
         title={
           <>
-            Treine forte, <span className="text-gradient">com respaldo clínico</span>
+            Treine forte, com respaldo clínico
           </>
         }
         lede="Saúde de quem se move: avaliação criteriosa, manejo de dor com base científica e planejamento de retorno ao esporte com critérios objetivos."
@@ -104,7 +104,6 @@ export default function MedicinaEsportivaPage() {
         <div className="relative mx-auto max-w-7xl px-5 sm:px-8">
           <div className="grid items-center gap-14 lg:grid-cols-2">
             <SectionHeading
-              eyebrow="Para quem"
               title="Do primeiro treino ao alto rendimento"
               lede="A consulta é o ponto de partida para treinar com segurança — e o ponto de apoio quando algo sai do lugar."
             />
@@ -126,10 +125,9 @@ export default function MedicinaEsportivaPage() {
       </section>
 
       <PortraitSection
-        eyebrow="Ciência aplicada ao movimento"
         title={
           <>
-            Quem investiga dor <span className="text-gradient">de perto</span>
+            Quem investiga dor de perto
           </>
         }
         lede="Minha produção científica começou justamente em dor e procedimentos guiados por imagem — o mesmo tema que aparece no consultório de quem treina. Isso significa avaliar a origem da queixa com critério, evitar exames desnecessários e definir um retorno ao esporte com marcos objetivos, não com achismo."
@@ -139,7 +137,7 @@ export default function MedicinaEsportivaPage() {
       />
 
       <section className="mx-auto mt-32 max-w-4xl px-5 sm:px-8">
-        <SectionHeading eyebrow="Perguntas frequentes" title="Antes de agendar" align="center" />
+        <SectionHeading title="Perguntas frequentes" align="center" />
         <div className="mt-12">
           <FaqAccordion items={faq} />
         </div>

@@ -32,7 +32,7 @@ export default function MapaDoSitePage() {
         eyebrow="Navegação"
         title={
           <>
-            Mapa do <span className="text-gradient">site</span>
+            Mapa do site
           </>
         }
         lede="Todas as páginas em um só lugar — para você (e para os buscadores) encontrarem rapidamente o que procuram."

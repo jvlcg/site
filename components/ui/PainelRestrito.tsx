@@ -155,8 +155,8 @@ export function PainelRestrito() {
 
   if (!dentro) {
     return (
-      <form onSubmit={entrar} className="holo glass max-w-md rounded-3xl p-7">
-        <label htmlFor="senha" className="font-mono-tech mb-2 block text-[0.7rem] uppercase tracking-[0.14em] text-faint">
+      <form onSubmit={entrar} className="glass max-w-md rounded-3xl p-7">
+        <label htmlFor="senha" className="font-mono-tech mb-2 block text-[0.88rem] text-faint">
           Senha
         </label>
         <input
@@ -189,7 +189,7 @@ export function PainelRestrito() {
     : fichas;
 
   const classeAba = (qual: typeof aba) =>
-    `font-mono-tech rounded-full px-4 py-2 text-[0.7rem] uppercase tracking-[0.14em] transition-colors ${
+    `font-mono-tech rounded-full px-4 py-2 text-[0.88rem] transition-colors ${
       aba === qual
         ? "bg-[var(--accent)] text-[var(--bg)]"
         : "text-faint hover:text-[var(--fg)]"
@@ -306,7 +306,7 @@ export function PainelRestrito() {
         </div>
       )}
 
-      <p className="font-mono-tech mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[0.72rem] uppercase tracking-[0.14em] text-faint">
+      <p className="font-mono-tech mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[0.88rem] text-faint">
         <span>
           {filtradas.length} de {fichas.length} cadastro(s)
         </span>

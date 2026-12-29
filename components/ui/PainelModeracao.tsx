@@ -111,7 +111,7 @@ export function PainelModeracao() {
           <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
             <span className="font-semibold">{p.nome || "Anônimo"}</span>
             {p.aluno && (
-              <span className="font-mono-tech rounded-full border hairline px-2 py-0.5 text-[0.62rem] uppercase tracking-[0.14em] text-[var(--accent)]">
+              <span className="font-mono-tech rounded-full border hairline px-2 py-0.5 text-[0.88rem] text-[var(--accent)]">
                 cadastrado
               </span>
             )}
@@ -124,7 +124,7 @@ export function PainelModeracao() {
               pergunta legítima de paciente, por isso não foi recusado.
             */}
             {p.suspeito && (
-              <span className="font-mono-tech rounded-full border border-amber-500/50 px-2 py-0.5 text-[0.62rem] uppercase tracking-[0.14em] text-amber-500">
+              <span className="font-mono-tech rounded-full border border-amber-500/50 px-2 py-0.5 text-[0.88rem] text-amber-500">
                 ler com atenção
               </span>
             )}

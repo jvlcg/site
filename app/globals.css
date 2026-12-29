@@ -3,9 +3,24 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --font-display: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
-  --font-body: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-mono-tech), ui-monospace, "SFMono-Regular", monospace;
+  /*
+    Duas famílias, e não três. Eram Inter, Space Grotesk e JetBrains Mono — o
+    trio que quase toda ferramenta de IA escolhe sozinha, e o que mais dava ao
+    site cara de modelo pronto. Os títulos passam a uma serifada de livro, que
+    combina com um médico que também escreve; o texto, a uma sem serifa feita
+    para leitura longa. Saiu também uma fonte inteira do download.
+  */
+  --font-display: var(--font-titulo), Georgia, "Times New Roman", serif;
+  --font-body: var(--font-texto), ui-sans-serif, system-ui, sans-serif;
+
+  /* Cantos discretos. Todo `rounded-2xl`/`3xl` do site sai daqui. */
+  --radius-xl: 0.5rem;
+  --radius-2xl: 0.625rem;
+  --radius-3xl: 0.75rem;
+
+  /* A fonte de texto é mais miúda que a anterior no mesmo corpo. */
+  --text-xs: 0.84rem;
+  --text-sm: 0.96rem;
 
   --color-accent-400: #34d399;
   --color-accent-500: #10b981;
@@ -20,64 +35,51 @@
   --color-mist-100: #eef2f1;
 
   --animate-float: float 9s ease-in-out infinite;
-  --animate-mesh: mesh-drift 24s ease-in-out infinite alternate;
 
   @keyframes float {
     0%, 100% { transform: translateY(0); }
     50% { transform: translateY(-14px); }
   }
-  @keyframes mesh-drift {
-    0% { transform: translate3d(-4%, -3%, 0) scale(1); }
-    100% { transform: translate3d(4%, 3%, 0) scale(1.12); }
-  }
 }
 
 /* ---------- Semantic theme tokens (dual dark/light) ---------- */
 :root {
-  --bg: #f7f9f8;
+  --bg: #ffffff;
   --bg-elevated: #ffffff;
-  --fg: #0d1626;
-  --fg-muted: #3c4a5c; /* AA sobre --bg (>7:1) */
-  --fg-faint: #566374;
-  --line: rgba(13, 22, 38, 0.12);
-  --glass-bg: rgba(255, 255, 255, 0.7);
-  --glass-line: rgba(13, 22, 38, 0.1);
-  --accent: #047857;
-  --accent-strong: #065f46;
+  --fg: #17211e;
+  --fg-muted: #43504b; /* AA sobre --bg (>7:1) */
+  --fg-faint: #5c6964;
+  --line: rgba(23, 33, 30, 0.16);
+  --faixa: #eef3f0; /* campo de cor chapado das seções de destaque */
+  --glass-bg: #ffffff;
+  --glass-line: rgba(23, 33, 30, 0.16);
+  --accent: #0b5d47;
+  --accent-strong: #084735;
   --accent-soft: rgba(5, 150, 105, 0.12);
   --gold-soft: rgba(160, 128, 70, 0.9);
-  --mesh-a: rgba(16, 185, 129, 0.12);
-  --mesh-b: rgba(45, 212, 191, 0.1);
-  --mesh-c: rgba(14, 116, 144, 0.08);
   /* 0,88 e não 0,80: a barra de vidro precisa deste tanto de opacidade para
      as cores do menu passarem em contraste quando algo escuro (o player de
      vídeo dos cursos) rola por baixo. Ver o bloco --nav-* mais abaixo. */
-  --header-bg: rgba(247, 249, 248, 0.88);
-  --grad-a: #047857;
-  --grad-b: #0f766e;
+  --header-bg: rgba(255, 255, 255, 0.92);
   color-scheme: light;
 }
 
 .dark {
-  --bg: #0a0e12;
-  --bg-elevated: #0e141b;
-  --fg: #f1f5f7;
-  --fg-muted: #c4d0da; /* AA sobre --bg (>7:1) — legibilidade prioritária */
-  --fg-faint: #8b9aa8;
-  --line: rgba(241, 245, 247, 0.12);
-  --glass-bg: rgba(255, 255, 255, 0.045);
-  --glass-line: rgba(255, 255, 255, 0.1);
-  --accent: #2dd4bf;
-  --accent-strong: #5eead4;
+  --bg: #101714;
+  --bg-elevated: #17201c;
+  --fg: #eef2ef;
+  --fg-muted: #c3cdc7; /* AA sobre --bg (>7:1) — legibilidade prioritária */
+  --fg-faint: #93a19a;
+  --line: rgba(238, 242, 239, 0.16);
+  --faixa: #17201c;
+  --glass-bg: #17201c;
+  --glass-line: rgba(238, 242, 239, 0.14);
+  --accent: #8fd0b5;
+  --accent-strong: #b3e2cd;
   --accent-soft: rgba(45, 212, 191, 0.12);
   --gold-soft: rgba(201, 169, 106, 0.9);
-  --mesh-a: rgba(16, 185, 129, 0.1);
-  --mesh-b: rgba(13, 148, 136, 0.09);
-  --mesh-c: rgba(3, 105, 161, 0.08);
   /* 0,82 e não 0,72, pelo mesmo motivo do tema claro. */
-  --header-bg: rgba(10, 14, 18, 0.82);
-  --grad-a: #5eead4;
-  --grad-b: #34d399;
+  --header-bg: rgba(16, 23, 20, 0.9);
   color-scheme: dark;
 }
 
@@ -102,17 +104,21 @@ body {
 /* ---------- Reusable primitives ---------- */
 .font-display {
   font-family: var(--font-display);
-  letter-spacing: -0.02em;
+  letter-spacing: -0.01em;
 }
 
 .text-muted { color: var(--fg-muted); }
 .text-faint { color: var(--fg-faint); }
 
 .glass {
+  /*
+    O nome ficou, o vidro saiu. Eram mais de cem painéis translúcidos com
+    desfoque de fundo — o acabamento mais repetido da web recente, e caro: cada
+    um obriga o navegador a desfocar o que está atrás. Agora é papel: fundo
+    sólido e um fio de borda.
+  */
   background: var(--glass-bg);
   border: 1px solid var(--glass-line);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
 }
 
 /**
@@ -127,72 +133,46 @@ body {
  * lição do balão do mascote: sobre imagem ou texto, a leitura ganha do efeito.
  */
 .glass-solido {
-  background: color-mix(in oklab, var(--bg) 92%, transparent);
+  background: var(--bg-elevated);
   border: 1px solid var(--glass-line);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
 }
 
 .hairline { border-color: var(--line); }
 
-.text-gradient {
-  background: linear-gradient(100deg, var(--grad-a), var(--grad-b) 60%, var(--grad-a));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
+/* Números que se comparam em coluna. Já foi uma fonte monoespaçada. */
 .font-mono-tech {
-  font-family: var(--font-mono);
-  font-feature-settings: "tnum" 1, "ss01" 1;
+  font-variant-numeric: tabular-nums;
 }
 
-/* eyebrow tecnológica com detalhe HUD */
+/* Rótulo acima do título: uma linha de texto comum, sem caixa-alta espaçada
+   nem traço na frente. */
 .eyebrow {
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+  font-size: 0.98rem;
+  font-weight: 600;
   color: var(--accent);
-  display: inline-flex;
-  align-items: center;
-  gap: 0.6rem;
-}
-.eyebrow::before {
-  content: "";
-  width: 1.4rem;
-  height: 1px;
-  background: currentColor;
-  opacity: 0.6;
-}
-
-.mesh-bg {
-  position: absolute;
-  inset: -20%;
-  pointer-events: none;
-  filter: blur(80px);
-  opacity: 0.8;
-  background:
-    radial-gradient(38% 34% at 22% 28%, var(--mesh-a), transparent 70%),
-    radial-gradient(34% 38% at 78% 22%, var(--mesh-b), transparent 70%),
-    radial-gradient(42% 42% at 60% 80%, var(--mesh-c), transparent 72%);
-  animation: var(--animate-mesh);
 }
 
 /*
-  No celular o mesh fica parado.
-
-  Ele é um elemento de tela cheia com `blur(80px)` — o filtro mais caro que
-  existe — e a animação o faz repintar sem parar. Num aparelho modesto isso
-  compete com tudo, e o efeito é um degradê que se move devagar: quem olha
-  para o texto não percebe a diferença, e quem percebe já reparou no gradiente,
-  que continua ali.
-
-  No computador ele anima igual: lá sobra GPU e o movimento é parte do visual.
+  Era uma névoa de três degradês com `blur(80px)` animado, o filtro mais caro
+  da página. Virou um campo de cor chapado, que separa a seção sem custo.
+  No topo das páginas ela não aparece: ali o fundo é o de cada página.
 */
-@media (pointer: coarse) {
-  .mesh-bg { animation: none; }
+.mesh-bg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: var(--faixa);
 }
+.camada-fundo .mesh-bg { display: none; }
+/* O fundo do topo se desfaz na página em vez de terminar numa linha. */
+.camada-fundo::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 45%;
+  background: linear-gradient(to top, var(--bg), transparent);
+}
+
 
 /* Scrim: garante contraste do texto sobre cenas 3D / mesh.
    Colocar como filho posicionado atrás do conteúdo do hero. */
@@ -210,26 +190,6 @@ body {
   }
 }
 
-/* Borda holográfica em gradiente (para cards/tiles "tech") */
-.holo {
-  position: relative;
-  isolation: isolate;
-}
-.holo::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  padding: 1px;
-  background: linear-gradient(130deg, color-mix(in oklab, var(--accent) 55%, transparent), transparent 40%, transparent 60%, color-mix(in oklab, var(--color-teal-flow) 45%, transparent));
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  opacity: 0.5;
-  transition: opacity 0.5s;
-  pointer-events: none;
-}
-.holo:hover::before { opacity: 1; }
 
 /*
   Divisor ECG animado.
@@ -269,146 +229,62 @@ body {
 }
 
 /*
-  ---------- Cartões: a superfície ----------
+  ---------- Cartões ----------
 
-  Trinta e três lugares no site usam esta classe, então ela é o ponto onde uma
-  mudança alcança todos os cartões de uma vez — motivo pelo qual o acabamento
-  "Apple" foi feito aqui, e não repetido em cada página.
-
-  Três coisas o separam de um retângulo translúcido comum:
-
-  1. **Duas sombras, não uma.** Uma curta e fechada logo abaixo da borda,
-     outra longa e difusa embaixo. É como a luz real se comporta; sombra única
-     sempre parece adesivo colado na página.
-
-  2. **Filete claro no topo** (`inset 0 1px 0`). Simula a quina superior
-     pegando luz. É o detalhe barato que mais contribui para a leitura de
-     "objeto com espessura".
-
-  3. **Reflexo especular ao passar o mouse.** Uma faixa de luz atravessa o
-     cartão na diagonal, como o reflexo de uma janela. Sai de `-30%` a `130%`
-     do fundo — anima `background-position`, que aqui é aceitável porque roda
-     só no hover, num elemento pequeno e um de cada vez.
-
-  O `::after` não precisa de `overflow: hidden` no pai: `inset: 0` com
-  `border-radius: inherit` já o mantém dentro dos cantos arredondados. Evitar
-  o `overflow` importa — ele cortaria qualquer conteúdo que precise vazar do
-  cartão e criaria um contexto de rolagem novo.
+  Já tiveram três sombras, reflexo que atravessava na diagonal e inclinação em
+  perspectiva no mouse. Somados em trinta e tantos cartões, liam como efeito de
+  vitrine. Ficou o que informa que dá para clicar: a borda escurece.
 */
-.card-hover {
-  position: relative;
-  isolation: isolate;
-  box-shadow:
-    inset 0 1px 0 0 color-mix(in oklab, var(--fg) 6%, transparent),
-    0 1px 2px -1px color-mix(in oklab, var(--fg) 14%, transparent),
-    0 16px 40px -28px color-mix(in oklab, var(--fg) 20%, transparent);
-  transition:
-    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 0.5s,
-    box-shadow 0.55s;
-}
-.card-hover::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  border-radius: inherit;
-  pointer-events: none;
-  background: linear-gradient(
-    105deg,
-    transparent 38%,
-    color-mix(in oklab, var(--fg) 7%, transparent) 47%,
-    color-mix(in oklab, var(--fg) 13%, transparent) 50%,
-    color-mix(in oklab, var(--fg) 7%, transparent) 53%,
-    transparent 62%
-  );
-  background-size: 280% 100%;
-  background-position: 130% 0;
-  opacity: 0;
-  transition: opacity 0.4s ease, background-position 1s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.card-hover:hover {
-  /*
-    Sobe e se inclina de leve em direção a quem lê. `rotateX` negativo com a
-    origem embaixo dá a sensação de a borda de cima vir para frente — o mesmo
-    gesto dos cartões de produto da Apple.
-  */
-  transform: perspective(900px) rotateX(-1.6deg) translateY(-6px) scale(1.008);
-  border-color: color-mix(in oklab, var(--accent) 45%, transparent);
-  box-shadow:
-    inset 0 1px 0 0 color-mix(in oklab, var(--fg) 10%, transparent),
-    0 2px 4px -2px color-mix(in oklab, var(--fg) 16%, transparent),
-    0 32px 70px -34px color-mix(in oklab, var(--accent) 42%, transparent);
-}
-.card-hover:hover::after {
-  opacity: 1;
-  background-position: -30% 0;
-}
-/*
-  Em tela de toque não existe hover, e `:hover` em toque gruda até o próximo
-  toque em outro lugar — o cartão ficaria inclinado e brilhando sem motivo.
-*/
-/*
-  Em tela de toque, o cartão volta a ser simples.
-
-  Duas razões que se somam. A primeira é de comportamento: não existe hover em
-  toque, e `:hover` disparado por toque gruda até a pessoa tocar em outro
-  lugar — o cartão ficaria inclinado e brilhando sem motivo.
-
-  A segunda é de custo, e foi medida. O Lighthouse de celular acusava 1.358 ms
-  em "Style & Layout" — recálculo de estilo, não JavaScript. Sombra de três
-  camadas com `color-mix` repetida em 33 cartões é cara de compor, e no celular
-  ela nem aparece: o efeito de profundidade que ela cria só se percebe em tela
-  grande, com o cartão inteiro visível.
-
-  Fica uma sombra só, discreta, que é o que cabe numa tela onde o cartão ocupa
-  a largura inteira.
-*/
-@media (hover: none) {
-  .card-hover:hover { transform: none; }
-  .card-hover::after { display: none; }
-  .card-hover {
-    box-shadow: 0 8px 24px -18px color-mix(in oklab, var(--fg) 22%, transparent);
-  }
+.card-hover { transition: border-color 0.2s; }
+@media (hover: hover) {
+  .card-hover:hover { border-color: var(--accent); }
 }
 
 .btn-primary {
   display: inline-flex;
   align-items: center;
   gap: 0.6rem;
-  border-radius: 9999px;
-  padding: 0.85rem 1.75rem;
+  border-radius: 0.5rem;
+  padding: 0.85rem 1.5rem;
   font-weight: 600;
-  font-size: 0.95rem;
-  color: #06231d;
-  background: linear-gradient(115deg, var(--color-accent-400), var(--color-teal-flow));
-  box-shadow: 0 12px 34px -14px rgba(16, 185, 129, 0.55);
-  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s, filter 0.35s;
+  font-size: 1rem;
+  color: var(--bg);
+  background: var(--accent);
+  transition: background 0.2s;
 }
-.btn-primary:hover {
-  transform: translateY(-2px);
-  filter: brightness(1.05);
-  box-shadow: 0 18px 44px -14px rgba(16, 185, 129, 0.65);
-}
+.btn-primary:hover { background: var(--accent-strong); }
 
 .btn-ghost {
   display: inline-flex;
   align-items: center;
   gap: 0.6rem;
-  border-radius: 9999px;
-  padding: 0.85rem 1.75rem;
-  font-weight: 500;
-  font-size: 0.95rem;
+  border-radius: 0.5rem;
+  padding: 0.85rem 1.5rem;
+  font-weight: 600;
+  font-size: 1rem;
   color: var(--fg);
   border: 1px solid var(--line);
-  background: var(--glass-bg);
-  backdrop-filter: blur(12px);
-  transition: border-color 0.35s, background 0.35s, transform 0.35s;
+  background: var(--bg);
+  transition: border-color 0.2s;
 }
-.btn-ghost:hover {
-  border-color: color-mix(in oklab, var(--accent) 55%, transparent);
-  transform: translateY(-2px);
+.btn-ghost:hover { border-color: var(--fg); }
+
+/* Bloco de convite no fim das páginas: verde da marca, igual nos dois temas. */
+.cta-campo { background: #0b5d47; color: #ffffff; }
+.cta-principal, .cta-secundario {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 0.5rem;
+  padding: 0.85rem 1.5rem;
+  font-weight: 600;
+  border: 1px solid #ffffff;
+  transition: background 0.2s, color 0.2s;
 }
+.cta-principal { background: #ffffff; color: #0b5d47; }
+.cta-principal:hover { background: #dfece6; }
+.cta-secundario { color: #ffffff; border-color: rgba(255, 255, 255, 0.6); }
+.cta-secundario:hover { border-color: #ffffff; }
+.cta-campo :focus-visible { outline-color: #ffffff; }
 
 /*
   ---------- Botões flutuantes com o menu de toque aberto ----------
@@ -594,6 +470,8 @@ html[data-menu="aberto"] [data-flutuante] {
     `1`, então nada muda onde não há semente.
   */
   transform: scaleX(var(--fundo-espelho, 1));
+  /* Presente, mas em segundo plano: a cor vem da foto e do texto. */
+  opacity: 0.5;
 }
 /*
   UMA camada, e sem `filter: blur()`.
@@ -864,12 +742,10 @@ html[data-menu="aberto"] [data-flutuante] {
 */
 .display-apple {
   font-family: var(--font-display);
-  font-weight: 600;
-  line-height: 1.03;
-  letter-spacing: -0.035em;
-}
-@media (min-width: 1024px) {
-  .display-apple { letter-spacing: -0.042em; }
+  font-weight: 500;
+  line-height: 1.08;
+  letter-spacing: -0.018em;
+  text-wrap: balance;
 }
 
 /*
@@ -1014,60 +890,6 @@ html[data-menu="aberto"] [data-flutuante] {
     position: sticky;
     top: 8rem;
     align-self: start;
-  }
-}
-
-/*
-  ---------- Número gigante de fundo ----------
-
-  Algarismo grande, quase apagado, atrás do passo correspondente. Dá hierarquia
-  e escala a uma lista que, sem isso, é só texto empilhado.
-
-  `-webkit-text-stroke` em vez de preenchimento: contorno pesa menos na
-  composição visual e não compete com o texto que está por cima.
-*/
-/*
-  O número de ordem do cartão.
-
-  Era `color: transparent` com contorno a 14% — dava algo perto de 1,4:1, e o
-  resultado na tela é um número que quase não existe. Ornamento discreto é uma
-  coisa; ornamento que a pessoa não consegue ler é defeito, porque ela vê que
-  há **algo** ali e não consegue decifrar.
-
-  Agora são três camadas somadas: um preenchimento tênue que dá corpo à forma,
-  um contorno mais firme que a define, e espessura maior. Continua sendo fundo
-  — não disputa com o título logo abaixo —, mas agora se lê de relance.
-
-  `pointer-events: none` e `user-select: none` continuam: é numeração, não
-  conteúdo para copiar.
-*/
-.numero-fantasma {
-  font-family: var(--font-display);
-  font-weight: 700;
-  line-height: 0.8;
-  color: color-mix(in oklab, var(--fg) 8%, transparent);
-  -webkit-text-stroke: 1.5px color-mix(in oklab, var(--fg) 34%, transparent);
-  user-select: none;
-  pointer-events: none;
-}
-/*
-  No escuro, traço claro sobre fundo escuro rende mais que o inverso: a mesma
-  porcentagem que fica discreta no claro fica berrante aqui. Daí os valores
-  menores.
-
-  Os dois blocos são necessários: o `data-theme` cobre quem escolheu o tema no
-  site, e a consulta de mídia cobre quem não escolheu nada e está no escuro do
-  sistema — que é a maioria. Só um dos dois deixaria metade das pessoas de
-  fora.
-*/
-:root[data-theme="dark"] .numero-fantasma {
-  color: color-mix(in oklab, var(--fg) 6%, transparent);
-  -webkit-text-stroke-color: color-mix(in oklab, var(--fg) 26%, transparent);
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .numero-fantasma {
-    color: color-mix(in oklab, var(--fg) 6%, transparent);
-    -webkit-text-stroke-color: color-mix(in oklab, var(--fg) 26%, transparent);
   }
 }
 
@@ -1459,8 +1281,8 @@ html[data-menu="aberto"] [data-flutuante] {
 
 /* ---------- Article typography ---------- */
 .prose-medical {
-  font-size: 1.06rem;
-  line-height: 1.85;
+  font-size: 1.16rem;
+  line-height: 1.7;
   color: var(--fg-muted);
 }
 .prose-medical h2 {

@@ -143,7 +143,7 @@ export default async function MinhaContaPage() {
                 pagamento — se foi outro, entre com ele.
               </p>
               <Link href="/cursos" className="btn-primary mt-5 !py-2.5 text-sm">
-                Ver os cursos <span aria-hidden="true">→</span>
+                Ver os cursos
               </Link>
             </div>
           </Reveal>
@@ -160,7 +160,7 @@ export default async function MinhaContaPage() {
                     <div className="flex flex-wrap items-baseline justify-between gap-3">
                       <p className="font-display font-semibold">{curso.titulo}</p>
                       <span
-                        className={`font-mono-tech text-[0.64rem] uppercase tracking-[0.16em] ${
+                        className={`font-mono-tech text-[0.88rem] ${
                           vencido ? "text-red-400" : "text-[var(--accent)]"
                         }`}
                       >
@@ -168,7 +168,7 @@ export default async function MinhaContaPage() {
                       </span>
                     </div>
                     <p className="mt-1.5 text-[0.86rem] text-muted">{curso.resumo}</p>
-                    <p className="font-mono-tech mt-3 text-[0.66rem] uppercase tracking-[0.14em] text-faint">
+                    <p className="font-mono-tech mt-3 text-[0.88rem] text-faint">
                       {total} aula{total === 1 ? "" : "s"} ·{" "}
                       {fim
                         ? `${vencido ? "venceu" : "vence"} em ${fim.toLocaleDateString("pt-BR")}`

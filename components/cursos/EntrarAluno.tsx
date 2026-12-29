@@ -24,7 +24,7 @@ export function EntrarAluno({ curso, motivo }: { curso: string; motivo: string }
 
   return (
     <div className="glass rounded-2xl p-6 sm:p-7">
-      <p className="font-mono-tech text-[0.68rem] uppercase tracking-[0.16em] text-faint">
+      <p className="font-mono-tech text-[0.88rem] text-faint">
         Conteúdo de aluno
       </p>
       <h2 className="font-display mt-2.5 text-xl font-semibold">{motivo}</h2>

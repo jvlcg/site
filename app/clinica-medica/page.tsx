@@ -100,7 +100,7 @@ export default function ClinicaMedicaPage() {
         title={
           <>
             Um médico que enxerga a sua saúde{" "}
-            <span className="text-gradient">como um todo</span>
+            como um todo
           </>
         }
         lede="Consultas com tempo de escuta real, prevenção guiada por risco individual e acompanhamento contínuo — de adolescentes (a partir de 14 anos) a idosos. A base que organiza todo o resto do seu cuidado."
@@ -113,7 +113,6 @@ export default function ClinicaMedicaPage() {
 
       <section className="mx-auto max-w-7xl px-5 sm:px-8">
         <SectionHeading
-          eyebrow="Serviços"
           title="O que você encontra no consultório"
         />
         <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -132,7 +131,6 @@ export default function ClinicaMedicaPage() {
         <div className="mesh-bg opacity-60" />
         <div className="relative mx-auto max-w-7xl px-5 sm:px-8">
           <SectionHeading
-            eyebrow="Método"
             title="Medicina orientada por dados, centrada em você"
             lede="Tecnologia e documentação estruturada não substituem a relação médico-paciente — elas a tornam mais precisa."
             align="center"
@@ -151,10 +149,9 @@ export default function ClinicaMedicaPage() {
       </section>
 
       <PortraitSection
-        eyebrow="Seu médico de referência"
         title={
           <>
-            Alguém que conhece <span className="text-gradient">a sua história</span>
+            Alguém que conhece a sua história
           </>
         }
         lede="Ter um clínico que acompanha você ao longo do tempo muda o cuidado: exames ganham contexto, tendências aparecem antes do problema e as decisões deixam de ser isoladas. É esse acompanhamento contínuo que organiza sua saúde — e integra os demais especialistas quando necessário."
@@ -163,7 +160,7 @@ export default function ClinicaMedicaPage() {
       />
 
       <section className="mx-auto mt-32 max-w-4xl px-5 sm:px-8">
-        <SectionHeading eyebrow="Perguntas frequentes" title="Antes de agendar" align="center" />
+        <SectionHeading title="Perguntas frequentes" align="center" />
         <div className="mt-12">
           <FaqAccordion items={faq} />
         </div>

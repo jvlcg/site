@@ -117,7 +117,7 @@ export default function SobrePage() {
         title={
           <>
             Dr. José Victor{" "}
-            <span className="text-gradient">Lisboa Cardoso Gomes</span>
+            Lisboa Cardoso Gomes
           </>
         }
         lede="Médico pela PUC Goiás (Magna Cum Laude), pesquisador com publicações em dor, intervenção guiada por imagem e trauma. Clínica médica e medicina esportiva — em Goiânia e por telemedicina."
@@ -131,14 +131,14 @@ export default function SobrePage() {
       <section className="mx-auto max-w-7xl px-5 sm:px-8">
         <div className="grid items-start gap-14 lg:grid-cols-[0.85fr_1.15fr]">
           <Reveal className="relative mx-auto w-full max-w-sm lg:sticky lg:top-28">
-            <div className="glass overflow-hidden rounded-[1.8rem] p-2">
+            <div className="glass overflow-hidden rounded-3xl p-2">
               <Image
                 src="/images/dr-jose-victor-jaleco-2.jpg"
                 alt="Dr. José Victor de jaleco com o brasão da PUC Goiás"
                 width={600}
                 height={900}
                 priority
-                className="rounded-[1.4rem] object-cover"
+                className="rounded-3xl object-cover"
               />
             </div>
             <div className="glass mt-4 rounded-2xl p-5 text-sm leading-relaxed text-muted">
@@ -253,7 +253,7 @@ export default function SobrePage() {
                 className="font-display max-w-2xl text-2xl font-semibold leading-snug tracking-tight sm:text-3xl lg:text-4xl"
               >
                 “Diagnóstico bom começa com{" "}
-                <span className="text-gradient">anamnese bem feita</span> — não com
+                anamnese bem feita — não com
                 pressa.”
               </Reveal>
               <Reveal as="p" delay={160} className="mt-5 max-w-xl leading-relaxed text-muted">
@@ -270,7 +270,6 @@ export default function SobrePage() {
         <div className="mesh-bg opacity-60" />
         <div className="relative mx-auto max-w-7xl px-5 sm:px-8">
           <SectionHeading
-            eyebrow="Trajetória"
             title="Da pesquisa ao consultório"
             align="center"
           />
@@ -297,7 +296,6 @@ export default function SobrePage() {
       {/* Publicações */}
       <section className="mx-auto max-w-7xl px-5 sm:px-8">
         <SectionHeading
-          eyebrow="Produção científica"
           title="Publicações selecionadas"
           lede="Artigos em periódicos, capítulos de livro e trabalhos apresentados em congressos — a lista completa está disponível no Currículo Lattes."
         />
@@ -332,7 +330,7 @@ export default function SobrePage() {
             Currículo Lattes completo ↗
           </a>
           <Link href="/voluntariado" className="btn-ghost text-sm">
-            Projetos voluntários →
+            Projetos voluntários
           </Link>
         </Reveal>
       </section>
@@ -342,18 +340,17 @@ export default function SobrePage() {
         <div className="grid items-center gap-14 lg:grid-cols-[1.05fr_0.95fr]">
           <div>
             <SectionHeading
-              eyebrow="Antes de tudo, gente"
               title={
                 <>
-                  Ciência de ponta, <span className="text-gradient">relação humana</span>
+                  Ciência de ponta, relação humana
                 </>
               }
               lede="Tecnologia, dados e evidência existem para servir a um propósito simples: você se sentir ouvido, entender o que está acontecendo com a sua saúde e saber exatamente qual é o próximo passo."
             />
           </div>
           <Reveal delay={120} className="relative mx-auto w-full max-w-md">
-            <div className="glass overflow-hidden rounded-[1.8rem] p-2">
-              <div className="overflow-hidden rounded-[1.4rem]">
+            <div className="glass overflow-hidden rounded-3xl p-2">
+              <div className="overflow-hidden rounded-3xl">
                 <Parallax speed={0.12}>
                   <Image
                     src="/images/dr-jose-victor-perfil-sorriso.jpg"
@@ -361,7 +358,7 @@ export default function SobrePage() {
                     width={700}
                     height={1050}
                     sizes="(max-width: 1024px) 90vw, 420px"
-                    className="scale-[1.1] rounded-[1.4rem] object-cover"
+                    className="scale-[1.1] rounded-3xl object-cover"
                   />
                 </Parallax>
               </div>

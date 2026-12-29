@@ -44,7 +44,7 @@ export default function CadastroPage() {
         eyebrow="Cadastro"
         title={
           <>
-            Um canal <span className="text-gradient">direto</span> com o consultório
+            Um canal direto com o consultório
           </>
         }
         lede="O cadastro organiza o seu atendimento antes mesmo da primeira consulta: seus dados ficam conferidos, o contato fica registrado e o retorno deixa de depender de triagem."
@@ -99,7 +99,7 @@ export default function CadastroPage() {
 
       <section className="mx-auto mt-14 mb-24 max-w-3xl px-5 sm:px-8">
         <div className="rounded-2xl border hairline p-6">
-          <p className="font-mono-tech text-[0.7rem] uppercase tracking-[0.14em] text-faint">
+          <p className="font-mono-tech text-[0.88rem] text-faint">
             Importante
           </p>
           <p className="mt-3 text-[0.88rem] leading-relaxed text-muted">

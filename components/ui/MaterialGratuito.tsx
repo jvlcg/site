@@ -53,7 +53,7 @@ export function MaterialGratuito() {
 
   return (
     <section className="glass rounded-3xl p-7 sm:p-9">
-      <p className="font-mono-tech text-[0.68rem] uppercase tracking-[0.16em] text-[var(--accent)]">
+      <p className="font-mono-tech text-[0.88rem] text-[var(--accent)]">
         Material gratuito
       </p>
       <h2 className="font-display mt-3 text-2xl font-semibold tracking-tight">
@@ -99,7 +99,6 @@ export function MaterialGratuito() {
           <>
             <Link href="/minha-conta" className="btn-primary">
               {temConta === null ? "Baixar o material" : "Criar conta e baixar"}{" "}
-              <span aria-hidden="true">→</span>
             </Link>
             <p className="mt-4 text-[0.8rem] leading-relaxed text-faint">
               A conta é gratuita e leva um toque — entra com a sua conta do
