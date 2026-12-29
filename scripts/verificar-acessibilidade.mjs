@@ -185,7 +185,9 @@ try {
   }
 
   /* ---------- o atalho leva mesmo ao conteúdo? ---------- */
-  await page.goto(BASE, { waitUntil: "domcontentloaded" });
+  /* `load`, e não `domcontentloaded`: apertar a tecla antes disso, em
+     milissegundos que ninguém alcança, reprovava uma vez sim, outra não. */
+  await page.goto(BASE, { waitUntil: "load" });
   await page.keyboard.press("Tab");
   await page.keyboard.press("Enter");
   await page.waitForTimeout(400);

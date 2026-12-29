@@ -1174,6 +1174,8 @@ html[data-menu="aberto"] [data-flutuante] {
 */
 .camada-fundo-topo {
   height: clamp(560px, 76vh, 880px);
+  /* A aurora é maior que a camada; sem isto ela reaparecia depois do fim. */
+  overflow: hidden;
 }
 .camada-fundo-topo::after {
   content: "";

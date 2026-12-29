@@ -25,6 +25,11 @@ import { site, whatsappDireto } from "@/lib/site-config";
 
 type Props = { params: Promise<{ curso: string; aula: string }> };
 
+const descricaoDa = (
+  aula: { titulo: string; resumo?: string },
+  curso: { titulo: string }
+) => aula.resumo ?? `“${aula.titulo}”: aula em vídeo da série ${curso.titulo}, com o Dr. José Victor.`;
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { curso: cs, aula: as } = await params;
   const curso = getCurso(cs);
@@ -35,9 +40,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   /* Ver a nota na página do curso: só a capa servida daqui. */
   const capa = capaDa(aula);
   const capaLocal = capa?.startsWith("/") ? capa : undefined;
+  /* Sem resumo próprio, a aula herdava o do curso, e vinte e uma páginas
+     ficavam com a mesma descrição no Google. O título já as distingue. */
+  const descricao = descricaoDa(aula, curso);
   return {
     title: `${aula.titulo} — ${curso.titulo}`,
-    description: aula.resumo ?? curso.resumo,
+    description: descricao,
     alternates: { canonical: `/cursos/${curso.slug}/${aula.slug}` },
     /*
       A miniatura do próprio vídeo no link compartilhado — é a aula que costuma
@@ -45,7 +53,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     */
     openGraph: {
       title: aula.titulo,
-      description: aula.resumo ?? curso.resumo,
+      description: descricao,
       ...(capaLocal
         ? { images: [{ url: `${site.url}${capaLocal}`, width: 960, height: 540, alt: aula.titulo }] }
         : {}),
@@ -86,7 +94,6 @@ export default async function AulaPage({ params }: Props) {
   return (
     <article className="relative overflow-hidden pt-28 pb-24 sm:pt-32">
         <FundoDaPagina fundo="foco" semente={`${curso.slug}/${aula.slug}`} />
-      <div className="mesh-bg opacity-40" />
       <div className="relative mx-auto max-w-4xl px-5 sm:px-8">
         <nav aria-label="Trilha de navegação" className="mb-6">
           <ol className="font-mono-tech flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.88rem] text-faint">
@@ -388,7 +395,7 @@ export default async function AulaPage({ params }: Props) {
             "@context": "https://schema.org",
             "@type": "VideoObject",
             name: aula.titulo,
-            description: aula.resumo ?? curso.resumo,
+            description: descricaoDa(aula, curso),
             thumbnailUrl: [capaDa(aula)],
             uploadDate: aula.publicadaEm,
             duration: duracaoISO(aula.duracao),

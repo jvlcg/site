@@ -252,7 +252,9 @@ export function articleSchema(opts: {
 }) {
   return {
     "@context": "https://schema.org",
-    "@type": "MedicalScholarlyArticle",
+    /* Era `MedicalScholarlyArticle`, que é artigo científico. Isto é texto
+       educativo de blog, e o rótulo tem de dizer a verdade. */
+    "@type": "BlogPosting",
     headline: opts.title,
     description: opts.description,
     url: `${site.url}/blog/${opts.slug}`,
