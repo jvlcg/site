@@ -65,7 +65,8 @@ nenhum é sobrescrito por nada.** Pode editar qualquer `.mdx`.
 
 Para escrever ou rever um artigo, siga `.claude/skills/artigo-do-blog/`: tem o
 passo a passo, o jeito do texto e a pauta. As fontes ficam em `referencias:` no
-frontmatter e aparecem na página e no Schema.
+frontmatter e aparecem na página e no Schema. A foto de capa entra por
+`npm run capa`, com o crédito, que o CFM exige.
 
 Duas coisas ainda valem:
 
@@ -112,7 +113,7 @@ defeito que passou:
 npm run verificar-links            links internos (3.700+)
 npm run verificar-fundos           um fundo próprio por página, desktop e 390px
 npm run verificar-categorias       classificação dos artigos
-npm run verificar-artigos          fontes, perguntas, regras do CFM e frase pronta
+npm run verificar-artigos          capa com crédito, fontes, regras do CFM e frase pronta
 npm run verificar-metadados        título, descrição, canonical, h1, JSON-LD
 npm run verificar-acessibilidade   teclado, foco visível, leitor de tela
 ```
@@ -161,10 +162,29 @@ o "ar de site feito por IA". Não reponha, por mais que pareça melhoria:
 - vidro fosco, brilho, inclinação no mouse, canto muito redondo, seta em botão
 - número gigante atrás do texto, selo flutuando sobre foto, ícone em todo cartão
 - cartão onde uma lista separada por fios resolve
+- uma cor para cada item do menu
+- faixa com foto apagada no fundo
+- brilho que segue o mouse, botão que se mexe, palavra que acende ao rolar
 
 Cores, cantos e fontes saem dos tokens no topo de `app/globals.css`. Títulos em
 Newsreader, texto em Source Sans 3 (`display: "optional"` no texto é medido).
 As classes das fontes ficam no `<html>`: no `<body>`, elas não funcionam.
+
+**Uma grade só.** O médico pediu o site organizado e simétrico. Toda seção usa
+a margem do topo da página (`mx-auto max-w-7xl px-5 sm:px-8`), alinhada à
+esquerda; texto corrido ganha `max-w-3xl` lá dentro, sem recentralizar. O resto
+sai destas peças, e não de uma nova por página:
+
+- `SecaoDupla`: título à esquerda, conteúdo à direita
+- `ListaDeFios`: itens do mesmo peso, separados por fios
+- `.botoes`: dois botões juntos, da mesma largura no celular
+- `mt-28` entre seções, e no máximo uma faixa de cor (`--faixa`) por página
+- título em `font-medium`; nenhum texto abaixo de 0,8 rem
+
+**Fotos da clínica não são cortadas.** Medidas reais em `lib/gallery.ts`, e
+`Triptico` ou `PhotoGallery` para mostrar. Três delas passaram meses gravadas de
+lado. Ao trocar uma foto, troque o nome do arquivo: a Vercel guarda a versão
+otimizada pelo endereço, e com o mesmo nome a antiga continua no ar.
 
 ## 8. Ações irreversíveis
 

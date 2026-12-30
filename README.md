@@ -591,8 +591,8 @@ contraluz, cortada logo abaixo do pescoço e centralizada no anel com folga
 (ocupa de 21,4 a 78,6 na horizontal e de 19 a 81 na vertical, num recorte que
 vai de 5 a 95).
 
-Dentro dela fica o monograma **"JV"** em Space Grotesk Bold — a mesma fonte de
-display do site — vazado em espaço negativo, mostrando o fundo da página através
+Dentro dela fica o monograma **"JV"** em Space Grotesk Bold, vazado em espaço
+negativo, mostrando o fundo da página através
 da silhueta. É esse recorte que faz a marca funcionar nos dois temas com **um
 único arquivo**: no escuro o "JV" aparece escuro sobre o verde, no claro aparece
 claro sobre o verde, sempre com contraste — sem precisar manter duas versões de
@@ -619,21 +619,21 @@ e WhatsApp Business.
 
 | Arquivo | Onde é usada |
 | --- | --- |
-| `dr-retrato-gravata.jpg` | Hero da Home |
-| `dr-jaleco-braco.jpg` | Home — seção formação e pesquisa |
-| `dr-jaleco-classico.jpg` | Clínica Médica |
+| `dr-jaleco-classico.jpg` | Topo da home e Clínica Médica |
+| `dr-jaleco-braco.jpg` | Home, formação e pesquisa |
+| `dr-poltrona-pensativo.jpg` | Home, telemedicina |
 | `dr-casual-camisa.jpg` | Medicina Esportiva |
 | `dr-terno-punho.jpg` | Telemedicina |
-| `dr-poltrona-pensativo.jpg` | Home — cartão de telemedicina |
-| `dr-jose-victor-perfil-pb.jpg` | Sobre — faixa editorial |
-| `dr-jose-victor-perfil-sorriso.jpg` | Sobre — fechamento humano |
-| `dr-jose-victor-jaleco-2.jpg` | Sobre — biografia |
-| `dr-jose-victor-jaleco.jpg` | Autor dos artigos |
+| `dr-jose-victor-jaleco-2.jpg` | Sobre, biografia |
+| `dr-jose-victor-perfil-sorriso.jpg` | Sobre, fim da página |
+| `dr-jose-victor-jaleco.jpg` | Autor dos artigos e Schema |
+| `clinica/` | Home e `/consultorio`, por `lib/gallery.ts` |
+| `artigos/` | Capas do blog, por `npm run capa` |
 
-**Reserva** (processadas e prontas, sem uso no momento): `dr-poltrona-autoridade.jpg`,
-`dr-poltrona-perfil.jpg`, `dr-terno-azul.jpg`, `dr-jaleco-classico-2.jpg`,
-`dr-jose-victor-terno.jpg`, `dr-jose-victor-perfil.jpg`. Para trocar qualquer retrato,
-basta apontar o `src` do componente para outro arquivo desta pasta.
+Os outros retratos da pasta estão prontos e sem uso. Para trocar um, aponte o
+`src` do componente para outro arquivo.
+
+`blog/` guarda as ilustrações antigas dos artigos, que não aparecem mais.
 
 ## Avaliações do Google — por que o site NÃO as reproduz
 
@@ -674,7 +674,7 @@ Crie um arquivo `.mdx` em `content/artigos/` com o frontmatter:
 title: "Título do artigo"
 description: "Resumo para busca e redes (1–2 frases)."
 date: "2026-03-10"
-category: "Clínica Médica"       # ou Medicina Esportiva / Cannabis Medicinal
+category: "Clínica médica"       # uma das de scripts/categorias.mjs
 tags: ["tag1", "tag2"]
 faq:
   - question: "Pergunta?"
@@ -682,6 +682,13 @@ faq:
 ---
 
 Conteúdo em Markdown/MDX...
+```
+
+A foto de capa entra à parte, com a origem, que o CFM manda citar:
+
+```bash
+npm run capa -- <slug> <foto> --alt "o que se vê na foto" --banco Nappy --url https://nappy.co/photo/…
+npm run capa -- <slug> <foto> --alt "o que se vê na foto" --propria
 ```
 
 O artigo entra automaticamente na listagem, no sitemap, no `llms.txt` e ganha

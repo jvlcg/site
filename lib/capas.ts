@@ -12,9 +12,16 @@ import registro from "@/content/capas.json";
  * artigo. Para pôr a capa de um artigo novo, `npm run capa` — ver
  * `.claude/skills/artigo-do-blog/`.
  */
-type Registro = { alt: string; autor?: string; banco?: string; url?: string };
+type Registro = {
+  alt: string;
+  autor?: string;
+  banco?: string;
+  url?: string;
+  /** Só existe em capa que já foi trocada; ver `scripts/capa.mjs`. */
+  arquivo?: string;
+};
 
-export type Capa = Registro & { src: string };
+export type Capa = Omit<Registro, "arquivo"> & { src: string };
 
 const CAPAS = registro as Record<string, Registro>;
 
@@ -25,8 +32,10 @@ const RESERVA: Capa = {
 };
 
 export function capaDe(slug: string): Capa {
-  const r = CAPAS[slug];
-  return r ? { ...r, src: `/images/artigos/${slug}.webp` } : RESERVA;
+  const registro = CAPAS[slug];
+  if (!registro) return RESERVA;
+  const { arquivo = `${slug}.webp`, ...capa } = registro;
+  return { ...capa, src: `/images/artigos/${arquivo}` };
 }
 
 /** "Victor Freitas / Negative Space", ou a indicação de que a foto é própria. */
