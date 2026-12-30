@@ -29,7 +29,7 @@ const steps = [
   {
     n: "03",
     title: "Consulta por vídeo",
-    text: "Mesma profundidade da consulta presencial: anamnese completa, análise de exames e plano de conduta explicado com clareza.",
+    text: "Conversa detalhada, análise de exames e plano de conduta explicado com clareza.",
   },
   {
     n: "04",
@@ -77,10 +77,10 @@ export default function TelemedicinaPage() {
         eyebrow="Telemedicina"
         title={
           <>
-            O consultório <span className="text-gradient">onde você estiver</span>
+            O consultório onde você estiver
           </>
         }
-        lede="Consulta por vídeo com a mesma profundidade do atendimento presencial: tempo de escuta, análise criteriosa e documentos digitais válidos em todo o Brasil."
+        lede="Consulta por vídeo com tempo de escuta, análise dos seus exames e documentos digitais válidos em todo o Brasil. Se o caso pedir exame físico, você é orientado a vir ao consultório."
         scene="particles"
         breadcrumbs={[
           { name: "Início", path: "/" },
@@ -89,7 +89,7 @@ export default function TelemedicinaPage() {
       />
 
       <section className="mx-auto max-w-7xl px-5 sm:px-8">
-        <SectionHeading eyebrow="Passo a passo" title="Como funciona a teleconsulta" />
+        <SectionHeading title="Como funciona a teleconsulta" />
         <ol className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {steps.map((step, i) => (
             <Reveal as="li" key={step.n} delay={i * 80}>
@@ -112,7 +112,6 @@ export default function TelemedicinaPage() {
         <div className="relative mx-auto max-w-7xl px-5 sm:px-8">
           <div className="grid items-center gap-14 lg:grid-cols-2">
             <SectionHeading
-              eyebrow="Por que telemedicina"
               title="Distância não precisa ser barreira para um bom acompanhamento"
             />
             <ul className="space-y-4">
@@ -133,10 +132,9 @@ export default function TelemedicinaPage() {
       </section>
 
       <PortraitSection
-        eyebrow="A mesma consulta, sem a distância"
         title={
           <>
-            Atenção integral <span className="text-gradient">pela tela</span>
+            Atenção integral pela tela
           </>
         }
         lede="A teleconsulta não é uma versão reduzida do atendimento: é a mesma anamnese detalhada, a mesma análise de exames e o mesmo tempo dedicado a explicar o raciocínio clínico. Muda apenas o meio — e, quando o seu caso exigir exame físico, você será orientado a fazê-lo presencialmente."
@@ -145,7 +143,7 @@ export default function TelemedicinaPage() {
       />
 
       <section className="mx-auto mt-32 max-w-4xl px-5 sm:px-8">
-        <SectionHeading eyebrow="Perguntas frequentes" title="Dúvidas comuns" align="center" />
+        <SectionHeading title="Dúvidas comuns" align="center" />
         <div className="mt-12">
           <FaqAccordion items={faq} />
         </div>

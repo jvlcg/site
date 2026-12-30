@@ -16,35 +16,32 @@ export function CtaSection({
 }: Props) {
   return (
     <section className="relative mx-auto mt-28 max-w-7xl px-5 sm:px-8">
-      <div className="glass relative overflow-hidden rounded-[2rem] px-6 py-16 text-center sm:px-12 sm:py-20">
-        <div className="mesh-bg" />
-        <div className="relative">
-          <Reveal
-            as="h2"
-            className="font-display mx-auto max-w-2xl text-3xl font-semibold tracking-tight sm:text-4xl"
-          >
+      {/* Campo de cor cheia, e não mais um cartão claro no meio de cartões
+          claros: é o convite principal da página e o único bloco escuro dela. */}
+      <div className="cta-campo grid items-end gap-8 rounded-xl px-6 py-12 sm:px-12 sm:py-16 lg:grid-cols-[1.4fr_1fr]">
+        <div>
+          <Reveal as="h2" className="display-apple max-w-2xl text-3xl sm:text-[2.6rem]">
             {title}
           </Reveal>
-          <Reveal as="p" delay={100} className="mx-auto mt-5 max-w-xl text-lg leading-relaxed text-muted">
+          <Reveal as="p" delay={100} className="mt-4 max-w-xl text-lg leading-relaxed opacity-90">
             {lede}
           </Reveal>
-          <Reveal delay={200} className="mt-9 flex flex-wrap items-center justify-center gap-4">
-            <MagneticButton>
-              <a
-                href={whatsappLink("particular", message)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn-primary"
-              >
-                Agendar pelo WhatsApp
-                <span aria-hidden="true">→</span>
-              </a>
-            </MagneticButton>
-            <Link href="/contato" className="btn-ghost">
-              Informações de contato
-            </Link>
-          </Reveal>
         </div>
+        <Reveal delay={200} className="flex flex-wrap gap-3 lg:justify-end">
+          <MagneticButton>
+            <a
+              href={whatsappLink("particular", message)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="cta-principal"
+            >
+              Agendar pelo WhatsApp
+            </a>
+          </MagneticButton>
+          <Link href="/contato" className="cta-secundario">
+            Informações de contato
+          </Link>
+        </Reveal>
       </div>
     </section>
   );

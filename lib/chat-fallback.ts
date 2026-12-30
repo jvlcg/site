@@ -28,7 +28,7 @@ const RULES: { match: RegExp; reply: string }[] = [
   },
   {
     match: /telemedicina|online|v[íi]deo|dist[âa]ncia|remot|outro estado|moro em/i,
-    reply: `Sim, há atendimento por telemedicina para todo o Brasil: consulta por vídeo com a mesma profundidade da presencial, e prescrição digital assinada, válida em qualquer farmácia do país.\n[AGENDAR]`,
+    reply: `Sim, há atendimento por telemedicina para todo o Brasil: consulta por vídeo, com tempo para ouvir você, e prescrição digital assinada, válida em qualquer farmácia do país.\n[AGENDAR]`,
   },
   {
     match: /canabi|cannabis|cbd|thc|endocanabinoid|[óo]leo|maconha/i,

@@ -84,7 +84,7 @@ export function Busca({ itens, inicial = "" }: { itens: ItemBusca[]; inicial?: s
           {resultados.map((r) => (
             <li key={r.url}>
               <Link href={r.url} className="glass card-hover block rounded-2xl p-5">
-                <p className="text-[0.68rem] font-semibold uppercase tracking-[0.18em] text-[var(--accent)]">
+                <p className="text-[0.88rem] font-semibold text-[var(--accent)]">
                   {r.tipo}
                 </p>
                 <p className="font-display mt-2 font-semibold leading-snug">{r.titulo}</p>

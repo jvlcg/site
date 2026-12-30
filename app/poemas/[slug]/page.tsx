@@ -60,10 +60,9 @@ export default async function PoemaPage({ params }: Props) {
     <>
       <article className="relative overflow-hidden pt-32 pb-24 sm:pt-36">
         <FundoDaPagina fundo="verso" semente={poema.slug} />
-        <div className="mesh-bg opacity-50" />
         <div className="relative mx-auto max-w-2xl px-5 sm:px-8">
           <nav aria-label="Trilha de navegação" className="mb-7">
-            <ol className="font-mono-tech flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.68rem] uppercase tracking-[0.14em] text-faint">
+            <ol className="font-mono-tech flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.88rem] text-faint">
               <li className="flex items-center gap-2">
                 <Link href="/" className="transition-colors hover:text-[var(--fg)]">
                   Início
@@ -104,7 +103,7 @@ export default async function PoemaPage({ params }: Props) {
               imediato
               as="p"
               delay={120}
-              className="font-mono-tech mt-3 text-[0.7rem] uppercase tracking-[0.14em] text-faint"
+              className="font-mono-tech mt-3 text-[0.88rem] text-faint"
             >
               {poema.data}
             </Reveal>
@@ -147,7 +146,7 @@ export default async function PoemaPage({ params }: Props) {
             >
               {anterior ? (
                 <Link href={`/poemas/${anterior.slug}`} className="glass card-hover rounded-2xl p-5">
-                  <p className="font-mono-tech text-[0.64rem] uppercase tracking-[0.16em] text-faint">
+                  <p className="font-mono-tech text-[0.88rem] text-faint">
                     Anterior
                   </p>
                   <p className="font-display mt-2 font-semibold leading-snug">
@@ -162,7 +161,7 @@ export default async function PoemaPage({ params }: Props) {
                   href={`/poemas/${proximo.slug}`}
                   className="glass card-hover rounded-2xl p-5 sm:text-right"
                 >
-                  <p className="font-mono-tech text-[0.64rem] uppercase tracking-[0.16em] text-faint">
+                  <p className="font-mono-tech text-[0.88rem] text-faint">
                     Próximo
                   </p>
                   <p className="font-display mt-2 font-semibold leading-snug">

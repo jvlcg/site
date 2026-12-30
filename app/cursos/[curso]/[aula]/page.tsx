@@ -25,6 +25,11 @@ import { site, whatsappDireto } from "@/lib/site-config";
 
 type Props = { params: Promise<{ curso: string; aula: string }> };
 
+const descricaoDa = (
+  aula: { titulo: string; resumo?: string },
+  curso: { titulo: string }
+) => aula.resumo ?? `“${aula.titulo}”: aula em vídeo da série ${curso.titulo}, com o Dr. José Victor.`;
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { curso: cs, aula: as } = await params;
   const curso = getCurso(cs);
@@ -35,9 +40,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   /* Ver a nota na página do curso: só a capa servida daqui. */
   const capa = capaDa(aula);
   const capaLocal = capa?.startsWith("/") ? capa : undefined;
+  /* Sem resumo próprio, a aula herdava o do curso, e vinte e uma páginas
+     ficavam com a mesma descrição no Google. O título já as distingue. */
+  const descricao = descricaoDa(aula, curso);
   return {
     title: `${aula.titulo} — ${curso.titulo}`,
-    description: aula.resumo ?? curso.resumo,
+    description: descricao,
     alternates: { canonical: `/cursos/${curso.slug}/${aula.slug}` },
     /*
       A miniatura do próprio vídeo no link compartilhado — é a aula que costuma
@@ -45,7 +53,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     */
     openGraph: {
       title: aula.titulo,
-      description: aula.resumo ?? curso.resumo,
+      description: descricao,
       ...(capaLocal
         ? { images: [{ url: `${site.url}${capaLocal}`, width: 960, height: 540, alt: aula.titulo }] }
         : {}),
@@ -86,10 +94,9 @@ export default async function AulaPage({ params }: Props) {
   return (
     <article className="relative overflow-hidden pt-28 pb-24 sm:pt-32">
         <FundoDaPagina fundo="foco" semente={`${curso.slug}/${aula.slug}`} />
-      <div className="mesh-bg opacity-40" />
       <div className="relative mx-auto max-w-4xl px-5 sm:px-8">
         <nav aria-label="Trilha de navegação" className="mb-6">
-          <ol className="font-mono-tech flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.66rem] uppercase tracking-[0.14em] text-faint">
+          <ol className="font-mono-tech flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.88rem] text-faint">
             <li className="flex items-center gap-2">
               <Link href="/cursos" className="transition-colors hover:text-[var(--fg)]">
                 Cursos
@@ -112,7 +119,7 @@ export default async function AulaPage({ params }: Props) {
           {aula.titulo}
         </h1>
         {aula.duracao && (
-          <p className="font-mono-tech mt-2 text-[0.68rem] uppercase tracking-[0.14em] text-faint">
+          <p className="font-mono-tech mt-2 text-[0.88rem] text-faint">
             {aula.duracao}
           </p>
         )}
@@ -123,7 +130,7 @@ export default async function AulaPage({ params }: Props) {
           ) : acesso.tipo === "aguardaLiberacao" ? (
             <div className="glass flex aspect-video w-full items-center justify-center rounded-2xl p-8 text-center">
               <div>
-                <p className="font-mono-tech text-[0.66rem] uppercase tracking-[0.16em] text-[var(--accent)]">
+                <p className="font-mono-tech text-[0.88rem] text-[var(--accent)]">
                   Abre em {acesso.dias} dia{acesso.dias === 1 ? "" : "s"}
                 </p>
                 <h2 className="font-display mt-3 text-xl font-semibold">
@@ -138,7 +145,7 @@ export default async function AulaPage({ params }: Props) {
             </div>
           ) : acesso.tipo === "expirado" ? (
             <div className="glass rounded-2xl p-6 sm:p-7">
-              <p className="font-mono-tech text-[0.68rem] uppercase tracking-[0.16em] text-faint">
+              <p className="font-mono-tech text-[0.88rem] text-faint">
                 Acesso encerrado
               </p>
               <h2 className="font-display mt-2.5 text-xl font-semibold">
@@ -165,7 +172,7 @@ export default async function AulaPage({ params }: Props) {
             <EntrarAluno curso={curso.slug} motivo="Entre para assistir" />
           ) : (
             <div className="glass rounded-2xl p-6 sm:p-7">
-              <p className="font-mono-tech text-[0.68rem] uppercase tracking-[0.16em] text-faint">
+              <p className="font-mono-tech text-[0.88rem] text-faint">
                 Acesso não liberado
               </p>
               <h2 className="font-display mt-2.5 text-xl font-semibold">
@@ -216,7 +223,7 @@ export default async function AulaPage({ params }: Props) {
 
         {acesso.tipo === "liberado" && aula.anexos && aula.anexos.length > 0 && (
           <div className="mt-8">
-            <h2 className="font-mono-tech text-[0.68rem] uppercase tracking-[0.16em] text-faint">
+            <h2 className="font-mono-tech text-[0.88rem] text-faint">
               Material de apoio
             </h2>
             <ul className="mt-3 space-y-2">
@@ -246,7 +253,7 @@ export default async function AulaPage({ params }: Props) {
                   className="h-14 w-24 shrink-0 rounded-lg object-cover"
                 />
                 <span className="min-w-0">
-                  <span className="font-mono-tech block text-[0.62rem] uppercase tracking-[0.16em] text-faint">Anterior</span>
+                  <span className="font-mono-tech block text-[0.88rem] text-faint">Anterior</span>
                   <span className="font-display mt-1 block font-semibold leading-snug">{anterior.titulo}</span>
                 </span>
               </Link>
@@ -261,7 +268,7 @@ export default async function AulaPage({ params }: Props) {
                   className="h-14 w-24 shrink-0 rounded-lg object-cover"
                 />
                 <span className="min-w-0">
-                  <span className="font-mono-tech block text-[0.62rem] uppercase tracking-[0.16em] text-faint">Próxima</span>
+                  <span className="font-mono-tech block text-[0.88rem] text-faint">Próxima</span>
                   <span className="font-display mt-1 block font-semibold leading-snug">{proxima.titulo}</span>
                 </span>
               </Link>
@@ -305,7 +312,7 @@ export default async function AulaPage({ params }: Props) {
         */}
         {todasAsAulas.length > 2 && todasAsAulas.length <= 8 && (
           <nav aria-label="Aulas deste curso" className="mt-12 border-t hairline pt-8">
-            <h2 className="font-mono-tech text-[0.68rem] uppercase tracking-[0.16em] text-faint">
+            <h2 className="font-mono-tech text-[0.88rem] text-faint">
               As {todasAsAulas.length} aulas de {curso.titulo}
             </h2>
             <ol className="mt-4 space-y-1.5">
@@ -337,7 +344,7 @@ export default async function AulaPage({ params }: Props) {
                           {a.titulo}
                         </span>
                         {atual && (
-                          <span className="font-mono-tech mt-1 block text-[0.6rem] uppercase tracking-[0.14em] text-[var(--accent)]">
+                          <span className="font-mono-tech mt-1 block text-[0.88rem] text-[var(--accent)]">
                             Você está aqui
                           </span>
                         )}
@@ -388,7 +395,7 @@ export default async function AulaPage({ params }: Props) {
             "@context": "https://schema.org",
             "@type": "VideoObject",
             name: aula.titulo,
-            description: aula.resumo ?? curso.resumo,
+            description: descricaoDa(aula, curso),
             thumbnailUrl: [capaDa(aula)],
             uploadDate: aula.publicadaEm,
             duration: duracaoISO(aula.duracao),

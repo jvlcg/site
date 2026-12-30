@@ -36,7 +36,7 @@ export function WhatsAppFab() {
        */
       tabIndex={visible ? undefined : -1}
       aria-hidden={visible ? undefined : true}
-      className={`fixed bottom-6 right-6 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-[var(--color-accent-400)] to-[var(--color-teal-flow)] text-[#06231d] shadow-[0_16px_40px_-12px_rgba(16,185,129,0.6)] transition-all duration-500 hover:scale-110 ${
+      className={`fixed bottom-6 right-6 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-[var(--accent)] text-[var(--bg)] shadow-[0_6px_18px_-8px_rgba(0,0,0,0.45)] transition-all duration-500 ${
         visible ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-6 opacity-0"
       }`}
     >

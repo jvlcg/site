@@ -122,7 +122,7 @@ export default async function CursoPage({ params }: Props) {
                 {curso.modulos.map((m, mi) => (
                   <Reveal key={m.titulo} delay={mi * 50}>
                     <div>
-                      <p className="font-mono-tech text-[0.68rem] uppercase tracking-[0.16em] text-faint">
+                      <p className="font-mono-tech text-[0.88rem] text-faint">
                         {m.titulo}
                       </p>
                       {m.resumo && (
@@ -157,7 +157,7 @@ export default async function CursoPage({ params }: Props) {
                                   não se matriculou.
                                 */}
                                 {(a.liberaApos ?? 0) > 0 && (
-                                  <span className="ml-2 font-mono-tech text-[0.62rem] uppercase tracking-[0.14em] text-faint">
+                                  <span className="ml-2 font-mono-tech text-[0.88rem] text-faint">
                                     libera em {a.liberaApos} dia
                                     {a.liberaApos === 1 ? "" : "s"}
                                   </span>
@@ -183,7 +183,7 @@ export default async function CursoPage({ params }: Props) {
             {curso.acesso === "pago" ? (
               <Reveal>
                 <div className="glass rounded-2xl p-6">
-                  <p className="font-mono-tech text-[0.66rem] uppercase tracking-[0.16em] text-faint">
+                  <p className="font-mono-tech text-[0.88rem] text-faint">
                     {naJanelaGratuita(curso) ? "Lançamento" : "Acesso ao curso"}
                   </p>
 
@@ -232,7 +232,7 @@ export default async function CursoPage({ params }: Props) {
                     </>
                   )}
 
-                  <p className="font-mono-tech mt-4 text-[0.68rem] uppercase tracking-[0.14em] text-faint">
+                  <p className="font-mono-tech mt-4 text-[0.88rem] text-faint">
                     {textoDoAcesso(curso)}
                   </p>
                   {naJanelaGratuita(curso) && primeiraAula ? (
@@ -246,7 +246,7 @@ export default async function CursoPage({ params }: Props) {
                       href={`/cursos/${curso.slug}/${primeiraAula.slug}`}
                       className="btn-primary mt-5 w-full justify-center"
                     >
-                      Começar agora <span aria-hidden="true">→</span>
+                      Começar agora
                     </Link>
                   ) : (
                     <a
@@ -269,7 +269,7 @@ export default async function CursoPage({ params }: Props) {
                       rel="noopener noreferrer"
                       className="btn-primary mt-5 w-full justify-center"
                     >
-                      Quero este curso <span aria-hidden="true">→</span>
+                      Quero este curso
                     </a>
                   )}
                   <p className="mt-4 text-[0.76rem] leading-relaxed text-faint">

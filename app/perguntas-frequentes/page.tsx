@@ -83,7 +83,7 @@ export default function PerguntasFrequentesPage() {
         eyebrow="Dúvidas"
         title={
           <>
-            Perguntas <span className="text-gradient">frequentes</span>
+            Perguntas frequentes
           </>
         }
         lede="Respostas diretas sobre agendamento, atendimento presencial em Goiânia, telemedicina e as áreas de atuação — sem rodeios e sem promessas."
@@ -95,7 +95,6 @@ export default function PerguntasFrequentesPage() {
         <MagneticButton>
           <a href={whatsappLink()} target="_blank" rel="noopener noreferrer" className="btn-primary">
             Não achou sua dúvida? Fale conosco
-            <span aria-hidden="true">→</span>
           </a>
         </MagneticButton>
       </PageHero>
@@ -122,11 +121,11 @@ export default function PerguntasFrequentesPage() {
         const anchor = categoria.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
         return (
           <section key={categoria} id={anchor} className="mx-auto mt-20 max-w-4xl px-5 scroll-mt-28 sm:px-8">
-            <SectionHeading eyebrow="Categoria" title={categoria} />
+            <SectionHeading title={categoria} />
             <div className="mt-8 space-y-4">
               {itens.map((f, i) => (
                 <Reveal key={f.q} delay={(i % 4) * 60}>
-                  <details className="holo glass group rounded-2xl px-6 py-5" open={i === 0}>
+                  <details className="glass group rounded-2xl px-6 py-5" open={i === 0}>
                     <summary className="flex cursor-pointer list-none items-center justify-between gap-6 font-display text-[1.02rem] font-medium transition-colors hover:text-[var(--accent)] [&::-webkit-details-marker]:hidden">
                       <h3>{f.full ?? f.q}</h3>
                       <span
@@ -145,7 +144,7 @@ export default function PerguntasFrequentesPage() {
                           rel="noopener noreferrer"
                           className="mt-4 inline-flex items-center gap-2 text-sm font-medium text-[var(--accent)]"
                         >
-                          Agendar consulta pelo WhatsApp →
+                          Agendar consulta pelo WhatsApp
                         </a>
                       )}
                     </div>
@@ -159,7 +158,7 @@ export default function PerguntasFrequentesPage() {
 
       {/* páginas relacionadas — ajuda buscadores a entender o contexto */}
       <section className="mx-auto mt-24 max-w-4xl px-5 sm:px-8">
-        <SectionHeading eyebrow="Saiba mais" title="Páginas relacionadas" />
+        <SectionHeading title="Páginas relacionadas" />
         <div className="mt-8 grid gap-4 sm:grid-cols-2">
           {[
             { href: "/consultorio", t: "Consultório em Goiânia", d: "Fotos da estrutura, mapa e como chegar." },
@@ -168,7 +167,7 @@ export default function PerguntasFrequentesPage() {
             { href: "/artigos", t: "Artigos científicos", d: "Produção publicada em periódicos e congressos." },
           ].map((l, i) => (
             <Reveal key={l.href} delay={(i % 2) * 70}>
-              <Link href={l.href} className="holo glass card-hover block rounded-2xl p-6">
+              <Link href={l.href} className="glass card-hover block rounded-2xl p-6">
                 <p className="font-display font-semibold">{l.t}</p>
                 <p className="mt-1.5 text-[0.88rem] leading-relaxed text-muted">{l.d}</p>
               </Link>

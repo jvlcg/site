@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
-import { Inter, Space_Grotesk, JetBrains_Mono } from "next/font/google";
+import { Newsreader, Source_Sans_3 } from "next/font/google";
 import { ThemeProvider } from "@/components/providers/ThemeProvider";
 import { SoundProvider } from "@/components/providers/SoundProvider";
 import { MotionProvider } from "@/components/motion/MotionProvider";
@@ -16,22 +16,30 @@ import { JsonLd, physicianSchema, websiteSchema, medicalClinicSchema } from "@/l
 import { site } from "@/lib/site-config";
 import "./globals.css";
 
-const inter = Inter({
+/*
+  As classes destas fontes vão no `<html>`, e não no `<body>`.
+
+  O tema do Tailwind declara `--font-display: var(--font-titulo)` em `:root`.
+  Com a variável definida só no `<body>`, ela não existia onde era lida, a
+  declaração virava inválida e o navegador caía na fonte do sistema — o site
+  baixava três famílias e não mostrava nenhuma.
+*/
+const titulo = Newsreader({
   subsets: ["latin"],
-  variable: "--font-inter",
+  variable: "--font-titulo",
   display: "swap",
 });
 
-const spaceGrotesk = Space_Grotesk({
+const texto = Source_Sans_3({
   subsets: ["latin"],
-  variable: "--font-space-grotesk",
-  display: "swap",
-});
-
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ["latin"],
-  variable: "--font-mono-tech",
-  display: "swap",
+  variable: "--font-texto",
+  /*
+    `optional`: numa conexão lenta, a primeira página fica com a fonte do
+    aparelho e a próxima já vem com esta, do cache. Trocar a letra de todos os
+    parágrafos no meio da leitura refazia o layout inteiro — medido, eram 60 ms
+    de bloqueio e um salto de 0,013. Nos títulos a troca é barata e fica.
+  */
+  display: "optional",
 });
 
 export const metadata: Metadata = {
@@ -96,8 +104,8 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="pt-BR" suppressHydrationWarning>
-      <body className={`${inter.variable} ${spaceGrotesk.variable} ${jetbrainsMono.variable}`}>
+    <html className={`${titulo.variable} ${texto.variable}`} lang="pt-BR" suppressHydrationWarning>
+      <body>
         <ThemeProvider>
           <SoundProvider>
             <MotionProvider>

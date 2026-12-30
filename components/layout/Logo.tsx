@@ -120,7 +120,7 @@ export function LogoLockup({ compact = false }: { compact?: boolean }) {
         className={`leading-tight ${compact ? "sr-only sm:not-sr-only sm:flex sm:flex-col" : "flex flex-col"}`}
       >
         <span className="font-display text-[1.02rem] font-semibold tracking-tight">Dr.JV</span>
-        <span className="whitespace-nowrap text-[0.6rem] uppercase tracking-[0.14em] text-faint">
+        <span className="whitespace-nowrap text-[0.88rem] text-faint">
           José Victor · {site.crm}
         </span>
       </span>

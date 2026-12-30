@@ -76,7 +76,7 @@ export default function CursosPage() {
         eyebrow="Aulas"
         title={
           <>
-            <span className="text-gradient">Cursos</span> e aulas em vídeo
+            Cursos e aulas em vídeo
           </>
         }
         lede="Conteúdo educativo em vídeo, em linguagem sem jargão. As aulas gratuitas são abertas a qualquer pessoa, sem cadastro."
@@ -95,7 +95,7 @@ export default function CursosPage() {
           */
           <Reveal>
             <div className="glass rounded-2xl p-8 text-center sm:p-10">
-              <p className="font-mono-tech text-[0.68rem] uppercase tracking-[0.16em] text-[var(--accent)]">
+              <p className="font-mono-tech text-[0.88rem] text-[var(--accent)]">
                 Em breve
               </p>
               <h2 className="font-display mt-3 text-2xl font-semibold tracking-tight">
@@ -106,7 +106,7 @@ export default function CursosPage() {
                 aparelho ou por e-mail, como preferir.
               </p>
               <Link href="/cadastro" className="btn-primary mt-7 inline-flex">
-                Quero ser avisado <span aria-hidden="true">→</span>
+                Quero ser avisado
               </Link>
             </div>
           </Reveal>
@@ -138,7 +138,7 @@ export default function CursosPage() {
                         className="h-full w-full object-cover transition-transform duration-500 hover:scale-[1.03]"
                       />
                       <span
-                        className={`font-mono-tech absolute left-3 top-3 rounded-full border px-2.5 py-1 text-[0.62rem] uppercase tracking-[0.16em] backdrop-blur-md ${marca.classe}`}
+                        className={`font-mono-tech absolute left-3 top-3 rounded-full border px-2.5 py-1 text-[0.88rem] backdrop-blur-md ${marca.classe}`}
                         style={{ background: "color-mix(in srgb, var(--bg) 78%, transparent)" }}
                       >
                         {marca.texto}
@@ -152,7 +152,7 @@ export default function CursosPage() {
                     <p className="mt-2.5 flex-1 text-[0.9rem] leading-relaxed text-muted">
                       {c.resumo}
                     </p>
-                    <p className="mt-4 font-mono-tech text-[0.68rem] uppercase tracking-[0.14em] text-faint">
+                    <p className="mt-4 font-mono-tech text-[0.88rem] text-faint">
                       {totalDeAulas(c)} aula{totalDeAulas(c) === 1 ? "" : "s"}
                       {c.cargaHoraria ? ` · ${c.cargaHoraria}` : ""}
                       {/*

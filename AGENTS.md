@@ -63,6 +63,10 @@ Em dezembro de 2026 o médico deixou de usar a Soro. O robô e o fluxo que o
 chamava saíram do repositório. **Hoje todos os artigos são escritos à mão e
 nenhum é sobrescrito por nada.** Pode editar qualquer `.mdx`.
 
+Para escrever ou rever um artigo, siga `.claude/skills/artigo-do-blog/`: tem o
+passo a passo, o jeito do texto e a pauta. As fontes ficam em `referencias:` no
+frontmatter e aparecem na página e no Schema.
+
 Duas coisas ainda valem:
 
 - a marca pode sair do frontmatter de um artigo quando ele for editado, mas não
@@ -108,6 +112,7 @@ defeito que passou:
 npm run verificar-links            links internos (3.700+)
 npm run verificar-fundos           um fundo próprio por página, desktop e 390px
 npm run verificar-categorias       classificação dos artigos
+npm run verificar-artigos          fontes, perguntas, regras do CFM e frase pronta
 npm run verificar-metadados        título, descrição, canonical, h1, JSON-LD
 npm run verificar-acessibilidade   teclado, foco visível, leitor de tela
 ```
@@ -146,6 +151,20 @@ variações e 6 desenhos, distribuídos por ângulo áureo (137,5°) para que p�
 vizinhas no menu não fiquem parecidas. É também o que aparece enquanto a cena 3D
 não montou. Estender é bem-vindo; qualquer mudança aqui passa no
 `npm run verificar-fundos`.
+
+**O visual foi simplificado de propósito (dez/2026).** O médico pediu para tirar
+o "ar de site feito por IA". Não reponha, por mais que pareça melhoria:
+
+- rótulo pequeno em caixa-alta espaçada acima de cada título (só o `PageHero`
+  tem rótulo, em texto comum)
+- palavra do título em degradê ou em outra cor
+- vidro fosco, brilho, inclinação no mouse, canto muito redondo, seta em botão
+- número gigante atrás do texto, selo flutuando sobre foto, ícone em todo cartão
+- cartão onde uma lista separada por fios resolve
+
+Cores, cantos e fontes saem dos tokens no topo de `app/globals.css`. Títulos em
+Newsreader, texto em Source Sans 3 (`display: "optional"` no texto é medido).
+As classes das fontes ficam no `<html>`: no `<body>`, elas não funcionam.
 
 ## 8. Ações irreversíveis
 

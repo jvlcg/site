@@ -245,12 +245,16 @@ export function articleSchema(opts: {
   slug: string;
   date: string;
   modified?: string;
+  /** Fontes do artigo; viram `citation`, a mesma lista que o leitor vê. */
+  referencias?: { texto: string; url: string }[];
   /** O artigo tem algum bloco `<SoParaAlunos>`? */
   temTrechoRestrito?: boolean;
 }) {
   return {
     "@context": "https://schema.org",
-    "@type": "MedicalScholarlyArticle",
+    /* Era `MedicalScholarlyArticle`, que é artigo científico. Isto é texto
+       educativo de blog, e o rótulo tem de dizer a verdade. */
+    "@type": "BlogPosting",
     headline: opts.title,
     description: opts.description,
     url: `${site.url}/blog/${opts.slug}`,
@@ -260,6 +264,15 @@ export function articleSchema(opts: {
     author: { "@id": `${site.url}/#physician` },
     publisher: { "@id": `${site.url}/#physician` },
     mainEntityOfPage: `${site.url}/blog/${opts.slug}`,
+    ...(opts.referencias?.length
+      ? {
+          citation: opts.referencias.map((r) => ({
+            "@type": "CreativeWork",
+            name: r.texto,
+            url: r.url,
+          })),
+        }
+      : {}),
     /**
      * Amostragem flexível: o artigo é gratuito, e só um trecho é restrito.
      *

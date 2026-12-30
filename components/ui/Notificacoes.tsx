@@ -163,7 +163,6 @@ export function Notificacoes({ compacto = false }: { compacto?: boolean }) {
     estado === "desligado" || estado === "erro" ? (
       <button type="button" onClick={inscrever} className="btn-primary mt-5">
         Quero ser avisado
-        <span aria-hidden="true">→</span>
       </button>
     ) : estado === "ligado" ? (
       <button
@@ -174,14 +173,14 @@ export function Notificacoes({ compacto = false }: { compacto?: boolean }) {
         Não quero mais receber
       </button>
     ) : estado === "processando" ? (
-      <p className="font-mono-tech mt-5 text-[0.78rem] uppercase tracking-[0.14em] text-faint">
+      <p className="font-mono-tech mt-5 text-[0.88rem] text-faint">
         Aguarde…
       </p>
     ) : null;
 
   return (
-    <div className={`holo glass rounded-3xl ${compacto ? "p-6" : "p-7 sm:p-9"}`}>
-      <p className="font-mono-tech text-[0.7rem] uppercase tracking-[0.16em] text-[var(--accent)]">
+    <div className={`glass rounded-3xl ${compacto ? "p-6" : "p-7 sm:p-9"}`}>
+      <p className="font-mono-tech text-[0.88rem] text-[var(--accent)]">
         {estado === "ligado" ? "Avisos ativos" : "Avisos"}
       </p>
       <h2

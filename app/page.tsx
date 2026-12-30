@@ -9,7 +9,6 @@ import { GoogleReviews } from "@/components/ui/GoogleReviews";
 import { Counter } from "@/components/ui/Counter";
 import { MagneticButton } from "@/components/ui/MagneticButton";
 import { Parallax } from "@/components/ui/Parallax";
-import { EcgDivider } from "@/components/ui/EcgDivider";
 import { BentoTech } from "@/components/sections/BentoTech";
 import { clinicPhotos, doctorPhotos } from "@/lib/gallery";
 import { getAllArticles } from "@/lib/articles";
@@ -21,25 +20,13 @@ import { variacaoDoFundo, desenhoDoFundo } from "@/lib/fundos";
 const areas = [
   {
     href: "/clinica-medica",
-    title: "Clínica Médica & Check-up",
+    title: "Clínica médica e check-up",
     text: "Avaliação clínica completa, prevenção e acompanhamento longitudinal — um médico de referência que enxerga sua saúde como um todo.",
-    icon: (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="h-7 w-7">
-        <path d="M4.5 12.5 8 12.5 10 8l3 9 2-4.5h4.5" />
-        <path d="M12 21c-4.5-3.2-8.5-6.6-8.5-11A5.3 5.3 0 0 1 12 6.4 5.3 5.3 0 0 1 20.5 10c0 4.4-4 7.8-8.5 11z" opacity="0.5" />
-      </svg>
-    ),
   },
   {
     href: "/medicina-esportiva",
-    title: "Medicina Esportiva & Performance",
+    title: "Medicina esportiva",
     text: "Saúde de quem treina: avaliação funcional, manejo de dor, retorno seguro ao esporte e otimização de rotina com base em evidências.",
-    icon: (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" className="h-7 w-7">
-        <path d="M4 17c2.5 0 3.5-9 6-9s3.5 12 6 12 2.5-6 4-6" />
-        <circle cx="4" cy="17" r="1.4" />
-      </svg>
-    ),
   },
   /*
     Telemedicina entrou nesta lista quando a página de cannabis medicinal saiu
@@ -51,34 +38,24 @@ const areas = [
   {
     href: "/telemedicina",
     title: "Telemedicina",
-    text: "Consulta por vídeo para todo o Brasil, com prescrição digital assinada e a mesma profundidade de avaliação do atendimento presencial.",
-    icon: (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="h-7 w-7">
-        <rect x="2.5" y="5.5" width="13" height="13" rx="2.5" />
-        <path d="M15.5 10.5 21.5 7.5v9l-6-3z" />
-      </svg>
-    ),
+    text: "Consulta por vídeo para todo o Brasil, com receita digital assinada. Quando o exame físico faz diferença, a consulta passa a ser presencial.",
   },
 ];
 
 const steps = [
   {
-    n: "01",
     title: "Primeiro contato",
     text: "Você fala diretamente com o consultório pelo WhatsApp e escolhe entre atendimento presencial em Goiânia ou teleconsulta.",
   },
   {
-    n: "02",
     title: "Consulta aprofundada",
     text: "Avaliação clínica detalhada: histórico completo, exames, hábitos e objetivos — tempo de consulta dedicado a ouvir e investigar.",
   },
   {
-    n: "03",
     title: "Plano individualizado",
     text: "Conduta terapêutica personalizada e explicada com transparência, fundamentada em evidências científicas atuais.",
   },
   {
-    n: "04",
     title: "Acompanhamento contínuo",
     text: "Reavaliações programadas, ajustes de conduta e canal direto com o consultório ao longo de todo o tratamento.",
   },
@@ -164,25 +141,18 @@ export default function HomePage() {
         */}
         <div className="heroi-recua relative mx-auto grid w-full max-w-7xl items-center gap-14 px-5 sm:px-8 lg:grid-cols-[1.15fr_0.85fr]">
           <div>
-            <Reveal imediato as="p" className="font-mono-tech mb-6 inline-flex items-center gap-2 rounded-full border hairline px-4 py-2 text-[0.72rem] uppercase tracking-[0.16em] text-muted">
-              <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
-              Goiânia-GO · Presencial e Telemedicina
-            </Reveal>
             <Reveal
               imediato
               as="h1"
               delay={80}
-              className="display-apple text-[2.7rem] sm:text-6xl lg:text-[4.6rem]"
+              className="display-apple text-[2.6rem] sm:text-[3.4rem] lg:text-[4.1rem]"
             >
-              Medicina de precisão,{" "}
-              <span className="text-gradient">guiada por ciência</span> e pelo seu
-              contexto.
+              Clínica médica e medicina esportiva, com tempo para ouvir você.
             </Reveal>
             <Reveal imediato as="p" delay={170} className="mt-7 max-w-xl text-lg leading-relaxed text-muted sm:text-xl">
-              Clínica médica, check-up e medicina esportiva em um cuidado
-              integrado: consultas aprofundadas, plano terapêutico
-              individualizado e acompanhamento próximo — no consultório ou onde você
-              estiver.
+              Consultas em Goiânia, no Setor Sul, ou por vídeo para todo o
+              Brasil. Você sai sabendo o que foi investigado, o que falta e qual
+              é o próximo passo.
             </Reveal>
             <Reveal imediato delay={260} className="mt-10 flex flex-wrap items-center gap-4">
               <MagneticButton>
@@ -193,7 +163,6 @@ export default function HomePage() {
                   className="btn-primary"
                 >
                   Agendar consulta
-                  <span aria-hidden="true">→</span>
                 </a>
               </MagneticButton>
               <Link href="/sobre" className="btn-ghost">
@@ -217,34 +186,23 @@ export default function HomePage() {
           </div>
 
           <Reveal delay={200} className="relative mx-auto w-full max-w-sm lg:max-w-none">
-            <div className="animate-float relative">
-              <div className="glass relative overflow-hidden rounded-[1.8rem] p-2">
-                {/*
-                  Jaleco, e não traje social: é a primeira imagem que a pessoa
-                  vê, e precisa dizer "médico" antes de qualquer texto. O nome
-                  bordado e o brasão da faculdade fazem esse trabalho sozinhos.
-                */}
-                <Image
-                  src="/images/dr-jaleco-classico.jpg"
-                  alt="Dr. José Victor Lisboa Cardoso Gomes de jaleco branco, com o nome e a inscrição Médico bordados"
-                  width={650}
-                  height={975}
-                  priority
-                  sizes="(max-width: 1024px) 90vw, 460px"
-                  className="rounded-[1.4rem] object-cover"
-                />
-              </div>
-              <div className="glass-solido absolute -left-6 bottom-10 hidden rounded-2xl px-5 py-4 sm:block">
-                <p className="font-display text-sm font-semibold">{site.crm}</p>
-                <p className="mt-0.5 text-xs text-muted">Registro ativo · Goiás</p>
-              </div>
-              <div className="glass-solido absolute -right-4 top-10 hidden rounded-2xl px-5 py-4 sm:block">
-                <p className="font-display text-sm font-semibold text-[var(--accent)]">
-                  Telemedicina
-                </p>
-                <p className="mt-0.5 text-xs text-muted">Todo o Brasil</p>
-              </div>
-            </div>
+            {/*
+              A foto sozinha. Já teve moldura de vidro, dois selos por cima e
+              um balanço contínuo; os selos repetiam o CRM e a telemedicina que
+              estão escritos ao lado.
+
+              Jaleco, e não traje social: é a primeira imagem que a pessoa vê,
+              e precisa dizer "médico" antes de qualquer texto.
+            */}
+            <Image
+              src="/images/dr-jaleco-classico.jpg"
+              alt="Dr. José Victor Lisboa Cardoso Gomes de jaleco branco, com o nome e a inscrição Médico bordados"
+              width={650}
+              height={975}
+              priority
+              sizes="(max-width: 1024px) 90vw, 460px"
+              className="max-h-[78svh] w-full rounded-xl object-cover object-top"
+            />
           </Reveal>
         </div>
       </section>
@@ -252,13 +210,8 @@ export default function HomePage() {
       {/* ---------- ÁREAS DE ATUAÇÃO ---------- */}
       <section className="mx-auto mt-10 max-w-7xl px-5 sm:px-8">
         <SectionHeading
-          eyebrow="Áreas de atuação"
-          title={
-            <>
-              Três frentes, <span className="text-gradient">um cuidado integrado</span>
-            </>
-          }
-          lede="Cada área é conduzida com o mesmo método: escuta detalhada, avaliação criteriosa e decisões compartilhadas com base na melhor evidência disponível."
+          title="Áreas de atendimento"
+          lede="O mesmo médico acompanha você na consulta de rotina, no retorno ao treino e no atendimento por vídeo."
         />
         {/*
           Três tratamentos diferentes, e não três cartões iguais.
@@ -297,27 +250,18 @@ export default function HomePage() {
             */}
             <Link
               href={areas[0].href}
-              className="group grid h-full overflow-hidden rounded-[1.75rem] border hairline sm:grid-cols-[1.05fr_0.95fr]"
+              className="group grid h-full overflow-hidden rounded-3xl border hairline sm:grid-cols-[1.05fr_0.95fr]"
               style={{ background: "var(--bg-elevated)" }}
             >
               <div className="flex flex-col justify-center p-8 sm:p-10">
-                <span className="font-mono-tech text-[0.7rem] uppercase tracking-[0.2em] text-[var(--accent)]">
-                  Área principal
-                </span>
-                <h3 className="display-apple mt-4 text-3xl sm:text-[2.6rem]">
+                <h3 className="display-apple text-3xl sm:text-[2.4rem]">
                   {areas[0].title}
                 </h3>
                 <p className="mt-5 text-[0.98rem] leading-relaxed text-muted">
                   {areas[0].text}
                 </p>
                 <span className="mt-8 inline-flex items-center gap-2 text-sm font-semibold text-[var(--accent)]">
-                  Conhecer a abordagem
-                  <span
-                    aria-hidden="true"
-                    className="transition-transform duration-300 group-hover:translate-x-1"
-                  >
-                    →
-                  </span>
+                  Ver clínica médica e check-up
                 </span>
               </div>
               {/*
@@ -347,26 +291,17 @@ export default function HomePage() {
               */}
               <Link
                 href={area.href}
-                className="group flex h-full flex-col justify-between rounded-[1.75rem] border hairline p-7 transition-colors duration-500 hover:border-[color-mix(in_oklab,var(--accent)_50%,transparent)]"
+                className="group flex h-full flex-col justify-between rounded-3xl border hairline p-7 transition-colors duration-500 hover:border-[color-mix(in_oklab,var(--accent)_50%,transparent)]"
                 style={{ background: "var(--bg-elevated)" }}
               >
                 <div>
-                  <span className="numero-fantasma block text-[3.4rem] leading-none">
-                    {String(i + 2).padStart(2, "0")}
-                  </span>
-                  <h3 className="font-display mt-4 text-xl font-semibold tracking-tight">
+                  <h3 className="font-display text-2xl font-medium">
                     {area.title}
                   </h3>
                   <p className="mt-3 text-[0.92rem] leading-relaxed text-muted">{area.text}</p>
                 </div>
                 <span className="mt-6 inline-flex items-center gap-2 text-sm font-medium text-[var(--accent)]">
-                  Saiba mais
-                  <span
-                    aria-hidden="true"
-                    className="transition-transform duration-300 group-hover:translate-x-1"
-                  >
-                    →
-                  </span>
+                  Ver {area.title.toLowerCase()}
                 </span>
               </Link>
             </Reveal>
@@ -377,95 +312,42 @@ export default function HomePage() {
       {/* ---------- TECNOLOGIA (BENTO) ---------- */}
       <BentoTech />
 
-      {/* ---------- JORNADA DO PACIENTE ---------- */}
-      <section className="relative mt-32 overflow-hidden py-24">
-        <div className="mesh-bg opacity-60" />
-        {/*
-          Sequência fixada, no lugar da fileira de quatro cartões.
-
-          Os quatro passos eram lado a lado, do mesmo tamanho, e por isso não
-          tinham ordem visual nenhuma — quem chegava lia os quatro de uma vez,
-          que é o contrário de "jornada". Agora o título gruda na tela à
-          esquerda enquanto os passos passam à direita, um de cada vez: a
-          rolagem vira a linha do tempo da própria jornada.
-
-          Feito com `position: sticky`. A versão em JavaScript disto exigiria
-          medir alturas, travar a rolagem e refazer tudo ao girar o aparelho.
-        */}
-        <div className="relative mx-auto grid max-w-7xl gap-14 px-5 sm:px-8 lg:grid-cols-[0.85fr_1.15fr] lg:gap-20">
+      {/* ---------- COMO FUNCIONA ---------- */}
+      <section className="mt-28 py-20" style={{ background: "var(--faixa)" }}>
+        <div className="mx-auto grid max-w-7xl gap-12 px-5 sm:px-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
           <div className="fixa-lateral">
             <SectionHeading
-              eyebrow="Como funciona"
-              title="Uma jornada desenhada para resolver"
-              lede="Do primeiro contato ao acompanhamento de longo prazo, cada etapa é pensada para você sentir clareza sobre o que está acontecendo e o porquê de cada decisão."
+              title="Do primeiro contato ao retorno"
+              lede="São quatro etapas. A primeira é uma mensagem no WhatsApp, respondida por gente do consultório."
             />
-            {/*
-              A coluna grudada tinha o título e mais nada — cerca de 500 px de
-              vazio ao lado dos passos. Vazio de propósito é respiro; vazio por
-              descuido parece página quebrada, e era o segundo caso.
-
-              O que entra aqui é a lista dos quatro passos em miniatura, que
-              funciona como índice do que está passando ao lado, e o convite
-              para agendar. Quem se convence no passo 2 não precisa rolar até o
-              fim para achar o botão.
-            */}
-            <ol className="mt-12 hidden space-y-3 lg:block" aria-hidden="true">
-              {steps.map((step) => (
-                <li key={step.n} className="flex items-baseline gap-3 text-sm text-faint">
-                  <span className="font-mono-tech text-[0.7rem] text-[var(--accent)]">
-                    {step.n}
-                  </span>
-                  <span className="h-px flex-1 translate-y-[-0.3rem] bg-[var(--line)]" />
-                  <span>{step.title}</span>
-                </li>
-              ))}
-            </ol>
-            <div className="mt-10 hidden lg:block">
+            <div className="mt-8 hidden lg:block">
               <a
                 href={whatsappLink()}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="btn-primary text-sm"
+                className="btn-primary"
               >
                 Começar pelo WhatsApp
-                <span aria-hidden="true">→</span>
               </a>
             </div>
           </div>
-          <ol className="space-y-5">
-            {steps.map((step) => (
-              <Reveal as="li" key={step.n} className="relative">
-                <div className="glass card-hover relative overflow-hidden rounded-3xl p-7 sm:p-9">
-                  {/*
-                    O algarismo gigante em contorno, atrás do texto. Dá escala
-                    e posição na sequência sem competir pela leitura — é
-                    `aria-hidden` porque o número já está no `<ol>`, e repetir
-                    faria o leitor de tela anunciar "um, um".
-
-                    Posicionado **inteiro dentro** do cartão. Antes ele saía
-                    pelas bordas (`-right-3 -top-6`) e o `overflow-hidden` o
-                    cortava no meio do traço — o que não lê como recorte
-                    proposital, lê como defeito de renderização. Algarismo
-                    cortado ao meio é a diferença entre "detalhe de design" e
-                    "alguém errou a conta".
-                  */}
-                  <span
-                    aria-hidden="true"
-                    className="numero-fantasma pointer-events-none absolute right-6 top-5 text-[5rem] sm:text-[6.5rem]"
-                  >
-                    {step.n}
-                  </span>
-                  <div className="relative">
-                    <span className="font-mono-tech text-xs font-semibold uppercase tracking-[0.18em] text-[var(--accent)]">
-                      Etapa {step.n}
-                    </span>
-                    <h3 className="font-display mt-3 text-xl font-semibold tracking-tight sm:text-2xl">
-                      {step.title}
-                    </h3>
-                    <p className="mt-3 max-w-xl text-[0.95rem] leading-relaxed text-muted">
-                      {step.text}
-                    </p>
-                  </div>
+          {/*
+            Lista numerada de verdade, separada por fios. Eram quatro cartões
+            de vidro com um algarismo gigante atrás de cada texto.
+          */}
+          <ol className="border-t hairline">
+            {steps.map((step, i) => (
+              <Reveal
+                as="li"
+                key={step.title}
+                className="grid grid-cols-[2.5rem_1fr] border-b hairline py-7 sm:grid-cols-[4rem_1fr]"
+              >
+                <span aria-hidden="true" className="font-display text-2xl text-[var(--accent)]">
+                  {i + 1}
+                </span>
+                <div>
+                  <h3 className="font-display text-2xl font-medium">{step.title}</h3>
+                  <p className="mt-2 max-w-xl leading-relaxed text-muted">{step.text}</p>
                 </div>
               </Reveal>
             ))}
@@ -473,19 +355,18 @@ export default function HomePage() {
         </div>
       </section>
 
-      <EcgDivider />
 
       {/* ---------- AUTORIDADE ---------- */}
       <section className="mx-auto mt-8 max-w-7xl px-5 sm:px-8">
         <div className="grid items-center gap-14 lg:grid-cols-[0.9fr_1.1fr]">
           <Reveal className="relative order-2 mx-auto w-full max-w-sm lg:order-1">
-            <div className="glass overflow-hidden rounded-[1.8rem] p-2">
+            <div>
               {/*
                 `foto-revela`: a imagem chega 8% maior e assenta conforme sobe
                 na tela. Como o recorte não se move e quem cresce é a foto
                 dentro dele, a leitura é de câmera se aproximando.
               */}
-              <div className="foto-revela rounded-[1.4rem]">
+              <div className="foto-revela rounded-xl">
               <Parallax speed={0.16}>
               <Image
                 src="/images/dr-jaleco-braco.jpg"
@@ -493,7 +374,7 @@ export default function HomePage() {
                 width={650}
                 height={975}
                 sizes="(max-width: 1024px) 90vw, 420px"
-                className="scale-[1.12] rounded-[1.4rem] object-cover"
+                className="scale-[1.12] object-cover"
               />
               </Parallax>
               </div>
@@ -501,21 +382,16 @@ export default function HomePage() {
           </Reveal>
           <div className="order-1 lg:order-2">
             <SectionHeading
-              eyebrow="Formação e pesquisa"
-              title={
-                <>
-                  Prática clínica com <span className="text-gradient">rigor científico</span>
-                </>
-              }
+              title="Formação e pesquisa"
               lede="Médico formado pela PUC Goiás com honraria Magna Cum Laude, autor de publicações científicas em dor, intervenção guiada por imagem e trauma, e revisor de periódico internacional da área da saúde."
             />
-            <dl className="mt-10 grid grid-cols-2 gap-5">
+            <dl className="mt-10 grid grid-cols-2 gap-x-8 border-t hairline">
               {credentials.map((c, i) => (
-                <Reveal key={c.label} delay={i * 80} className="glass rounded-2xl p-6">
-                  <dt className="order-2 mt-2 block text-[0.82rem] leading-snug text-muted">
+                <Reveal key={c.label} delay={i * 80} className="flex flex-col border-b hairline py-5">
+                  <dt className="order-2 mt-1 text-[0.95rem] leading-snug text-muted">
                     {c.label}
                   </dt>
-                  <dd className="font-mono-tech order-1 block text-2xl font-semibold text-[var(--accent)]">
+                  <dd className="font-display font-mono-tech order-1 text-3xl font-medium text-[var(--accent)]">
                     <Counter value={c.value} />
                   </dd>
                 </Reveal>
@@ -535,19 +411,13 @@ export default function HomePage() {
         <div className="grid items-center gap-12 lg:grid-cols-[1.05fr_0.95fr]">
           <div>
             <SectionHeading
-              eyebrow="Unidade presencial · Setor Sul"
-              title={
-                <>
-                  Um consultório <span className="text-gradient">para chamar de seu</span>
-                </>
-              }
-              lede="Atendimento na Clínica Fisiogyn, na Rua 94, em Goiânia: recepção confortável, ambiente climatizado e estrutura de apoio diagnóstico no mesmo endereço. Conheça o espaço antes mesmo da primeira consulta."
+              title="O consultório, no Setor Sul"
+              lede="Atendimento na Clínica Fisiogyn, na Rua 94, em Goiânia, com recepção climatizada e apoio diagnóstico no mesmo endereço."
             />
             <Reveal delay={160} className="mt-8 flex flex-wrap gap-4">
               <MagneticButton>
                 <a href={whatsappLink()} target="_blank" rel="noopener noreferrer" className="btn-primary">
                   Agendar presencial
-                  <span aria-hidden="true">→</span>
                 </a>
               </MagneticButton>
               <Link href="/consultorio" className="btn-ghost">
@@ -561,7 +431,7 @@ export default function HomePage() {
               <Link
                 key={p.src}
                 href="/consultorio"
-                className={`holo glass group relative block overflow-hidden rounded-2xl ${
+                className={`glass group relative block overflow-hidden rounded-2xl ${
                   i === 0 ? "col-span-2" : ""
                 }`}
               >
@@ -589,9 +459,8 @@ export default function HomePage() {
         <section className="mx-auto mt-32 max-w-7xl px-5 sm:px-8">
           <div className="flex flex-wrap items-end justify-between gap-6">
             <SectionHeading
-              eyebrow="Conteúdo científico"
-              title="Artigos e atualizações"
-              lede="Educação em saúde com base em evidências — sem promessas, sem atalhos."
+              title="Do blog"
+              lede="Textos para entender exames, sintomas e tratamentos antes ou depois da consulta."
             />
             <Reveal>
               <Link href="/blog" className="btn-ghost text-sm">
@@ -606,7 +475,7 @@ export default function HomePage() {
                   href={`/blog/${a.slug}`}
                   className="glass card-hover group flex h-full flex-col rounded-3xl p-7"
                 >
-                  <p className="text-[0.7rem] font-semibold uppercase tracking-[0.18em] text-[var(--accent)]">
+                  <p className="text-[0.88rem] font-semibold text-[var(--accent)]">
                     {a.category}
                   </p>
                   <h3 className="font-display mt-4 text-lg font-semibold leading-snug tracking-tight">

@@ -685,12 +685,12 @@ Conteúdo em Markdown/MDX...
 ```
 
 O artigo entra automaticamente na listagem, no sitemap, no `llms.txt` e ganha
-Schema `MedicalScholarlyArticle` + `FAQPage`.
+Schema `BlogPosting` + `FAQPage`.
 
 ## SEO e IA
 
 - JSON-LD por página: `Physician`, `MedicalClinic`/`LocalBusiness`, `WebSite`,
-  `BreadcrumbList`, `MedicalWebPage`, `FAQPage` e `MedicalScholarlyArticle`
+  `BreadcrumbList`, `MedicalWebPage`, `FAQPage` e `BlogPosting`
 - `sitemap.xml`, `robots.txt`, OG image dinâmica e **`/llms.txt`** (resumo estruturado
   para crawlers de IA)
 - HTML semântico e conteúdo renderizado estaticamente (legível sem JavaScript)

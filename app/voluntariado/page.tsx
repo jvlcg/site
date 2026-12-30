@@ -25,12 +25,12 @@ function Cartao({ acao, futuro = false }: { acao: Acao; futuro?: boolean }) {
             existente um projeto que ainda não começou é propaganda — o oposto
             do que esta página deveria ser.
           */
-          <span className="font-mono-tech rounded-full border border-[color-mix(in_oklab,var(--accent)_45%,transparent)] px-2.5 py-1 text-[0.62rem] uppercase tracking-[0.16em] text-[var(--accent)]">
+          <span className="font-mono-tech rounded-full border border-[color-mix(in_oklab,var(--accent)_45%,transparent)] px-2.5 py-1 text-[0.88rem] text-[var(--accent)]">
             Em breve
           </span>
         ) : (
           acao.periodo && (
-            <span className="font-mono-tech text-[0.68rem] uppercase tracking-[0.16em] text-faint">
+            <span className="font-mono-tech text-[0.88rem] text-faint">
               {acao.periodo}
             </span>
           )
@@ -52,7 +52,7 @@ export default function VoluntariadoPage() {
         eyebrow="Comunidade"
         title={
           <>
-            Projetos <span className="text-gradient">voluntários</span>
+            Projetos voluntários
           </>
         }
         lede="Registro do trabalho comunitário já realizado e das iniciativas em preparação. Esta página é atualizada conforme cada projeto avança."
@@ -64,7 +64,6 @@ export default function VoluntariadoPage() {
 
       <section className="mx-auto max-w-6xl px-5 sm:px-8">
         <SectionHeading
-          eyebrow="Histórico"
           title="O que já foi feito"
           lede="Atividades concluídas, com período e local. Cada item descreve a atividade — não quem a realizou."
         />
@@ -79,7 +78,6 @@ export default function VoluntariadoPage() {
 
       <section className="mx-auto mt-24 max-w-6xl px-5 sm:px-8">
         <SectionHeading
-          eyebrow="Em preparação"
           title="O que vem a seguir"
           lede="Iniciativas ainda em planejamento. Nenhuma delas começou — quando começar, o projeto sai desta lista e passa para o histórico acima, com data."
         />
@@ -93,7 +91,7 @@ export default function VoluntariadoPage() {
 
         <Reveal>
           <div className="glass mt-10 rounded-2xl p-6 sm:p-7">
-            <p className="font-mono-tech text-[0.68rem] uppercase tracking-[0.16em] text-faint">
+            <p className="font-mono-tech text-[0.88rem] text-faint">
               Quer participar ou propor uma ação?
             </p>
             <p className="mt-3 leading-relaxed text-muted">

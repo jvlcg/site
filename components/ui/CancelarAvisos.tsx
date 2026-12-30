@@ -20,8 +20,8 @@ export function CancelarAvisos({ email, assinatura }: { email: string; assinatur
 
   if (estado === "pronto") {
     return (
-      <div className="holo glass rounded-3xl p-8 text-center">
-        <p className="font-mono-tech text-[0.7rem] uppercase tracking-[0.16em] text-[var(--accent)]">
+      <div className="glass rounded-3xl p-8 text-center">
+        <p className="font-mono-tech text-[0.88rem] text-[var(--accent)]">
           Pronto
         </p>
         <h1 className="mt-3 font-display text-2xl font-semibold tracking-tight">
@@ -40,7 +40,7 @@ export function CancelarAvisos({ email, assinatura }: { email: string; assinatur
 
   if (estado === "erro") {
     return (
-      <div className="holo glass rounded-3xl p-8 text-center">
+      <div className="glass rounded-3xl p-8 text-center">
         <h1 className="font-display text-2xl font-semibold tracking-tight">Link inválido</h1>
         <p className="mt-3 leading-relaxed text-muted">
           Este endereço não confere. Use o link do rodapé do e-mail mais recente, ou escreva
@@ -54,7 +54,7 @@ export function CancelarAvisos({ email, assinatura }: { email: string; assinatur
   }
 
   return (
-    <div className="holo glass rounded-3xl p-8 text-center">
+    <div className="glass rounded-3xl p-8 text-center">
       <h1 className="font-display text-2xl font-semibold tracking-tight">
         Parar de receber os avisos?
       </h1>

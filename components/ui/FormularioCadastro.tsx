@@ -136,8 +136,8 @@ export function FormularioCadastro() {
 
   if (estado === "pronto") {
     return (
-      <div className="holo glass rounded-3xl p-8 text-center sm:p-10">
-        <p className="font-mono-tech text-[0.7rem] uppercase tracking-[0.16em] text-[var(--accent)]">
+      <div className="glass rounded-3xl p-8 text-center sm:p-10">
+        <p className="font-mono-tech text-[0.88rem] text-[var(--accent)]">
           Cadastro recebido
         </p>
         <h2 className="mt-3 font-display text-2xl font-semibold tracking-tight">
@@ -159,7 +159,7 @@ export function FormularioCadastro() {
     }`;
 
   return (
-    <form onSubmit={enviar} noValidate className="holo glass rounded-3xl p-6 sm:p-9">
+    <form onSubmit={enviar} noValidate className="glass rounded-3xl p-6 sm:p-9">
       {/*
         O atalho do Google vem antes dos campos, que é onde ele serve para
         alguma coisa: depois de a pessoa já ter digitado o nome e o e-mail,
@@ -188,7 +188,7 @@ export function FormularioCadastro() {
           <div key={campo.nome} className={campo.nome === "nome" ? "sm:col-span-2" : ""}>
             <label
               htmlFor={`campo-${campo.nome}`}
-              className="font-mono-tech mb-2 block text-[0.7rem] uppercase tracking-[0.14em] text-faint"
+              className="font-mono-tech mb-2 block text-[0.88rem] text-faint"
             >
               {campo.rotulo}
             </label>
@@ -217,7 +217,7 @@ export function FormularioCadastro() {
         <div className="sm:col-span-2">
           <label
             htmlFor="campo-origem"
-            className="font-mono-tech mb-2 block text-[0.7rem] uppercase tracking-[0.14em] text-faint"
+            className="font-mono-tech mb-2 block text-[0.88rem] text-faint"
           >
             Como você chegou até o consultório
           </label>
@@ -242,7 +242,7 @@ export function FormularioCadastro() {
         <div className="sm:col-span-2">
           <label
             htmlFor="campo-observacao"
-            className="font-mono-tech mb-2 block text-[0.7rem] uppercase tracking-[0.14em] text-faint"
+            className="font-mono-tech mb-2 block text-[0.88rem] text-faint"
           >
             Quer contar algo antes do contato? (opcional)
           </label>
@@ -302,7 +302,6 @@ export function FormularioCadastro() {
 
       <button type="submit" disabled={estado === "enviando"} className="btn-primary mt-7 w-full justify-center sm:w-auto">
         {estado === "enviando" ? "Enviando…" : "Enviar cadastro"}
-        {estado !== "enviando" && <span aria-hidden="true">→</span>}
       </button>
 
       <p className="mt-5 text-[0.78rem] leading-relaxed text-faint">

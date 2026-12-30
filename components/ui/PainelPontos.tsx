@@ -136,7 +136,7 @@ export function PainelPontos() {
 
       {erro && <p className="mt-4 text-[0.85rem] text-red-400">{erro}</p>}
 
-      <p className="font-mono-tech mt-4 text-[0.72rem] uppercase tracking-[0.14em] text-faint">
+      <p className="font-mono-tech mt-4 text-[0.88rem] text-faint">
         {carregando ? "carregando…" : `${filtradas.length} de ${contas.length} conta(s)`}
       </p>
 
@@ -151,13 +151,13 @@ export function PainelPontos() {
                   <p className="mt-0.5 break-all text-[0.84rem] text-muted">{c.email}</p>
                 </div>
                 <div className="text-right">
-                  <p className="font-mono-tech text-[0.72rem] uppercase tracking-[0.14em] text-[var(--accent)]">
+                  <p className="font-mono-tech text-[0.88rem] text-[var(--accent)]">
                     {nivelDe(c.total)}
                   </p>
                   <p className="font-display text-lg font-semibold">{c.total}</p>
                 </div>
               </div>
-              <p className="font-mono-tech mt-3 text-[0.66rem] uppercase tracking-[0.14em] text-faint">
+              <p className="font-mono-tech mt-3 text-[0.88rem] text-faint">
                 código {c.codigo} · {indicacoes} indicação{indicacoes === 1 ? "" : "ões"} ·{" "}
                 {c.eventos.length} lançamento{c.eventos.length === 1 ? "" : "s"}
               </p>

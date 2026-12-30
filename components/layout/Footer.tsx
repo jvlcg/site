@@ -43,7 +43,7 @@ export function Footer() {
           </div>
 
           <nav aria-label="Mapa do site" className="text-sm">
-            <p className="mb-4 font-display text-xs font-semibold uppercase tracking-[0.18em] text-faint">
+            <p className="mb-4 font-display text-xs font-semibold text-faint">
               Navegação
             </p>
             <ul className="space-y-2.5">
@@ -69,7 +69,7 @@ export function Footer() {
                   href="/cadastro"
                   className="font-medium text-[var(--accent)] transition-opacity hover:opacity-75"
                 >
-                  Cadastro de pacientes →
+                  Cadastro de pacientes
                 </Link>
               </li>
               {/* Também fora de `navLinks`: os poemas são escrita pessoal e não
@@ -111,7 +111,7 @@ export function Footer() {
           </nav>
 
           <div className="text-sm">
-            <p className="mb-4 font-display text-xs font-semibold uppercase tracking-[0.18em] text-faint">
+            <p className="mb-4 font-display text-xs font-semibold text-faint">
               Consultório
             </p>
             <address className="space-y-2.5 not-italic text-muted">

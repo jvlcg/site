@@ -32,7 +32,7 @@ export default function PoemasPage() {
         eyebrow="Escrita"
         title={
           <>
-            <span className="text-gradient">Poemas</span>
+            Poemas
           </>
         }
         lede="Escrita pessoal, sem relação com a atividade clínica. Também publicados em @poemas.mortos. Cada poema traz uma leitura crítica, que abre logo abaixo do texto."
@@ -49,7 +49,7 @@ export default function PoemasPage() {
               <article id={p.slug} className="scroll-mt-28">
                 <h2 className="font-display text-2xl font-semibold">{p.titulo}</h2>
                 {p.data && (
-                  <p className="font-mono-tech mt-1 text-[0.7rem] uppercase tracking-[0.14em] text-faint">
+                  <p className="font-mono-tech mt-1 text-[0.88rem] text-faint">
                     {p.data}
                   </p>
                 )}

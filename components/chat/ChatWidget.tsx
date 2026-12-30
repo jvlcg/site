@@ -229,7 +229,7 @@ export function ChatWidget() {
                         rel="noopener noreferrer"
                         className="btn-primary mt-3 flex w-full justify-center !py-2.5 text-[0.85rem]"
                       >
-                        Agendar pelo WhatsApp →
+                        Agendar pelo WhatsApp
                       </a>
                     )}
                   </div>
@@ -252,7 +252,7 @@ export function ChatWidget() {
             {/* FAQ clicável */}
             {showFaq && !loading && (
               <div className="pt-1">
-                <p className="font-mono-tech mb-2.5 text-[0.64rem] uppercase tracking-[0.16em] text-faint">
+                <p className="font-mono-tech mb-2.5 text-[0.88rem] text-faint">
                   Perguntas frequentes
                 </p>
 
@@ -265,7 +265,7 @@ export function ChatWidget() {
                       onClick={() => setCat(c)}
                       className={`shrink-0 rounded-full px-3 py-1.5 text-[0.74rem] transition-colors ${
                         cat === c
-                          ? "bg-[var(--accent)] font-medium text-[#06231d]"
+                          ? "bg-[var(--accent)] font-medium text-[var(--bg)]"
                           : "glass text-muted hover:text-[var(--fg)]"
                       }`}
                     >

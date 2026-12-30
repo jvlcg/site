@@ -238,7 +238,7 @@ export function Reacoes({ slug }: { slug: string }) {
               <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
                 <span className="text-sm font-semibold">{c.nome || "Anônimo"}</span>
                 {c.aluno && (
-                  <span className="font-mono-tech rounded-full border hairline px-2 py-0.5 text-[0.62rem] uppercase tracking-[0.14em] text-[var(--accent)]">
+                  <span className="font-mono-tech rounded-full border hairline px-2 py-0.5 text-[0.88rem] text-[var(--accent)]">
                     cadastrado
                   </span>
                 )}

@@ -45,7 +45,7 @@ export async function SoParaAlunos({ children }: { children: React.ReactNode }) 
   if (aluno) {
     return (
       <div className="trecho-restrito relative my-8 rounded-2xl border-l-2 border-[color-mix(in_oklab,var(--accent)_50%,transparent)] pl-5 sm:pl-6">
-        <p className="font-mono-tech mb-3 text-[0.64rem] uppercase tracking-[0.16em] text-[var(--accent)]">
+        <p className="font-mono-tech mb-3 text-[0.88rem] text-[var(--accent)]">
           Conteúdo de aluno
         </p>
         {children}
@@ -55,7 +55,7 @@ export async function SoParaAlunos({ children }: { children: React.ReactNode }) 
 
   return (
     <div className="trecho-restrito glass my-8 rounded-2xl p-6 sm:p-7">
-      <p className="font-mono-tech text-[0.64rem] uppercase tracking-[0.16em] text-faint">
+      <p className="font-mono-tech text-[0.88rem] text-faint">
         Continua para quem tem conta
       </p>
       <p className="font-display mt-2.5 text-lg font-semibold">
@@ -67,7 +67,7 @@ export async function SoParaAlunos({ children }: { children: React.ReactNode }) 
         o detalhe extra, e abre com a conta gratuita.
       </p>
       <Link href="/minha-conta" className="btn-primary mt-5 !py-2.5 text-sm">
-        Entrar ou criar conta <span aria-hidden="true">→</span>
+        Entrar ou criar conta
       </Link>
       <p className="mt-3.5 text-[0.76rem] leading-relaxed text-faint">
         A conta é gratuita, usa sua conta do Google e guarda apenas nome e

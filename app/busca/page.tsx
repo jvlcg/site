@@ -33,7 +33,7 @@ export default async function BuscaPage({ searchParams }: Props) {
         eyebrow="Busca"
         title={
           <>
-            O que você <span className="text-gradient">procura</span>?
+            O que você procura?
           </>
         }
         lede={`Artigos, aulas, poemas e páginas — ${itens.length} endereços, por assunto.`}

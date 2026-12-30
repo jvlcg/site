@@ -177,7 +177,7 @@ export function PainelCursos() {
 
       {erro && <p className="mt-4 text-[0.85rem] text-red-400">{erro}</p>}
 
-      <p className="font-mono-tech mt-4 text-[0.72rem] uppercase tracking-[0.14em] text-faint">
+      <p className="font-mono-tech mt-4 text-[0.88rem] text-faint">
         {carregando ? "carregando…" : `${filtradas.length} de ${matriculas.length} matrícula(s)`}
       </p>
 

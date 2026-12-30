@@ -44,7 +44,7 @@ export default function ConsultorioPage() {
         eyebrow="Unidade presencial"
         title={
           <>
-            O consultório em <span className="text-gradient">Goiânia</span>
+            O consultório em Goiânia
           </>
         }
         lede="Atendimento presencial na Clínica Fisiogyn, na Rua 94, Setor Sul — estrutura completa, ambiente tranquilo e uma consulta com o tempo que a sua saúde merece."
@@ -56,15 +56,14 @@ export default function ConsultorioPage() {
         <MagneticButton>
           <a href={whatsappLink()} target="_blank" rel="noopener noreferrer" className="btn-primary">
             Agendar consulta presencial
-            <span aria-hidden="true">→</span>
           </a>
         </MagneticButton>
       </PageHero>
 
       {/* Fachada em destaque — reconhecimento do local */}
       <section className="mx-auto max-w-7xl px-5 sm:px-8">
-        <Reveal className="glass overflow-hidden rounded-[2rem] p-2">
-          <div className="relative overflow-hidden rounded-[1.6rem]">
+        <Reveal className="glass overflow-hidden rounded-3xl p-2">
+          <div className="relative overflow-hidden rounded-3xl">
             <Parallax speed={0.1}>
               <Image
                 src={clinicPhotos[0].src}
@@ -77,7 +76,7 @@ export default function ConsultorioPage() {
               />
             </Parallax>
             <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent p-6 pt-16 sm:p-8">
-              <p className="font-mono-tech text-[0.7rem] uppercase tracking-[0.16em] text-[var(--color-accent-400)]">
+              <p className="font-mono-tech text-[0.88rem] text-[var(--color-accent-400)]">
                 Clínica Fisiogyn
               </p>
               <p className="font-display mt-1 text-lg font-semibold text-white sm:text-xl">
@@ -92,7 +91,7 @@ export default function ConsultorioPage() {
       <section className="mx-auto mt-20 max-w-7xl px-5 sm:px-8">
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {comodidades.map((c, i) => (
-            <Reveal key={c.title} delay={(i % 4) * 70} className="holo glass card-hover rounded-2xl p-6">
+            <Reveal key={c.title} delay={(i % 4) * 70} className="glass card-hover rounded-2xl p-6">
               <h2 className="font-display text-base font-semibold tracking-tight">{c.title}</h2>
               <p className="mt-2 text-[0.9rem] leading-relaxed text-muted">{c.text}</p>
             </Reveal>
@@ -105,10 +104,9 @@ export default function ConsultorioPage() {
       {/* Galeria intercalada */}
       <section className="mx-auto mt-16 max-w-7xl px-5 sm:px-8">
         <SectionHeading
-          eyebrow="Galeria"
           title={
             <>
-              Conheça o espaço <span className="text-gradient">antes de chegar</span>
+              Conheça o espaço antes de chegar
             </>
           }
           lede="Fotos reais da estrutura onde você será atendido, intercaladas com o dia a dia do consultório. Toque em qualquer imagem para ampliar."
@@ -123,7 +121,6 @@ export default function ConsultorioPage() {
         <div className="grid gap-10 lg:grid-cols-[0.85fr_1.15fr]">
           <div>
             <SectionHeading
-              eyebrow="Como chegar"
               title="Localização"
               lede="Estamos no Setor Sul, uma das regiões mais centrais de Goiânia — com acesso rápido a partir da Praça Cívica, do Setor Oeste e da Av. 85."
             />
@@ -141,7 +138,6 @@ export default function ConsultorioPage() {
               <MagneticButton>
                 <a href={whatsappLink()} target="_blank" rel="noopener noreferrer" className="btn-primary">
                   Agendar minha consulta
-                  <span aria-hidden="true">→</span>
                 </a>
               </MagneticButton>
               <a
@@ -159,7 +155,7 @@ export default function ConsultorioPage() {
             <iframe
               title={`Mapa da localização do consultório na ${site.address.clinic}, ${site.address.street}, ${site.address.city}`}
               src={mapEmbed}
-              className="h-[440px] w-full rounded-[1.35rem] border-0"
+              className="h-[440px] w-full rounded-3xl border-0"
               loading="lazy"
               referrerPolicy="no-referrer-when-downgrade"
             />

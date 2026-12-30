@@ -24,7 +24,7 @@ export default function ArtigosPage() {
         eyebrow="Artigos"
         title={
           <>
-            Educação em saúde, <span className="text-gradient">sem atalhos</span>
+            Educação em saúde, sem atalhos
           </>
         }
         lede="Conteúdo escrito com o mesmo rigor das publicações científicas: referências claras, linguagem acessível e zero promessas vazias."
@@ -42,7 +42,7 @@ export default function ArtigosPage() {
                 href={`/blog/${a.slug}`}
                 className="glass card-hover group flex h-full flex-col rounded-3xl p-7"
               >
-                <p className="text-[0.7rem] font-semibold uppercase tracking-[0.18em] text-[var(--accent)]">
+                <p className="text-[0.88rem] font-semibold text-[var(--accent)]">
                   {a.category}
                 </p>
                 <h2 className="font-display mt-4 text-xl font-semibold leading-snug tracking-tight">

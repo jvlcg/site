@@ -50,7 +50,7 @@ export default function NovidadesPage() {
         eyebrow="Atualizações"
         title={
           <>
-            Novidades do <span className="text-gradient">consultório</span>
+            Novidades do consultório
           </>
         }
         lede="Publicações e avisos recentes. Para os textos educativos sobre saúde, veja o blog."
@@ -72,14 +72,14 @@ export default function NovidadesPage() {
       </section>
 
       <section className="mx-auto mt-24 max-w-4xl px-5 sm:px-8">
-        <SectionHeading eyebrow="Leia também" title="Conteúdo educativo" />
+        <SectionHeading title="Conteúdo educativo" />
         <div className="mt-8 grid gap-4 sm:grid-cols-2">
           {[
             { href: "/blog", t: "Blog", d: "Textos sobre sono, dor, emagrecimento e telemedicina." },
             { href: "/artigos", t: "Artigos científicos", d: "Produção publicada em periódicos e congressos." },
           ].map((l, i) => (
             <Reveal key={l.href} delay={i * 70}>
-              <Link href={l.href} className="holo glass card-hover block rounded-2xl p-6">
+              <Link href={l.href} className="glass card-hover block rounded-2xl p-6">
                 <p className="font-display font-semibold">{l.t}</p>
                 <p className="mt-1.5 text-[0.88rem] leading-relaxed text-muted">{l.d}</p>
               </Link>

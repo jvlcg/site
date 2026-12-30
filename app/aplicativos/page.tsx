@@ -31,14 +31,14 @@ function Cartao({ app }: { app: Aplicativo }) {
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
         <h3 className="font-display text-[1.05rem] font-semibold">{app.nome}</h3>
         {app.publico && (
-          <span className="font-mono-tech rounded-full border hairline px-2.5 py-1 text-[0.62rem] uppercase tracking-[0.12em] text-faint">
+          <span className="font-mono-tech rounded-full border hairline px-2.5 py-1 text-[0.88rem] text-faint">
             {ROTULO_PUBLICO[app.publico]}
           </span>
         )}
       </div>
 
       {(app.categoria || app.preco || app.plataformas?.length) && (
-        <p className="font-mono-tech mt-2 text-[0.68rem] uppercase tracking-[0.1em] text-faint">
+        <p className="font-mono-tech mt-2 text-[0.88rem] text-faint">
           {[app.categoria, app.plataformas?.join(" · "), app.preco].filter(Boolean).join("  ·  ")}
         </p>
       )}
@@ -118,7 +118,7 @@ export default function AplicativosPage() {
         {vazio ? (
           <Reveal>
             <div className="glass mt-10 rounded-2xl p-8 text-center">
-              <p className="font-mono-tech text-[0.68rem] uppercase tracking-[0.16em] text-[var(--accent)]">
+              <p className="font-mono-tech text-[0.88rem] text-[var(--accent)]">
                 Em breve
               </p>
               <h2 className="font-display mt-3 text-xl font-semibold">
