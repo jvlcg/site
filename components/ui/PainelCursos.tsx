@@ -157,7 +157,7 @@ export function PainelCursos() {
           </select>
         </div>
         {aviso && <p className="mt-3 text-[0.84rem] text-[var(--accent)]">{aviso}</p>}
-        <button type="submit" disabled={salvando || !email} className="btn-primary mt-4 !py-2.5 text-sm">
+        <button type="submit" disabled={salvando || !email} className="btn-primary btn-menor mt-4">
           {salvando ? "Liberando…" : "Liberar acesso"}
         </button>
       </form>
@@ -170,7 +170,7 @@ export function PainelCursos() {
           onChange={(e) => setBusca(e.target.value)}
           className="glass min-w-0 flex-1 rounded-full px-4 py-2.5 text-[0.9rem] outline-none ring-1 ring-[color-mix(in_srgb,var(--fg)_14%,transparent)] focus:ring-2 focus:ring-[var(--accent)]"
         />
-        <button type="button" onClick={carregar} className="btn-ghost !py-2.5 text-sm">
+        <button type="button" onClick={carregar} className="btn-ghost btn-menor">
           Atualizar
         </button>
       </div>

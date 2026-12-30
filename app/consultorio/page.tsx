@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import { PageHero } from "@/components/ui/PageHero";
-import { Reveal } from "@/components/ui/Reveal";
+import { ListaDeFios } from "@/components/ui/ListaDeFios";
+import { SecaoDupla } from "@/components/ui/SecaoDupla";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { PhotoGallery } from "@/components/ui/PhotoGallery";
 import { CtaSection } from "@/components/ui/CtaSection";
@@ -9,7 +9,7 @@ import { fotoDa, galeria, galleryImageUrls } from "@/lib/gallery";
 import { site, whatsappLink } from "@/lib/site-config";
 import { JsonLd, breadcrumbSchema, medicalWebPageSchema } from "@/lib/schema";
 
-const fachada = fotoDa("fachada");
+const fachada = { ...fotoDa("fachada"), legenda: "Fachada, na Rua 94" };
 
 export const metadata: Metadata = {
   title: "Consultório em Goiânia — Setor Sul",
@@ -24,14 +24,29 @@ export const metadata: Metadata = {
   },
 };
 
-const comodidades = [
-  { title: "Fácil acesso", text: "Setor Sul, região central de Goiânia, com estacionamento nas proximidades." },
-  { title: "Ambiente climatizado", text: "Recepção e consultórios confortáveis, pensados para uma espera tranquila." },
-  { title: "Apoio diagnóstico", text: "A clínica dispõe de estrutura de exames de imagem no mesmo endereço." },
-  { title: "Horário reservado", text: "Agenda organizada para que a sua consulta tenha o tempo que ela precisa." },
+const clinica = [
+  {
+    title: "Como chegar",
+    text: "Setor Sul, na região central de Goiânia, com acesso pela Praça Cívica, pelo Setor Oeste e pela Avenida 85.",
+  },
+  {
+    title: "Hora marcada",
+    text: "O atendimento é feito com horário reservado, combinado com a secretaria pelo WhatsApp.",
+  },
+  {
+    title: "Exames de imagem",
+    text: "A clínica tem sala de raio X no mesmo endereço.",
+  },
+  {
+    title: "Ar-condicionado",
+    text: "Na sala de espera e nos consultórios.",
+  },
 ];
 
 const mapEmbed = `https://www.google.com/maps?q=${site.geo.lat},${site.geo.lng}&z=17&output=embed`;
+
+const mensagem =
+  "Olá! Vi as fotos do consultório no site e gostaria de agendar uma consulta presencial em Goiânia.";
 
 export default function ConsultorioPage() {
   return (
@@ -39,109 +54,73 @@ export default function ConsultorioPage() {
       <PageHero
         fundo="respiro"
         semente="/consultorio"
-        eyebrow="Unidade presencial"
-        title={
-          <>
-            O consultório em Goiânia
-          </>
-        }
-        lede="Atendimento presencial na Clínica Fisiogyn, na Rua 94, Setor Sul — estrutura completa, ambiente tranquilo e uma consulta com o tempo que a sua saúde merece."
+        title="Consultório em Goiânia"
+        lede="Atendimento presencial na Clínica Fisiogyn, na Rua 94, Setor Sul, com sala de raio X no mesmo endereço."
         breadcrumbs={[
           { name: "Início", path: "/" },
           { name: "Consultório", path: "/consultorio" },
         ]}
+        foto={fachada}
       >
-        <a href={whatsappLink()} target="_blank" rel="noopener noreferrer" className="btn-primary">
-          Agendar consulta presencial
-        </a>
+        <div className="botoes">
+          <a href={whatsappLink("particular", mensagem)} target="_blank" rel="noopener noreferrer" className="btn-primary">
+            Agendar consulta
+          </a>
+          <a href={site.address.mapsUrl} target="_blank" rel="noopener noreferrer" className="btn-ghost">
+            Como chegar
+          </a>
+        </div>
       </PageHero>
 
-      {/* Fachada inteira, para reconhecer o lugar ao chegar */}
-      <section className="mx-auto grid max-w-7xl items-center gap-x-14 gap-y-10 px-5 sm:px-8 lg:grid-cols-[7fr_5fr]">
-        <figure>
-          <Image
-            src={fachada.src}
-            alt={fachada.alt}
-            width={fachada.width}
-            height={fachada.height}
-            priority
-            sizes="(min-width: 1280px) 680px, (min-width: 1024px) 55vw, 92vw"
-            className="h-auto w-full rounded-xl"
-          />
-          <figcaption className="mt-2.5 text-sm text-faint">
-            Clínica Fisiogyn · {site.address.street} · {site.address.city}
-          </figcaption>
-        </figure>
-        <div>
-          <h2 className="display-apple text-[1.9rem] sm:text-[2.3rem]">Como é a clínica</h2>
-          <dl className="mt-6 border-t hairline">
-            {comodidades.map((c) => (
-              <div key={c.title} className="border-b hairline py-4">
-                <dt className="font-semibold">{c.title}</dt>
-                <dd className="mt-1 leading-relaxed text-muted">{c.text}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
+      <section className="mx-auto max-w-7xl px-5 sm:px-8">
+        <SectionHeading title="Como é a clínica" />
+        <ListaDeFios itens={clinica} className="mt-10" />
       </section>
 
-      <section className="mx-auto mt-24 max-w-7xl px-5 sm:px-8">
-        <SectionHeading
-          title="Conheça o espaço antes de chegar"
-          lede="Toque em uma foto para ver em tela cheia."
-        />
+      <section className="mx-auto mt-28 max-w-7xl px-5 sm:px-8">
+        <SectionHeading title="Fotos do consultório" lede="Toque em uma foto para ver em tela cheia." />
         <div className="mt-10">
           <PhotoGallery photos={galeria} />
         </div>
       </section>
 
-      {/* Localização */}
-      <section className="mx-auto mt-28 max-w-7xl px-5 sm:px-8">
-        <div className="grid gap-10 lg:grid-cols-[0.85fr_1.15fr]">
-          <div>
-            <SectionHeading
-              title="Localização"
-              lede="Estamos no Setor Sul, uma das regiões mais centrais de Goiânia — com acesso rápido a partir da Praça Cívica, do Setor Oeste e da Av. 85."
-            />
-            <address className="mt-8 space-y-2 not-italic leading-relaxed text-muted">
-              <p className="font-display text-xl font-medium text-[var(--fg)]">
-                {site.address.clinic}
-              </p>
-              <p>{site.address.street}</p>
-              <p>
-                {site.address.city} – {site.address.stateName}
-              </p>
-              <p>CEP {site.address.zip}</p>
+      <SecaoDupla
+        titulo="Localização"
+        apoio={
+          <>
+            <address className="mt-5 text-lg not-italic leading-relaxed text-muted">
+              {site.address.clinic}
+              <br />
+              {site.address.street}
+              <br />
+              {site.address.cityLine}
             </address>
-            <div className="botoes mt-8">
-              <a href={whatsappLink()} target="_blank" rel="noopener noreferrer" className="btn-primary">
-                Agendar minha consulta
-              </a>
+            <div className="botoes mt-7">
               <a
                 href={site.address.mapsUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="btn-ghost"
+                className="btn-ghost btn-menor"
               >
                 Traçar rota
               </a>
             </div>
-          </div>
-
-          <iframe
-            title={`Mapa da localização do consultório na ${site.address.clinic}, ${site.address.street}, ${site.address.city}`}
-            src={mapEmbed}
-            className="h-[360px] w-full rounded-xl border hairline lg:h-full lg:min-h-[440px]"
-            loading="lazy"
-            referrerPolicy="no-referrer-when-downgrade"
-          />
-        </div>
-      </section>
+          </>
+        }
+      >
+        <iframe
+          title={`Mapa da localização do consultório na ${site.address.clinic}, ${site.address.street}, ${site.address.city}`}
+          src={mapEmbed}
+          className="mapa h-[360px] w-full rounded-xl border hairline lg:h-[440px]"
+          loading="lazy"
+          referrerPolicy="no-referrer-when-downgrade"
+        />
+      </SecaoDupla>
 
       <CtaSection
-        title="Prefere ser atendido presencialmente?"
-        lede="Escolha o melhor horário e venha nos visitar no Setor Sul. Se preferir, também atendo por telemedicina para todo o Brasil."
-        message="Olá! Vi as fotos do consultório no site e gostaria de agendar uma consulta presencial em Goiânia."
+        title="Agende sua consulta em Goiânia"
+        lede="O horário é combinado pelo WhatsApp, com a secretaria. Quem mora longe pode ser atendido por telemedicina."
+        message={mensagem}
       />
 
       <JsonLd

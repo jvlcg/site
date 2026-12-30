@@ -41,12 +41,7 @@ export default function CadastroPage() {
       <PageHero
         fundo="acolhe"
         semente="/cadastro"
-        eyebrow="Cadastro"
-        title={
-          <>
-            Um canal direto com o consultório
-          </>
-        }
+        title="Um canal direto com o consultório"
         lede="O cadastro organiza o seu atendimento antes mesmo da primeira consulta: seus dados ficam conferidos, o contato fica registrado e o retorno deixa de depender de triagem."
         breadcrumbs={[
           { name: "Início", path: "/" },

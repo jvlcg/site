@@ -1,13 +1,9 @@
 import Link from "next/link";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 
 export type ItemDeFio = {
   title: string;
   text: ReactNode;
-  /** Linha curta acima do título: um período, um número de etapa. */
-  antes?: string;
-  /** Linha curta entre o título e o texto: um lugar. */
-  local?: string;
   /** Quando existe, o título vira link. */
   href?: string;
   /** Âncora do item na página. */
@@ -15,10 +11,20 @@ export type ItemDeFio = {
 };
 
 const COLUNAS = {
+  1: "",
   2: "sm:grid-cols-2 sm:gap-x-16",
-  3: "sm:grid-cols-2 sm:gap-x-12 lg:grid-cols-3",
+  3: "sm:gap-x-12 lg:grid-cols-3",
   4: "sm:grid-cols-2 sm:gap-x-10 lg:grid-cols-4",
 };
+
+/** O tamanho de todo título de item do site. */
+const TITULO = "font-display text-[1.45rem] font-medium leading-snug text-[var(--fg)]";
+
+/*
+  `-mb-9` devolve o respiro de baixo da última linha. Sem isto, a seção
+  seguinte a uma lista ficava 36 px mais longe que as outras.
+*/
+const FECHO = "-mb-9";
 
 /**
  * Itens do mesmo peso, separados por um fio, sem caixa em volta.
@@ -33,39 +39,88 @@ export function ListaDeFios({
   itens,
   colunas = 2,
   titulo: Titulo = "h3",
-  numerada = false,
   className = "",
 }: {
   itens: ItemDeFio[];
-  colunas?: 2 | 3 | 4;
+  colunas?: 1 | 2 | 3 | 4;
   /** Nível do título. Não pule nível: leitor de tela navega por eles. */
   titulo?: "h2" | "h3";
-  /** Etapas em ordem. */
-  numerada?: boolean;
   className?: string;
 }) {
-  const Lista = numerada ? "ol" : "ul";
+  // três colunas viram duas no tablet só quando a conta fecha
+  const noTablet = colunas === 3 && itens.length % 2 === 0 ? "sm:grid-cols-2" : "";
   return (
-    <Lista className={`grid ${COLUNAS[colunas]} ${className}`}>
-      {itens.map((item, i) => (
+    <ul className={`grid ${COLUNAS[colunas]} ${noTablet} ${FECHO} ${className}`}>
+      {itens.map((item) => (
         <li key={item.title} id={item.id} className="scroll-mt-28 border-t hairline pt-5 pb-9">
-          {numerada && (
-            <span aria-hidden="true" className="font-display mb-2 block text-2xl text-[var(--accent)]">
-              {i + 1}
-            </span>
-          )}
-          {item.antes && <p className="mb-1 text-sm text-faint">{item.antes}</p>}
-          <Titulo className="font-display text-[1.45rem] font-medium leading-snug text-[var(--fg)]">
+          <Titulo className={TITULO}>
             {item.href ? (
-              <Link href={item.href} className="underline-offset-4 hover:text-[var(--accent)] hover:underline">
+              <Link href={item.href} className="text-[var(--accent)] underline-offset-4 hover:underline">
                 {item.title}
               </Link>
             ) : (
               item.title
             )}
           </Titulo>
-          {item.local && <p className="mt-1 text-sm text-faint">{item.local}</p>}
           <p className="mt-2 leading-relaxed text-muted">{item.text}</p>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export type ItemComMargem = {
+  /** O ano, o período. Numa lista `numerada`, o número entra sozinho. */
+  margem?: string;
+  title: string;
+  /** Linha curta entre o título e o texto: um lugar, um periódico. */
+  local?: ReactNode;
+  text?: ReactNode;
+  id?: string;
+};
+
+/**
+ * Uma linha por item, com o número da etapa, o ano ou o período na margem
+ * esquerda, como em lista bibliográfica.
+ */
+export function ListaComMargem({
+  itens,
+  largura = "8rem",
+  numerada = false,
+  titulo: Titulo = "h3",
+  className = "",
+}: {
+  itens: ItemComMargem[];
+  /** Largura da margem, para o texto mais comprido dela caber numa linha. */
+  largura?: string;
+  /** Etapas em ordem. */
+  numerada?: boolean;
+  titulo?: "h2" | "h3";
+  className?: string;
+}) {
+  const Lista = numerada ? "ol" : "ul";
+  return (
+    <Lista className={`${FECHO} ${className}`} style={{ "--margem": numerada ? "2.75rem" : largura } as CSSProperties}>
+      {itens.map((item, i) => (
+        <li
+          key={item.title}
+          id={item.id}
+          className={`grid scroll-mt-28 gap-y-1 border-t hairline pt-5 pb-9 ${
+            numerada ? "grid-cols-[var(--margem)_1fr]" : "gap-x-6 sm:grid-cols-[var(--margem)_1fr]"
+          }`}
+        >
+          {numerada ? (
+            <span aria-hidden="true" className="font-display text-[1.45rem] leading-snug text-[var(--accent)]">
+              {i + 1}
+            </span>
+          ) : (
+            <p className="font-mono-tech font-semibold text-[var(--accent)] sm:pt-1">{item.margem}</p>
+          )}
+          <div>
+            <Titulo className={TITULO}>{item.title}</Titulo>
+            {item.local && <p className="mt-1 text-sm text-faint">{item.local}</p>}
+            {item.text && <p className="mt-2 leading-relaxed text-muted">{item.text}</p>}
+          </div>
         </li>
       ))}
     </Lista>

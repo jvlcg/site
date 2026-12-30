@@ -520,7 +520,7 @@ export function Mascote({
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={encerrar}
-                className="btn-primary !px-3.5 !py-2 text-sm sm:!px-4"
+                className="btn-primary btn-menor"
               >
                 {acao.rotulo}
               </a>
@@ -528,7 +528,7 @@ export function Mascote({
               <Link
                 href={acao.href}
                 onClick={encerrar}
-                className="btn-primary !px-3.5 !py-2 text-sm sm:!px-4"
+                className="btn-primary btn-menor"
               >
                 {acao.rotulo}
               </Link>

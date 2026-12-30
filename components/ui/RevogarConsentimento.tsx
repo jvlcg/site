@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { EVENTO, escolhaGuardada, type Escolha } from "./ConsentimentoCookies";
 
 /**
- * Link no rodapé para rever a escolha sobre medição de audiência.
+ * Item da lista do rodapé para rever a escolha sobre medição de audiência.
  *
  * Existe porque **consentimento sem caminho de volta não é consentimento**. A
  * LGPD garante a revogação a qualquer momento, e um aviso que aparece uma vez
@@ -49,13 +49,16 @@ export function RevogarConsentimento() {
 
   if (escolha === null) return null;
 
+  // o `<li>` vem daqui: posto no rodapé, sobraria uma linha vazia na lista
   return (
-    <button
-      type="button"
-      onClick={alternar}
-      className="text-left underline underline-offset-4 transition-colors hover:text-[var(--accent)]"
-    >
-      Medição de audiência: {escolha === "aceito" ? "ativada" : "desativada"}
-    </button>
+    <li>
+      <button
+        type="button"
+        onClick={alternar}
+        className="text-left transition-colors hover:text-[var(--accent)]"
+      >
+        Medição de audiência: {escolha === "aceito" ? "ativada" : "desativada"}
+      </button>
+    </li>
   );
 }

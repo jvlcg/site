@@ -20,7 +20,7 @@ export function GoogleRating({ className = "" }: { className?: string }) {
         <span>
           <span className="font-display text-[1.45rem] font-medium">Avaliações no Google</span>
           <span className="mt-1 block text-muted">
-            Leia a experiência de pacientes reais no perfil verificado do consultório.
+            Ficam no perfil do consultório no Google, fora deste site.
           </span>
         </span>
         <span className="font-semibold text-[var(--accent)] underline-offset-4 group-hover:underline">

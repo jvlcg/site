@@ -9,6 +9,6 @@ export default function Og() {
   return imagemOg({
     eyebrow: "Clínica médica",
     titulo: "Check-up e acompanhamento",
-    linha: "Avaliação completa, prevenção e um médico de referência ao longo do tempo",
+    linha: "Consulta, prevenção e acompanhamento ao longo do tempo",
   });
 }

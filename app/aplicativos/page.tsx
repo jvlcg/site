@@ -67,7 +67,7 @@ function Cartao({ app }: { app: Aplicativo }) {
               href={l.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="btn-ghost !py-2 text-[0.82rem]"
+              className="btn-ghost btn-menor"
             >
               {l.rotulo}
             </a>
@@ -86,7 +86,6 @@ export default function AplicativosPage() {
       <PageHero
         fundo="constelacao"
         semente="/aplicativos"
-        eyebrow="Aplicativos"
         title="Aplicativos"
         lede="O que eu desenvolvi, o que eu indico e o que não tem nada a ver com medicina."
         breadcrumbs={[

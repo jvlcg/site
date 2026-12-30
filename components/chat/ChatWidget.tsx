@@ -330,7 +330,7 @@ export function ChatWidget() {
               <button
                 type="submit"
                 disabled={!input.trim() || loading}
-                className="btn-primary !px-4 !py-2.5 disabled:opacity-40"
+                className="btn-primary btn-menor disabled:opacity-40"
               >
                 Enviar
               </button>

@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { PageHero } from "@/components/ui/PageHero";
-import { ListaDeFios, ListaSimples } from "@/components/ui/ListaDeFios";
+import { ListaDeFios, ListaSimples, type ItemDeFio } from "@/components/ui/ListaDeFios";
 import { SecaoDupla } from "@/components/ui/SecaoDupla";
+import { SectionHeading } from "@/components/ui/SectionHeading";
 import { SecaoPerguntas, type FaqItem } from "@/components/ui/FaqAccordion";
 import { CtaSection } from "@/components/ui/CtaSection";
-import { PortraitSection } from "@/components/ui/PortraitSection";
 import { MaterialGratuito } from "@/components/ui/MaterialGratuito";
 import { JsonLd, breadcrumbSchema, faqSchema, medicalWebPageSchema, serviceSchema } from "@/lib/schema";
+import { whatsappLink } from "@/lib/site-config";
 
 export const metadata: Metadata = {
   title: "Medicina esportiva e performance, Goiânia",
@@ -15,54 +17,65 @@ export const metadata: Metadata = {
   alternates: { canonical: "/medicina-esportiva" },
 };
 
-const services = [
+const services: ItemDeFio[] = [
   {
-    title: "Avaliação pré-participação",
-    text: "Liberação clínica para iniciar ou intensificar treinos, com estratificação de risco cardiovascular e metabólico.",
+    title: "Avaliação antes de treinar",
+    text: "Liberação clínica para começar ou intensificar os treinos, com avaliação do risco cardiovascular e metabólico.",
   },
   {
-    title: "Manejo clínico da dor",
-    text: "Investigação da origem da dor musculoesquelética e plano de manejo integrado — área em que desenvolvo pesquisa científica desde a graduação.",
+    title: "Investigação da dor",
+    text: (
+      <>
+        De onde vem a dor muscular ou articular e como tratar. É o assunto que o Dr. José
+        Victor pesquisa desde a graduação, com estudos reunidos em{" "}
+        <Link href="/artigos" className="text-[var(--accent)] underline underline-offset-4">
+          artigos científicos
+        </Link>
+        .
+      </>
+    ),
   },
   {
     title: "Retorno ao esporte",
-    text: "Planejamento clínico do retorno após lesões ou afastamentos, em conjunto com fisioterapia e educação física, com critérios objetivos de progressão.",
+    text: "Volta planejada depois de lesão, cirurgia ou tempo parado, junto com a fisioterapia e a educação física, com critérios definidos para avançar.",
   },
   {
-    title: "Saúde de base para performance",
-    text: "Sono, recuperação, exames e condições clínicas que limitam seu rendimento, avaliados e tratados com evidência — sem atalhos hormonais sem indicação.",
+    title: "Saúde de quem treina",
+    text: "Sono, recuperação, exames e condições clínicas que limitam o rendimento. Hormônio, só com indicação clínica.",
   },
 ];
 
 const forWhom = [
-  "Atletas amadores e de fim de semana que querem treinar com segurança",
+  "Quem pratica esporte por lazer e quer treinar com segurança",
   "Praticantes de musculação, corrida, crossfit e esportes de resistência",
-  "Pessoas em retorno ao exercício após lesão, cirurgia ou longo período parado",
-  "Quem convive com dor recorrente relacionada ao treino e precisa de investigação séria",
+  "Quem volta ao exercício depois de lesão, cirurgia ou muito tempo parado",
+  "Quem tem uma dor que volta a cada treino",
 ];
 
 const faq: FaqItem[] = [
   {
     question: "Medicina esportiva é só para atleta profissional?",
     answer:
-      "Não. A maior parte dos pacientes é de praticantes recreativos e amadores que querem evoluir sem se machucar. A avaliação médica identifica riscos, organiza exames e integra o trabalho de treinador e fisioterapeuta.",
+      "Não. A maior parte dos pacientes pratica esporte por lazer e quer evoluir sem se machucar. A avaliação identifica riscos, organiza os exames e conversa com o trabalho do treinador e do fisioterapeuta.",
   },
   {
-    question: "Vocês prescrevem hormônios para performance?",
+    question: "O médico prescreve hormônio para performance?",
     answer:
-      "Não há prescrição de anabolizantes ou hormônios com finalidade estética ou de rendimento sem indicação clínica — prática vedada pelas normas médicas brasileiras. O foco é otimizar saúde, treino, sono e nutrição com segurança e evidência.",
+      "Não. Prescrever anabolizante ou hormônio com finalidade estética ou de rendimento, sem indicação clínica, é vedado pelas normas médicas brasileiras. O trabalho é com saúde, treino, sono e alimentação.",
   },
   {
-    question: "Como funciona a investigação de dor relacionada ao treino?",
+    question: "Como é investigada a dor que aparece no treino?",
     answer:
-      "Começa com consulta detalhada e exame clínico, seguidos de exames de imagem quando indicados. O plano pode envolver ajuste de carga, encaminhamento à fisioterapia, manejo farmacológico e reavaliações programadas até a resolução.",
+      "Com consulta detalhada e exame clínico, seguidos de exames de imagem quando indicados. O plano pode envolver ajuste de carga, fisioterapia, medicação e reavaliações programadas.",
   },
   {
-    question: "Atende por telemedicina?",
+    question: "Dá para ser atendido por telemedicina?",
     answer:
-      "Sim, para avaliações iniciais, interpretação de exames e acompanhamento. Quadros que exigem exame físico detalhado são agendados presencialmente em Goiânia.",
+      "Sim, para a avaliação inicial, a leitura de exames e o acompanhamento. Quando o exame físico é necessário, a consulta é marcada no consultório, em Goiânia.",
   },
 ];
+
+const mensagem = "Olá! Gostaria de agendar uma avaliação de medicina esportiva com o Dr. José Victor.";
 
 export default function MedicinaEsportivaPage() {
   return (
@@ -70,44 +83,35 @@ export default function MedicinaEsportivaPage() {
       <PageHero
         fundo="pulso"
         semente="/medicina-esportiva"
-        eyebrow="Medicina Esportiva & Performance"
-        title={
-          <>
-            Treine forte, com respaldo clínico
-          </>
-        }
-        lede="Saúde de quem se move: avaliação criteriosa, manejo de dor com base científica e planejamento de retorno ao esporte com critérios objetivos."
+        title="Medicina esportiva"
+        lede="Avaliação para treinar com segurança, investigação de dor e planejamento da volta ao esporte depois de uma lesão."
         scene="wave"
         breadcrumbs={[
           { name: "Início", path: "/" },
-          { name: "Medicina Esportiva", path: "/medicina-esportiva" },
+          { name: "Medicina esportiva", path: "/medicina-esportiva" },
         ]}
-      />
+        foto={{
+          src: "/images/dr-camisa-azul.jpg",
+          alt: "Dr. José Victor sorrindo, de camisa azul e gravata",
+          width: 1300,
+          height: 1950,
+        }}
+      >
+        <div className="botoes">
+          <a href={whatsappLink("particular", mensagem)} target="_blank" rel="noopener noreferrer" className="btn-primary">
+            Agendar consulta
+          </a>
+        </div>
+      </PageHero>
 
       <section className="mx-auto max-w-7xl px-5 sm:px-8">
-        {/* h2: é a primeira seção depois do h1, não pode entrar em h3 */}
-        <ListaDeFios itens={services} titulo="h2" />
+        <SectionHeading title="O que é atendido" />
+        <ListaDeFios itens={services} className="mt-10" />
       </section>
 
-      <SecaoDupla
-        faixa
-        titulo="Do primeiro treino ao alto rendimento"
-        lede="A consulta é o ponto de partida para treinar com segurança — e o ponto de apoio quando algo sai do lugar."
-      >
+      <SecaoDupla faixa titulo="Para quem é">
         <ListaSimples itens={forWhom} />
       </SecaoDupla>
-
-      <PortraitSection
-        title={
-          <>
-            Quem investiga dor de perto
-          </>
-        }
-        lede="Minha produção científica começou justamente em dor e procedimentos guiados por imagem — o mesmo tema que aparece no consultório de quem treina. Isso significa avaliar a origem da queixa com critério, evitar exames desnecessários e definir um retorno ao esporte com marcos objetivos, não com achismo."
-        image="/images/dr-casual-camisa.jpg"
-        alt="Dr. José Victor em camisa social, sorrindo"
-        reverse
-      />
 
       <SecaoPerguntas itens={faq} />
 
@@ -118,24 +122,21 @@ export default function MedicinaEsportivaPage() {
       */}
       <MaterialGratuito />
 
-      <CtaSection
-        title="Performance começa com saúde"
-        message="Olá! Gostaria de agendar uma avaliação de medicina esportiva com o Dr. José Victor."
-      />
+      <CtaSection message={mensagem} />
 
       <JsonLd
         data={[
           breadcrumbSchema([
             { name: "Início", path: "/" },
-            { name: "Medicina Esportiva", path: "/medicina-esportiva" },
+            { name: "Medicina esportiva", path: "/medicina-esportiva" },
           ]),
           medicalWebPageSchema({
-            title: "Medicina Esportiva e Performance",
+            title: "Medicina esportiva",
             description: metadata.description as string,
             path: "/medicina-esportiva",
           }),
           serviceSchema({
-            name: "Medicina Esportiva e Performance",
+            name: "Medicina esportiva",
             description:
               "Avaliação clínica de quem treina, manejo de dor, prevenção de lesões e retorno seguro ao esporte.",
             path: "/medicina-esportiva",

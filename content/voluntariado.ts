@@ -7,9 +7,12 @@
  *
  * COMO ACRESCENTAR
  *
- * Copie um bloco, cole no começo da lista que corresponde (`REALIZADOS` para o
- * que já aconteceu, `PLANEJADOS` para o que ainda vai começar) e troque o
- * conteúdo. A ordem do arquivo é a ordem da página.
+ * Copie um bloco, cole na lista que corresponde (`REALIZADOS` para o que já
+ * aconteceu, do mais novo para o mais antigo; `PLANEJADOS` para o que ainda
+ * vai começar) e troque o conteúdo. A ordem do arquivo é a ordem da página.
+ *
+ * Aqui entra trabalho voluntário. O internato médico, que já esteve nesta
+ * lista, é parte da graduação e fica na trajetória da página Sobre.
  *
  * Quando um projeto planejado sair do papel, mova o bloco de `PLANEJADOS` para
  * `REALIZADOS` e acrescente o `periodo`.
@@ -38,20 +41,12 @@ export type Acao = {
  */
 export const REALIZADOS: Acao[] = [
   {
-    slug: "internato",
-    titulo: "Dois anos de internato médico",
-    periodo: "2024 — 2025",
-    local: "Rede pública de saúde de Goiás, incluindo o Hospital Estadual Dr. Alberto Rassi (HGG)",
+    slug: "liga-trauma",
+    titulo: "Liga Acadêmica de Cirurgia do Trauma",
+    periodo: "2022 a 2024",
+    local: "PUC Goiás",
     texto:
-      "Os dois últimos anos da graduação em Medicina são cumpridos integralmente dentro do serviço, em rodízio pelas grandes áreas — clínica médica, cirurgia, pediatria, ginecologia e obstetrícia, saúde coletiva e urgência. Atendimento à população do SUS, sob supervisão, em regime de plantão.",
-  },
-  {
-    slug: "vacinacao-covid",
-    titulo: "Campanha de vacinação contra a COVID-19",
-    periodo: "2021",
-    local: "Goiânia-GO",
-    texto:
-      "Atuação voluntária nos postos de imunização durante a campanha, no período em que a vacinação de massa dependia de mão de obra em quantidade maior do que a rede tinha disponível.",
+      "Direção acadêmica da liga, com organização de eventos de formação e de ações abertas à comunidade.",
   },
   {
     slug: "extensao-puc",
@@ -59,43 +54,43 @@ export const REALIZADOS: Acao[] = [
     periodo: "2023",
     local: "PUC Goiás",
     texto:
-      "Projeto de extensão voltado à comunidade, premiado em 2º lugar no I Fórum de Extensão do curso de Medicina da PUC-GO.",
+      "Projeto de extensão voltado à comunidade, 2º lugar no I Fórum de Extensão do curso de Medicina.",
   },
   {
-    slug: "liga-trauma",
-    titulo: "Liga Acadêmica de Cirurgia do Trauma",
-    periodo: "2022 — 2024",
-    local: "PUC Goiás",
+    slug: "vacinacao-covid",
+    titulo: "Campanha de vacinação contra a COVID-19",
+    periodo: "2021",
+    local: "Goiânia (GO)",
     texto:
-      "Direção acadêmica da liga, com organização de eventos de formação e de ações abertas à comunidade.",
+      "Atuação voluntária nos postos de imunização, no período em que a vacinação em massa precisava de mais gente do que a rede tinha.",
   },
 ];
 
 /**
  * O que ainda vai começar.
  *
- * Esta lista existe para ser honesta sobre o que é intenção. Cada item aqui
- * aparece marcado como **em breve** na página — nada é apresentado como já
- * acontecendo. Anunciar como existente um projeto que ainda não começou seria
- * propaganda, não informação.
+ * Esta lista existe para ser honesta sobre o que é intenção: ela tem título
+ * próprio, "Em planejamento", e nada nela é apresentado como já acontecendo.
+ * Anunciar como existente um projeto que ainda não começou seria propaganda,
+ * não informação.
  */
 export const PLANEJADOS: Acao[] = [
   {
     slug: "orientacao-dor-cronica",
     titulo: "Rodas de orientação sobre dor crônica",
     texto:
-      "Encontros abertos e gratuitos sobre o que é dor crônica, o que a piora e quando procurar ajuda — voltados a quem convive com dor há anos sem nunca ter recebido explicação sobre ela.",
+      "Encontros abertos e gratuitos sobre o que é dor crônica, o que a piora e quando procurar ajuda, para quem convive com ela há anos sem ter recebido explicação.",
   },
   {
     slug: "conteudo-educativo-gratuito",
-    titulo: "Material educativo gratuito em vídeo",
+    titulo: "Aulas curtas sobre saúde",
     texto:
-      "Aulas curtas e gratuitas sobre saúde, em linguagem sem jargão, publicadas aqui no site e abertas a qualquer pessoa, sem cadastro.",
+      "Vídeos gratuitos, em linguagem comum, publicados aqui no site e abertos a qualquer pessoa, sem cadastro.",
   },
   {
     slug: "acoes-em-comunidade",
-    titulo: "Ações de saúde em comunidade",
+    titulo: "Ações de saúde em bairros de Goiânia",
     texto:
-      "Mutirões de orientação e aferição em bairros de Goiânia, em parceria com instituições locais. Formato e datas ainda em definição.",
+      "Mutirões de orientação em saúde, em parceria com instituições locais.",
   },
 ];

@@ -79,7 +79,7 @@ export function Resgatar({
             setEstado("parado");
           }
         }}
-        className="btn-primary mt-4 !py-2.5 text-sm"
+        className="btn-primary btn-menor mt-4"
       >
         {estado === "enviando" ? "Liberando…" : "Resgatar este curso"}
       </button>

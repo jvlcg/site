@@ -1,20 +1,22 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHero } from "@/components/ui/PageHero";
-import { GoogleRating } from "@/components/ui/GoogleRating";
+import { GoogleReviews } from "@/components/ui/GoogleReviews";
+import { SecaoDupla } from "@/components/ui/SecaoDupla";
+import { SectionHeading } from "@/components/ui/SectionHeading";
 import { JsonLd, breadcrumbSchema } from "@/lib/schema";
 import { site, whatsappLink } from "@/lib/site-config";
 
 export const metadata: Metadata = {
   title: "Contato e agendamento em Goiânia",
   description:
-    "Agende sua consulta na Clínica Fisiogyn, Setor Sul, Goiânia-GO, ou por telemedicina para todo o Brasil. Agendamento pelo WhatsApp, sem espera na linha.",
+    "Agende pelo WhatsApp sua consulta na Clínica Fisiogyn, Setor Sul, Goiânia, ou por telemedicina para todo o Brasil. Endereço, mapa, e-mail e Instagram.",
   alternates: { canonical: "/contato" },
 };
 
 const canais = [
-  { rotulo: "WhatsApp, particular", texto: "Agendar com o Dr. José Victor", href: whatsappLink("particular") },
-  { rotulo: "WhatsApp, planos de saúde", texto: "Falar com a secretaria", href: whatsappLink("planos") },
+  { rotulo: "Consulta particular", texto: "WhatsApp da secretaria", href: whatsappLink("particular") },
+  { rotulo: "Planos de saúde", texto: "WhatsApp da secretaria", href: whatsappLink("planos") },
   { rotulo: "E-mail", texto: site.email, href: `mailto:${site.email}` },
   { rotulo: "Instagram", texto: site.instagramHandle, href: site.instagram },
 ];
@@ -25,89 +27,89 @@ export default function ContatoPage() {
       <PageHero
         fundo="convergencia"
         semente="/contato"
-        eyebrow="Contato"
-        title={
-          <>
-            Vamos começar?
-          </>
-        }
-        lede="O agendamento é feito diretamente pelo WhatsApp — resposta humana, sem robôs de triagem intermináveis."
+        title="Contato e agendamento"
+        lede="O agendamento é feito pelo WhatsApp, com a secretaria do consultório. Ela informa os horários e as condições antes de confirmar a consulta."
         breadcrumbs={[
           { name: "Início", path: "/" },
           { name: "Contato", path: "/contato" },
         ]}
       >
-        <a
-          href={whatsappLink()}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="btn-primary"
-        >
-          Agendar pelo WhatsApp
-        </a>
+        <div className="botoes">
+          <a href={whatsappLink()} target="_blank" rel="noopener noreferrer" className="btn-primary">
+            Agendar consulta
+          </a>
+        </div>
       </PageHero>
 
       <section className="mx-auto max-w-7xl px-5 sm:px-8">
-        <ul className="grid sm:grid-cols-2 sm:gap-x-10 lg:grid-cols-4">
+        <SectionHeading title="Fale com o consultório" />
+        <ul className="mt-10 grid sm:grid-cols-2 sm:gap-x-10 lg:grid-cols-4">
           {canais.map((c) => (
-            <li key={c.rotulo} className="border-t hairline pt-4 pb-7">
-              <p className="text-sm text-faint">{c.rotulo}</p>
+            <li key={c.rotulo} className="border-t hairline">
+              {/* a célula inteira é o link: alvo grande para o dedo */}
               <a
                 href={c.href}
                 {...(c.href.startsWith("http") && { target: "_blank", rel: "noopener noreferrer" })}
-                className="mt-0.5 inline-block break-words font-semibold underline-offset-4 transition-colors hover:text-[var(--accent)] hover:underline"
+                className="group block pt-5 pb-7"
               >
-                {c.texto}
+                <span className="block text-sm text-faint">{c.rotulo}</span>
+                <span className="mt-1 block break-words font-semibold text-[var(--accent)] underline-offset-4 group-hover:underline">
+                  {c.texto}
+                </span>
               </a>
             </li>
           ))}
         </ul>
+      </section>
 
-        <div className="mt-14 grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
-          <div className="space-y-10">
-            <div>
-              <h2 className="font-display text-2xl font-medium">Consultório presencial</h2>
-              <address className="mt-3 not-italic leading-relaxed text-muted">
-                {site.address.clinic}
-                <br />
-                {site.address.street}
-                <br />
-                {site.address.city} – {site.address.state}, CEP {site.address.zip}
-              </address>
+      <SecaoDupla
+        titulo="Consultório"
+        apoio={
+          <>
+            <address className="mt-5 text-lg not-italic leading-relaxed text-muted">
+              {site.address.clinic}
+              <br />
+              {site.address.street}
+              <br />
+              {site.address.cityLine}
+            </address>
+            <div className="botoes mt-7">
               <a
                 href={site.address.mapsUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-3 inline-block font-semibold text-[var(--accent)] underline-offset-4 hover:underline"
+                className="btn-ghost btn-menor"
               >
-                Abrir no Google Maps
+                Traçar rota
               </a>
-            </div>
-            <div>
-              <h2 className="font-display text-2xl font-medium">Telemedicina</h2>
-              <p className="mt-3 leading-relaxed text-muted">
-                Consultas por vídeo para todo o Brasil, com link seguro enviado após o
-                agendamento e documentos assinados digitalmente.
-              </p>
-              <Link
-                href="/telemedicina"
-                className="mt-3 inline-block font-semibold text-[var(--accent)] underline-offset-4 hover:underline"
-              >
-                Como funciona
+              <Link href="/consultorio" className="btn-ghost btn-menor">
+                Ver fotos
               </Link>
             </div>
-          </div>
-          <iframe
-            title={`Mapa da localização do consultório na ${site.address.clinic}, ${site.address.street}, ${site.address.city}`}
-            src={`https://www.google.com/maps?q=${site.geo.lat},${site.geo.lng}&z=17&output=embed`}
-            className="h-[360px] w-full rounded-xl border hairline lg:h-full lg:min-h-[400px]"
-            loading="lazy"
-            referrerPolicy="no-referrer-when-downgrade"
-          />
-        </div>
+          </>
+        }
+      >
+        <iframe
+          title={`Mapa da localização do consultório na ${site.address.clinic}, ${site.address.street}, ${site.address.city}`}
+          src={`https://www.google.com/maps?q=${site.geo.lat},${site.geo.lng}&z=17&output=embed`}
+          className="mapa h-[360px] w-full rounded-xl border hairline lg:h-[400px]"
+          loading="lazy"
+          referrerPolicy="no-referrer-when-downgrade"
+        />
+      </SecaoDupla>
 
-        <GoogleRating className="mt-16" />
-      </section>
+      <SecaoDupla titulo="Telemedicina">
+        <p className="max-w-[65ch] text-lg leading-relaxed text-muted">
+          Consulta por vídeo para todo o Brasil. O link chega depois do agendamento, e as
+          receitas e os pedidos de exame têm assinatura digital.{" "}
+          <Link href="/telemedicina" className="text-[var(--accent)] underline underline-offset-4">
+            Como funciona a teleconsulta
+          </Link>
+          .
+        </p>
+      </SecaoDupla>
+
+      <GoogleReviews className="mt-28" />
 
       <JsonLd
         data={breadcrumbSchema([

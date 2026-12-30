@@ -138,7 +138,7 @@ export function PainelModeracao() {
               type="button"
               disabled={ocupado === p.id}
               onClick={() => decidir(p, "aprovar")}
-              className="btn-primary !py-2.5 text-sm disabled:opacity-50"
+              className="btn-primary btn-menor disabled:opacity-50"
             >
               Publicar
             </button>
@@ -146,7 +146,7 @@ export function PainelModeracao() {
               type="button"
               disabled={ocupado === p.id}
               onClick={() => decidir(p, "remover")}
-              className="btn-ghost !py-2.5 text-sm disabled:opacity-50"
+              className="btn-ghost btn-menor disabled:opacity-50"
             >
               Descartar
             </button>

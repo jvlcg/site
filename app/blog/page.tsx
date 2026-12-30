@@ -24,7 +24,6 @@ export default function ArtigosPage() {
         compacto
         fundo="ondulacao"
         semente="/blog"
-        eyebrow="Artigos"
         title="Educação em saúde"
         lede="Textos sobre clínica médica, check-up, sono, dor crônica e medicina esportiva, escritos para quem não é da área."
         breadcrumbs={[

@@ -120,7 +120,7 @@ export function ConsentimentoCookies() {
         </Link>
       </p>
       <div className="mt-4 flex flex-wrap gap-2.5">
-        <button type="button" onClick={() => responder("aceito")} className="btn-primary !py-2.5 text-sm">
+        <button type="button" onClick={() => responder("aceito")} className="btn-primary btn-menor">
           Aceitar
         </button>
         {/*
@@ -129,7 +129,7 @@ export function ConsentimentoCookies() {
           consentimento livre — e é exatamente o que a ANPD aponta como vício
           nos avisos que vê por aí.
         */}
-        <button type="button" onClick={() => responder("recusado")} className="btn-ghost !py-2.5 text-sm">
+        <button type="button" onClick={() => responder("recusado")} className="btn-ghost btn-menor">
           Recusar
         </button>
       </div>

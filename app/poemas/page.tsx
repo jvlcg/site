@@ -29,12 +29,7 @@ export default function PoemasPage() {
       <PageHero
         fundo="cintila"
         semente="/poemas"
-        eyebrow="Escrita"
-        title={
-          <>
-            Poemas
-          </>
-        }
+        title="Poemas"
         lede="Escrita pessoal, sem relação com a atividade clínica. Também publicados em @poemas.mortos. Cada poema traz uma leitura crítica, que abre logo abaixo do texto."
         breadcrumbs={[
           { name: "Início", path: "/" },

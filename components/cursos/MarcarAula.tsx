@@ -72,7 +72,7 @@ export function MarcarAula({ curso, aula }: { curso: string; aula: string }) {
           setSalvando(false);
         }
       }}
-      className="btn-ghost mt-6 !py-2.5 text-sm"
+      className="btn-ghost btn-menor mt-6"
     >
       {salvando ? "Marcando…" : "Marcar como assistida"}
     </button>

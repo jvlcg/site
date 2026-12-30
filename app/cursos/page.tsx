@@ -69,12 +69,7 @@ export default function CursosPage() {
       <PageHero
         fundo="deriva"
         semente="/cursos"
-        eyebrow="Aulas"
-        title={
-          <>
-            Cursos e aulas em vídeo
-          </>
-        }
+        title="Cursos e aulas em vídeo"
         lede="Conteúdo educativo em vídeo, em linguagem sem jargão. As aulas gratuitas são abertas a qualquer pessoa, sem cadastro."
         breadcrumbs={[
           { name: "Início", path: "/" },

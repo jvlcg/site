@@ -85,12 +85,7 @@ export default function PerguntasFrequentesPage() {
       <PageHero
         fundo="pendulo"
         semente="/perguntas-frequentes"
-        eyebrow="Dúvidas"
-        title={
-          <>
-            Perguntas frequentes
-          </>
-        }
+        title="Perguntas frequentes"
         lede="Respostas diretas sobre agendamento, atendimento presencial em Goiânia, telemedicina e as áreas de atuação — sem rodeios e sem promessas."
         breadcrumbs={[
           { name: "Início", path: "/" },

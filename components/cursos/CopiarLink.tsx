@@ -48,10 +48,10 @@ export function CopiarLink({ link }: { link: string }) {
 
   return (
     <div className="mt-3 flex flex-wrap gap-2">
-      <button type="button" onClick={copiar} className="btn-ghost !py-2 text-sm">
+      <button type="button" onClick={copiar} className="btn-ghost btn-menor">
         {copiado ? "Copiado ✓" : "Copiar link"}
       </button>
-      <button type="button" onClick={compartilhar} className="btn-primary !py-2 text-sm">
+      <button type="button" onClick={compartilhar} className="btn-primary btn-menor">
         Compartilhar
       </button>
     </div>

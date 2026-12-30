@@ -35,7 +35,7 @@ export function CopiarPix({ codigo }: { codigo: string }) {
   }
 
   return (
-    <button type="button" onClick={copiar} className="btn-ghost mt-3 !py-2 text-sm">
+    <button type="button" onClick={copiar} className="btn-ghost btn-menor mt-3">
       {copiado ? "Copiado ✓" : "Copiar código PIX"}
     </button>
   );

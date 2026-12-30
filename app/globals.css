@@ -94,6 +94,10 @@ body {
   overflow-x: clip;
 }
 
+/* Fim de parágrafo sem palavra sozinha; título com linhas de tamanho parecido. */
+p, li, dd, figcaption, blockquote { text-wrap: pretty; }
+h1, h2, h3, h4 { text-wrap: balance; }
+
 ::selection {
   background: var(--accent);
   color: var(--bg);
@@ -103,6 +107,9 @@ body {
 .font-display {
   font-family: var(--font-display);
   letter-spacing: -0.01em;
+  /* Letra apertada desliga a ligadura do "fi", e na serifada o gancho do f bate
+     no pingo do i ("científicos"). */
+  font-feature-settings: "liga" 1;
 }
 
 .text-muted { color: var(--fg-muted); }
@@ -119,17 +126,7 @@ body {
   border: 1px solid var(--glass-line);
 }
 
-/**
- * Vidro opaco — para painel que flutua **sobre foto**.
- *
- * O `.glass` normal tem 4,5% de branco no modo escuro, o que é praticamente
- * transparente. Sobre um fundo escuro isso funciona: o texto claro tem o
- * contraste do fundo inteiro. Sobre a foto do jaleco, não — metade do painel
- * cai em cima de branco, e texto claro sobre branco não se lê de jeito nenhum.
- *
- * Aqui o fundo é quase sólido, e o desfoque fica só pelo acabamento. É a mesma
- * lição do balão do mascote: sobre imagem ou texto, a leitura ganha do efeito.
- */
+/* Painel que flutua por cima da página (aviso de cookies). */
 .glass-solido {
   background: var(--bg-elevated);
   border: 1px solid var(--glass-line);
@@ -144,14 +141,6 @@ body {
 
 /* O "×" que o Chrome põe no campo de busca vem azul. */
 input[type="search"]::-webkit-search-cancel-button { filter: grayscale(1); }
-
-/* Rótulo acima do título: uma linha de texto comum, sem caixa-alta espaçada
-   nem traço na frente. */
-.eyebrow {
-  font-size: 0.98rem;
-  font-weight: 600;
-  color: var(--accent);
-}
 
 /*
   Era uma névoa de três degradês com `blur(80px)` animado, o filtro mais caro
@@ -231,27 +220,35 @@ input[type="search"]::-webkit-search-cancel-button { filter: grayscale(1); }
   font-weight: 600;
   font-size: 1rem;
   color: var(--fg);
-  border: 1px solid var(--line);
+  border: 1px solid color-mix(in srgb, var(--fg) 42%, transparent);
   background: var(--bg);
   transition: border-color 0.2s;
 }
 .btn-ghost:hover { border-color: var(--fg); }
+/* O outro tamanho de botão: ao lado de um título ou no fim de uma lista. */
+.btn-menor { min-height: 2.75rem; padding: 0.5rem 1.1rem; font-size: 0.96rem; }
 
 /*
-  Dois ou mais botões juntos.
+  Os botões de uma seção, mesmo quando é um só.
 
-  No celular eles empilham, e ali todos ficam com a largura do mais largo.
-  Empilhados cada um do seu tamanho, pareciam soltos na página.
+  No celular ocupam a largura da coluna. Do tamanho do próprio texto, cada
+  página tinha botões de uma largura, soltos na margem esquerda.
 */
 .botoes {
   display: grid;
-  width: fit-content;
-  max-width: 100%;
+  width: 100%;
   gap: 0.75rem;
 }
 @media (min-width: 40rem) {
   .botoes { display: flex; flex-wrap: wrap; align-items: center; width: auto; }
 }
+
+/*
+  Depois de uma faixa de cor, a seção seguinte chega mais perto: a faixa já
+  termina com o próprio respiro. Sem isto ficavam 176 px entre um texto e o
+  outro, contra os 112 das demais seções.
+*/
+.com-faixa + section { margin-top: 4rem; }
 
 /* Bloco de convite no fim das páginas: verde da marca, igual nos dois temas. */
 .cta-campo { background: #0b5d47; color: #ffffff; }
@@ -583,6 +580,7 @@ html[data-menu="aberto"] [data-flutuante] {
   font-weight: 500;
   line-height: 1.08;
   letter-spacing: -0.018em;
+  font-feature-settings: "liga" 1;
   text-wrap: balance;
 }
 

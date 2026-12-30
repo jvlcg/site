@@ -1,28 +1,15 @@
+import type { ReactNode } from "react";
 import { Reveal } from "./Reveal";
-
-type Props = {
-  title: React.ReactNode;
-  lede?: string;
-  align?: "left" | "center";
-};
 
 /**
  * Título de seção, com uma linha de apoio opcional.
  *
- * Não tem rótulo pequeno acima do título: ele aparecia em toda seção do site
- * ("Método", "Galeria", "Serviços"), quase sempre repetindo o que o título já
- * dizia. Ficou só no topo das páginas, em `PageHero`. A linha de apoio também
- * já acendeu palavra por palavra na rolagem; quem parava no meio via a frase
- * metade cinza, metade preta.
+ * Todo título de seção do site sai daqui, no mesmo tamanho. Título menor que
+ * este só dentro de texto corrido e em item de lista.
  */
-export function SectionHeading({ title, lede, align = "left" }: Props) {
+export function SectionHeading({ title, lede }: { title: ReactNode; lede?: ReactNode }) {
   return (
-    <div className={`max-w-3xl ${align === "center" ? "mx-auto text-center" : ""}`}>
-      {/*
-        Título maior e com espacejamento mais apertado, na mesma medida do
-        `display-apple` dos heróis — para que a hierarquia do site inteiro
-        fale a mesma língua.
-      */}
+    <div className="max-w-3xl">
       <Reveal as="h2" delay={60} className="display-apple text-[1.9rem] sm:text-[2.3rem] lg:text-[2.6rem]">
         {title}
       </Reveal>

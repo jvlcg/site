@@ -36,7 +36,6 @@ export default async function MinhaContaPage() {
     return (
       <>
         <PageHero
-          eyebrow="Conta"
           title="Entrar"
           lede="A conta serve para os cursos: guarda seu nome e e-mail, e nada mais."
           breadcrumbs={[
@@ -113,7 +112,6 @@ export default async function MinhaContaPage() {
   return (
     <>
       <PageHero
-        eyebrow="Conta"
         title={<>Olá, {aluno.nome.split(" ")[0] || "tudo bem"}</>}
         lede={`Você entrou como ${aluno.email}.`}
         breadcrumbs={[

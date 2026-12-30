@@ -168,7 +168,7 @@ export function Header() {
             rel="noopener noreferrer"
             /* `.btn-primary` vence o `hidden` do Tailwind (CSS fora de camada):
                para esconder este botão seria preciso `!hidden`. */
-            className="btn-primary ml-1 whitespace-nowrap !px-4 !py-2.5 text-sm"
+            className="btn-primary btn-menor ml-1 whitespace-nowrap"
           >
             Agendar
             <span className="sr-only"> consulta pelo WhatsApp</span>

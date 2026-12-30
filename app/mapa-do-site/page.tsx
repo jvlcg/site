@@ -39,12 +39,7 @@ export default function MapaDoSitePage() {
       <PageHero
         fundo="malha"
         semente="/mapa-do-site"
-        eyebrow="Navegação"
-        title={
-          <>
-            Mapa do site
-          </>
-        }
+        title="Mapa do site"
         lede="Todas as páginas em um só lugar — para você (e para os buscadores) encontrarem rapidamente o que procuram."
         breadcrumbs={[
           { name: "Início", path: "/" },

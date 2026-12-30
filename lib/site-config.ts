@@ -114,6 +114,8 @@ export const site = {
     state: "GO",
     stateName: "Goiás",
     zip: "74080-100",
+    /** A linha da cidade, igual em todo lugar. Os espaços não quebram linha. */
+    cityLine: "Goiânia\u00a0–\u00a0GO, CEP\u00a074080\u2011100",
     country: "BR",
     /** Link de rota para o ponto exato (confirmado via Google Places). */
     mapsUrl:

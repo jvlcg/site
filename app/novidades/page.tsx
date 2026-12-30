@@ -47,12 +47,7 @@ export default function NovidadesPage() {
   return (
     <>
       <PageHero
-        eyebrow="Atualizações"
-        title={
-          <>
-            Novidades do consultório
-          </>
-        }
+        title="Novidades do consultório"
         lede="Publicações e avisos recentes. Para os textos educativos sobre saúde, veja o blog."
         breadcrumbs={[
           { name: "Início", path: "/" },
