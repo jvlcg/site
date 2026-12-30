@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { getAllArticles } from "@/lib/articles";
+import { temAplicativos } from "@/content/aplicativos";
 import { POEMAS_COM_ANALISE } from "@/content/poemas";
 import { aulasDo, cursosPublicados } from "@/lib/cursos";
 import { galleryImageUrls } from "@/lib/gallery";
@@ -21,7 +22,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/cursos",
     "/voluntariado",
     "/poemas",
-    "/aplicativos",
+    ...(temAplicativos() ? ["/aplicativos"] : []),
     "/mapa-do-site",
     /*
       Fora daqui de propósito, e não por esquecimento: a política de
@@ -66,7 +67,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     lastModified: new Date(a.updated ?? a.date),
     changeFrequency: "yearly" as const,
     priority: 0.6,
-    images: [`${site.url}/blog/${a.slug}/opengraph-image`],
+    images: [`${site.url}${a.capa.src}`],
   }));
 
   /**

@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHero } from "@/components/ui/PageHero";
-import { getAllArticles } from "@/lib/articles";
+import { SecaoDupla } from "@/components/ui/SecaoDupla";
+import { artigosPorAssunto } from "@/lib/articles";
 import { JsonLd, breadcrumbSchema } from "@/lib/schema";
-import { site } from "@/lib/site-config";
 import { GRUPOS_DE_PAGINAS } from "@/content/paginas";
 
 export const metadata: Metadata = {
@@ -13,76 +13,61 @@ export const metadata: Metadata = {
   alternates: { canonical: "/mapa-do-site" },
 };
 
+const LINK =
+  "text-[var(--accent)] underline-offset-4 transition-colors hover:underline";
+
 /*
-  A lista saiu daqui para `content/paginas.ts` quando a busca passou a precisar
-  dela. Escrita nos dois lugares, um dia o mapa teria uma página que a busca
-  não acha — e nada acusaria, porque os dois continuariam funcionando.
+  As páginas vêm de `content/paginas.ts`, a mesma lista da busca. Escrita nos
+  dois lugares, um dia o mapa teria uma página que a busca não acha.
 */
-const grupos = GRUPOS_DE_PAGINAS;
-
-function Entrada({ href, titulo, texto }: { href: string; titulo: string; texto: string }) {
-  return (
-    <li className="border-t hairline py-4">
-      <Link href={href} className="font-semibold transition-colors hover:text-[var(--accent)]">
-        {titulo}
-      </Link>
-      <p className="mt-0.5 text-[0.95rem] leading-relaxed text-muted">{texto}</p>
-    </li>
-  );
-}
-
 export default function MapaDoSitePage() {
-  const artigos = getAllArticles();
-
   return (
     <>
       <PageHero
+        compacto
         fundo="malha"
         semente="/mapa-do-site"
         title="Mapa do site"
-        lede="Todas as páginas em um só lugar — para você (e para os buscadores) encontrarem rapidamente o que procuram."
+        lede="As páginas do site e todos os artigos do blog, por assunto."
         breadcrumbs={[
           { name: "Início", path: "/" },
           { name: "Mapa do site", path: "/mapa-do-site" },
         ]}
       />
 
-      <section className="mx-auto max-w-7xl px-5 sm:px-8">
-        <div className="grid gap-x-16 gap-y-14 md:grid-cols-2">
-          {grupos.map((g) => (
-            <div key={g.titulo}>
-              <h2 className="font-display text-2xl font-medium">{g.titulo}</h2>
-              <ul className="mt-4">
-                {g.links.map((l) => (
-                  <Entrada key={l.href} href={l.href} titulo={l.label} texto={l.desc} />
+      {GRUPOS_DE_PAGINAS.map((grupo, i) => (
+        <SecaoDupla key={grupo.titulo} titulo={grupo.titulo} className={i === 0 ? "" : "mt-20"}>
+          <ul className="border-b hairline">
+            {grupo.links.map((l) => (
+              <li key={l.href} className="border-t hairline py-3.5">
+                <Link href={l.href} className={`text-lg font-semibold ${LINK}`}>
+                  {l.label}
+                </Link>
+                <p className="leading-relaxed text-muted">{l.desc}</p>
+              </li>
+            ))}
+          </ul>
+        </SecaoDupla>
+      ))}
+
+      <SecaoDupla titulo="Artigos do blog" className="mt-20">
+        <div className="space-y-10">
+          {artigosPorAssunto().map(({ assunto, artigos }) => (
+            <div key={assunto}>
+              <h3 className="font-display text-[1.45rem] font-medium leading-snug">{assunto}</h3>
+              <ul className="mt-3 border-b hairline">
+                {artigos.map((a) => (
+                  <li key={a.slug} className="border-t hairline">
+                    <Link href={`/blog/${a.slug}`} className={`block py-2.5 leading-snug ${LINK}`}>
+                      {a.title}
+                    </Link>
+                  </li>
                 ))}
               </ul>
             </div>
           ))}
         </div>
-
-        <h2 className="font-display mt-16 text-2xl font-medium">Artigos publicados</h2>
-        <ul className="mt-4 grid sm:grid-cols-2 sm:gap-x-16">
-          {artigos.map((a) => (
-            <Entrada key={a.slug} href={`/blog/${a.slug}`} titulo={a.title} texto={a.description} />
-          ))}
-        </ul>
-
-        <p className="mt-10 text-sm text-faint">
-          Versão para buscadores:{" "}
-          <a href="/sitemap.xml" className="underline underline-offset-4 hover:text-[var(--accent)]">
-            sitemap.xml
-          </a>
-          ,{" "}
-          <a href="/robots.txt" className="underline underline-offset-4 hover:text-[var(--accent)]">
-            robots.txt
-          </a>{" "}
-          e{" "}
-          <a href="/llms.txt" className="underline underline-offset-4 hover:text-[var(--accent)]">
-            llms.txt
-          </a>
-        </p>
-      </section>
+      </SecaoDupla>
 
       <JsonLd
         data={breadcrumbSchema([

@@ -1,87 +1,94 @@
+import { normalizar } from "./busca-comum";
 import { site } from "./site-config";
 
 /**
- * Assistente de reserva — usado quando não há chave de IA configurada ou se a
- * API falhar. Responde por palavras-chave, com as mesmas regras éticas: nunca
- * orienta clinicamente e sempre conduz ao agendamento.
+ * Assistente de reserva, usado quando não há chave de IA configurada ou quando
+ * a API falha. Responde por palavras-chave, com as mesmas regras: nunca orienta
+ * clinicamente e não promete resultado.
+ *
+ * As expressões são comparadas com o texto **sem acento e em minúsculas**, e a
+ * primeira que casar responde. Por isso os assuntos específicos vêm antes:
+ * "quanto custa a consulta?" contém "consulta", e com o agendamento na frente a
+ * pessoa que perguntava o preço recebia o convite para marcar.
  */
 
 const EMERGENCIA =
-  /dor no peito|falta de ar|desmai|avc|derrame|sangrament|convuls|suic[ií]d|me matar|não aguento mais viver|infarto|emerg[êe]ncia|socorro/i;
+  /dor no peito|falta de ar|desmai|\bavc\b|derrame|sangrament|convuls|suicid|me matar|nao aguento mais viver|infarto|emergenc|socorro/;
 
-const RULES: { match: RegExp; reply: string }[] = [
+const REGRAS: { quando: RegExp; resposta: string }[] = [
   {
-    match: /agendar|marcar|consulta|hor[áa]rio|agenda|atendimento|vaga/i,
-    reply: `O agendamento é feito direto pelo WhatsApp do consultório — o retorno é humano, sem robô de triagem. É só tocar no botão abaixo que já abre a conversa.\n[AGENDAR]`,
+    quando: /\bprecos?\b|\bvalor(es)?\b|quanto custa|quanto e a consulta|honorario|pagamento|cartao|reembolso/,
+    resposta: `A secretaria informa as condições pelo WhatsApp, antes de você confirmar a consulta. O atendimento é particular, com recibo para reembolso.\n[AGENDAR]`,
   },
   {
-    match: /pre[çc]o|valor|quanto custa|honor[áa]rio|custa|pagamento|cart[ãa]o/i,
-    reply: `As condições de atendimento são informadas no próprio agendamento, antes de confirmar a consulta — com total transparência. Posso te levar ao WhatsApp para consultar?\n[AGENDAR]`,
+    quando: /convenio|plano de saude|unimed|ipasgo|\bamil\b|bradesco saude/,
+    resposta: `A consulta com o Dr. José Victor é particular, com recibo para você pedir reembolso ao plano. Existe também atendimento por convênio, com agenda própria, organizado pela secretaria. Pergunte pelo mesmo WhatsApp.\n[AGENDAR]`,
   },
   {
-    match: /conv[êe]nio|plano de sa[úu]de|unimed|ipasgo|amil|bradesco sa[úu]de/i,
-    reply: `O foco do consultório é o atendimento particular, feito diretamente com o médico. Há também atendimento por convênio, conduzido pela secretaria — na página de Contato você encontra esse canal.\n[AGENDAR]`,
+    quando: /telemedicina|teleconsulta|online|por video|distancia|remot|outro estado|outra cidade|moro em/,
+    resposta: `Sim, há consulta por vídeo para todo o Brasil. Receitas, pedidos de exame e atestados chegam com assinatura digital certificada.\n[AGENDAR]`,
   },
   {
-    match: /onde fica|endere[çc]o|localiza|como chegar|mapa|estacionament|presencial/i,
-    reply: `O consultório fica na ${site.address.clinic}, ${site.address.street}, ${site.address.city}-${site.address.state} (Setor Sul, região central). Você pode ver fotos e o mapa na página do consultório.\n[AGENDAR]`,
+    quando: /onde (fica|ele atende|atende|e o)|enderec|localiza|como chegar|\bmapa\b|estacionament|\bcidade\b/,
+    resposta: `O consultório fica na ${site.address.clinic}, ${site.address.street}, ${site.address.cityLine}. A página do [consultório](/consultorio) tem fotos e mapa.`,
   },
   {
-    match: /telemedicina|online|v[íi]deo|dist[âa]ncia|remot|outro estado|moro em/i,
-    reply: `Sim, há atendimento por telemedicina para todo o Brasil: consulta por vídeo, com tempo para ouvir você, e prescrição digital assinada, válida em qualquer farmácia do país.\n[AGENDAR]`,
+    quando: /\blaudos?\b|relatorio|atestado/,
+    resposta: `Atestados, laudos e relatórios só são emitidos depois de avaliação em consulta. A secretaria explica o que levar.\n[AGENDAR]`,
+  },
+  // Sem [AGENDAR]: botão de marcar embaixo desta resposta faria dela uma oferta.
+  {
+    quando: /canabi|cannabis|\bcbd\b|\bthc\b|endocanabinoid|maconha|cultivo|habeas/,
+    resposta: `Ele é adepto dessa terapia quando há indicação clínica, dentro das normas da Anvisa e do CFM. Não é uma área separada de atendimento, e a indicação só se define em consulta.`,
   },
   {
-    match: /canabi|cannabis|cbd|thc|endocanabinoid|[óo]leo|maconha/i,
-    reply: `O Dr. José Victor é adepto da terapia com cannabis medicinal quando há indicação clínica, dentro das normas da Anvisa e do CFM. Não é uma área separada de atendimento: a avaliação acontece dentro da consulta, e se há indicação para o seu caso isso só pode ser definido ali.\n[AGENDAR]`,
+    quando: /check.?up|preventiv|exames? de rotina|rastrea/,
+    resposta: `O check-up começa pela consulta, que avalia os seus riscos. Os exames são pedidos a partir dela.\n[AGENDAR]`,
   },
   {
-    match: /cultivo|habeas|judicial|plantio|advogad|processo/i,
-    reply: `Quando há indicação clínica bem estabelecida e acompanhamento em curso, é possível emitir um laudo médico fundamentado que pode subsidiar a ação judicial. O papel do médico é estritamente clínico — a condução do processo é do advogado. Podemos conversar sobre isso na consulta.\n[AGENDAR]`,
+    quando: /emagrec|\bpeso\b|obesidad|gordura|\bdieta/,
+    resposta: `O emagrecimento é acompanhado na clínica médica, com avaliação do metabolismo, do sono e dos hábitos. A conduta é definida em consulta, sem promessa de resultado.\n[AGENDAR]`,
   },
   {
-    match: /check.?up|preventiv|exame de rotina|rastrea/i,
-    reply: `O check-up aqui não é um pacote fechado: começa por uma consulta que mapeia seus riscos individuais e, a partir dela, os exames são solicitados de forma direcionada.\n[AGENDAR]`,
+    quando: /insoni|dormir|\bsono\b/,
+    resposta: `Insônia é um motivo comum de consulta, e o primeiro passo é entender a causa. O [blog](/blog) tem textos sobre quando procurar um médico.\n[AGENDAR]`,
   },
   {
-    match: /emagrec|peso|obesidad|gordura|dieta/i,
-    reply: `O emagrecimento é acompanhado clinicamente, com avaliação metabólica e de hábitos — sem fórmulas milagrosas e sem promessa de resultado. A conduta é sempre individual, definida em consulta.\n[AGENDAR]`,
+    quando: /\bdor(es)?\b|ansiedad|\btrein|\bles(ao|oes)\b|esport|academia|corrida/,
+    resposta: `Cada caso tem uma origem, e é isso que a consulta investiga. Por aqui não dá para avaliar sintomas.\n[AGENDAR]`,
   },
   {
-    match: /ins[ôo]ni|dormir|sono/i,
-    reply: `Insônia é um dos motivos frequentes de consulta. Antes de qualquer conduta, é preciso entender a causa — há inclusive um artigo no blog explicando quando investigar. Uma avaliação define o caminho certo para você.\n[AGENDAR]`,
+    quando: /formacao|formado|curriculo|\bcrm\b|quem e|especiali|experiencia/,
+    resposta: `${site.name}, ${site.crm}, é médico formado pela PUC Goiás. Atua em clínica médica, medicina esportiva e telemedicina. A trajetória está em [Sobre](/sobre).`,
   },
   {
-    match: /dor|ansiedad|treino|les[ãa]o|esporte|academia|corrida/i,
-    reply: `Esse é um tema que exige avaliação individual — cada caso tem uma origem diferente, e é isso que a consulta investiga. Quer que eu te leve ao WhatsApp para agendar?\n[AGENDAR]`,
+    quando: /crianc|\bfilh|\bbebe|pediatr|\bidade\b|adolescent/,
+    resposta: `O atendimento é a partir dos 14 anos, de adolescentes a idosos. Para crianças menores, o indicado é procurar um pediatra.`,
   },
   {
-    match: /forma[çc][ãa]o|curr[íi]culo|crm|quem [ée]|especialis|forma[dt]o|experi[êe]ncia/i,
-    reply: `${site.name} é médico inscrito no ${site.crm}, graduado pela PUC Goiás, com atuação em clínica médica, medicina esportiva e telemedicina. A página "Sobre" traz a trajetória e as publicações científicas.\n[AGENDAR]`,
+    quando: /agendar|marcar|consulta|horario|agenda|atendimento|\bvagas?\b|whatsapp|secretaria/,
+    resposta: `O agendamento é feito pelo WhatsApp do consultório. A secretaria responde com os horários e você escolhe o melhor para você.\n[AGENDAR]`,
   },
   {
-    match: /crian[çc]a|filho|beb[êe]|pediatr|idade|adolescent/i,
-    reply: `O atendimento é a partir de 14 anos, incluindo adultos e idosos. Para crianças menores, o ideal é procurar um pediatra.\n[AGENDAR]`,
+    quando: /obrigad|valeu|entendi|perfeito|otimo/,
+    resposta: `De nada. Se surgir outra dúvida, é só escrever.`,
   },
   {
-    match: /obrigad|valeu|legal|[óo]tim|show|perfeito|entendi/i,
-    reply: `Fico à disposição. Quando quiser dar o próximo passo, é só chamar no WhatsApp — o retorno é rápido.\n[AGENDAR]`,
-  },
-  {
-    match: /^(oi|ol[áa]|bom dia|boa tarde|boa noite|e a[íi])/i,
-    reply: `Olá! Sou o assistente virtual do consultório do ${site.shortName}. Posso ajudar com dúvidas sobre as áreas de atuação, o consultório em ${site.address.city}, telemedicina e como agendar. O que você gostaria de saber?`,
+    quando: /^(oi|ola|bom dia|boa tarde|boa noite|e ai)\b/,
+    resposta: `Oi! Posso ajudar com dúvidas sobre agendamento, o consultório em ${site.address.city}, telemedicina e o que é atendido na consulta. O que você quer saber?`,
   },
 ];
 
-export function fallbackAnswer(text: string): string {
-  const q = (text ?? "").trim();
+export function fallbackAnswer(texto: string): string {
+  const pergunta = normalizar(texto ?? "").trim();
 
-  if (EMERGENCIA.test(q)) {
-    return `Se você está passando por uma situação de urgência, não espere: procure o pronto-socorro mais próximo ou ligue **192 (SAMU)**. Para apoio emocional imediato, o **CVV atende no 188**, 24 horas, gratuitamente. Seu cuidado agora é prioridade.`;
+  if (EMERGENCIA.test(pergunta)) {
+    return `Se é uma urgência, procure o pronto-socorro mais próximo ou ligue **192 (SAMU)** agora. Para apoio emocional, o **CVV atende no 188**, 24 horas, de graça.`;
   }
 
-  for (const rule of RULES) {
-    if (rule.match.test(q)) return rule.reply;
+  for (const regra of REGRAS) {
+    if (regra.quando.test(pergunta)) return regra.resposta;
   }
 
-  return `Posso ajudar com informações sobre as áreas de atuação, o consultório em ${site.address.city}, telemedicina e como agendar. Para orientações sobre o seu caso, o caminho certo é uma consulta — quer que eu te leve ao WhatsApp?\n[AGENDAR]`;
+  return `Não tenho essa resposta aqui. Posso ajudar com agendamento, o consultório em ${site.address.city}, telemedicina e o que é atendido na consulta. Se preferir, pergunte à secretaria pelo WhatsApp.\n[AGENDAR]`;
 }

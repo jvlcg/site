@@ -1,22 +1,20 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Estetoscopio } from "@/components/ui/Estetoscopio";
 import { site, whatsappLink } from "@/lib/site-config";
-import { FAQ_CHAT, CATEGORIAS, type FaqEntry } from "@/lib/chat-faq";
+import { FAQ_CHAT, CATEGORIAS, pedacos, type FaqEntry } from "@/lib/chat-faq";
 
 type Msg = { role: "user" | "assistant"; content: string };
 
 /**
- * O assistente tem nome e cara. Um "assistente virtual" anônimo é uma caixa de
- * texto; o Estetô é alguém a quem se pergunta — e a diferença aparece na
- * disposição da pessoa em escrever a primeira dúvida.
+ * O assistente tem nome e cara: é o Estetô, o mesmo que convida ao cadastro.
  *
- * A apresentação diz o que ele é logo na primeira linha, de propósito: quem
- * chega ao site de um médico precisa saber, sem ambiguidade, que não está
- * falando com o Dr. José Victor.
+ * A apresentação diz logo que quem responde é um programa. Quem chega ao site
+ * de um médico precisa saber que não está falando com ele.
  */
-const SAUDACAO = `Oi! Eu sou o Estetô, o assistente virtual do consultório do ${site.shortName}.\n\nEscolha uma pergunta abaixo para uma resposta detalhada — ou escreva a sua dúvida no campo de texto.`;
+const SAUDACAO = `Oi! Eu sou o Estetô, o assistente virtual do consultório do ${site.shortName}. Quem responde aqui é um programa, e não o médico.\n\nEscolha uma pergunta ou escreva a sua.`;
 
 /** Separa a marca [AGENDAR] do texto da resposta. */
 function parse(content: string) {
@@ -24,19 +22,28 @@ function parse(content: string) {
   return { text: content.replace(/\[AGENDAR\]/gi, "").trim(), cta };
 }
 
-/** Renderiza **negrito** e quebras de parágrafo das respostas do FAQ. */
-function RichText({ text }: { text: string }) {
+/** Negrito, links e quebras de parágrafo das respostas. */
+function RichText({ text, aoSair }: { text: string; aoSair: () => void }) {
   return (
     <>
-      {text.split("\n").map((line, i) => (
+      {text.split("\n").map((linha, i) => (
         <span key={i} className={i > 0 ? "mt-2 block" : "block"}>
-          {line.split(/(\*\*[^*]+\*\*)/g).map((part, j) =>
-            part.startsWith("**") && part.endsWith("**") ? (
+          {pedacos(linha).map((p, j) =>
+            p.negrito ? (
               <strong key={j} className="font-semibold text-[var(--fg)]">
-                {part.slice(2, -2)}
+                {p.texto}
               </strong>
+            ) : p.href ? (
+              <Link
+                key={j}
+                href={p.href}
+                onClick={aoSair}
+                className="text-[var(--accent)] underline underline-offset-4"
+              >
+                {p.texto}
+              </Link>
             ) : (
-              <span key={j}>{part}</span>
+              p.texto
             )
           )}
         </span>
@@ -53,7 +60,9 @@ export function ChatWidget() {
   const [unread, setUnread] = useState(false);
   const [cat, setCat] = useState<(typeof CATEGORIAS)[number]>("Agendamento");
   const [showFaq, setShowFaq] = useState(true);
+  const [descendo, setDescendo] = useState(false);
   const listRef = useRef<HTMLDivElement>(null);
+  const ultimaPergunta = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const botaoRef = useRef<HTMLButtonElement>(null);
 
@@ -64,23 +73,50 @@ export function ChatWidget() {
     return () => clearTimeout(t);
   }, []);
 
+  /*
+    No celular o botão recolhe enquanto a pessoa desce lendo, para não cobrir o
+    fim das linhas, e volta quando ela sobe ou chega ao fim da página. O do
+    WhatsApp fica: é por ele que se marca consulta.
+  */
   useEffect(() => {
-    // Só acompanha a conversa depois que ela começa. Na abertura o painel fica
-    // no topo, senão a lista de perguntas empurra a saudação e as abas de
-    // categoria para fora da área visível.
-    if (msgs.length <= 1 && !loading) return;
-    listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: "smooth" });
+    let anterior = window.scrollY;
+    const aoRolar = () => {
+      const y = window.scrollY;
+      if (Math.abs(y - anterior) < 8) return;
+      const noFim = y + window.innerHeight > document.documentElement.scrollHeight - 200;
+      setDescendo(y > anterior && y > 420 && !noFim);
+      anterior = y;
+    };
+    window.addEventListener("scroll", aoRolar, { passive: true });
+    return () => window.removeEventListener("scroll", aoRolar);
+  }, []);
+
+  /*
+    A conversa rola até a pergunta, e não até o fim. Rolando até o fim, uma
+    resposta mais alta que a janela aparecia pela última linha, e a pessoa
+    tinha de voltar para começar a ler.
+  */
+  useEffect(() => {
+    const lista = listRef.current;
+    const pergunta = ultimaPergunta.current;
+    if (!lista || !pergunta) return;
+    const calmo = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    lista.scrollTo({ top: pergunta.offsetTop - 20, behavior: calmo ? "auto" : "smooth" });
   }, [msgs, loading]);
 
   useEffect(() => {
     if (!open) return;
     sessionStorage.setItem("chat-visto", "1");
     setUnread(false);
-    // trava o scroll do fundo só no mobile (painel ocupa a tela)
+    // tira os outros botões e balões da frente — ver globals.css
+    document.documentElement.dataset.chat = "aberto";
+    // trava o scroll do fundo só no celular (o painel ocupa a tela)
     const isMobile = window.matchMedia("(max-width: 639px)").matches;
     if (isMobile) document.documentElement.style.overflow = "hidden";
-    const t = setTimeout(() => inputRef.current?.focus(), 250);
+    // no celular o foco no campo abriria o teclado por cima das perguntas
+    const t = isMobile ? 0 : window.setTimeout(() => inputRef.current?.focus(), 250);
     return () => {
+      delete document.documentElement.dataset.chat;
       document.documentElement.style.overflow = "";
       clearTimeout(t);
     };
@@ -105,16 +141,8 @@ export function ChatWidget() {
     setMsgs((prev) => [
       ...prev,
       { role: "user", content: entry.full ?? entry.q },
+      { role: "assistant", content: entry.a + (entry.cta ? "\n[AGENDAR]" : "") },
     ]);
-    setLoading(true);
-    // pequeno atraso dá naturalidade à conversa
-    setTimeout(() => {
-      setMsgs((prev) => [
-        ...prev,
-        { role: "assistant", content: entry.a + (entry.cta ? "\n[AGENDAR]" : "") },
-      ]);
-      setLoading(false);
-    }, 380);
   }
 
   async function send(text: string) {
@@ -139,7 +167,7 @@ export function ChatWidget() {
         {
           role: "assistant",
           content:
-            "Estou com dificuldade de conexão. Se preferir, fale direto com o consultório pelo WhatsApp.\n[AGENDAR]",
+            "A conexão falhou. Tente de novo ou escreva para a secretaria pelo WhatsApp.\n[AGENDAR]",
         },
       ]);
     } finally {
@@ -147,15 +175,13 @@ export function ChatWidget() {
     }
   }
 
+  const ultima = msgs.reduce((u, m, i) => (m.role === "user" ? i : u), -1);
+
   return (
     <>
       {/*
-        Some com o painel aberto. Ficava um segundo "×" por cima da conversa, e
-        o painel já tem o dele no cabeçalho.
-
-        O personagem no lugar do balãozinho genérico: é o mesmo Estetô que
-        convida ao cadastro, então quem clica aqui já sabe com quem vai falar.
-        O `aria-hidden` evita que o rótulo dele repita o do botão.
+        Some com o painel aberto: o painel já tem o "×" dele no cabeçalho.
+        O `aria-hidden` no desenho evita que o rótulo dele repita o do botão.
       */}
       <button
         ref={botaoRef}
@@ -163,11 +189,11 @@ export function ChatWidget() {
         onClick={() => setOpen(true)}
         aria-label="Falar com o Estetô, assistente virtual"
         aria-expanded={open}
-        /* sai da frente com o menu de toque aberto — ver globals.css */
+        /* sai da frente com o menu aberto, ver globals.css */
         data-flutuante=""
-        className={`glass fixed bottom-[6.25rem] right-6 z-[70] h-14 w-14 items-center justify-center rounded-full shadow-[0_6px_18px_-8px_rgba(0,0,0,0.45)] ${
+        className={`fixed bottom-[6.25rem] right-6 z-[70] h-14 w-14 items-center justify-center rounded-full border hairline bg-[var(--bg-elevated)] shadow-[0_6px_18px_-8px_rgba(0,0,0,0.45)] transition-[opacity,visibility] duration-200 ${
           open ? "hidden" : "flex"
-        }`}
+        } ${descendo ? "max-sm:invisible max-sm:opacity-0" : ""}`}
       >
         <span aria-hidden="true" className="translate-y-[1px]">
           <Estetoscopio tamanho={34} recorte="cabeca" humor="feliz" />
@@ -177,170 +203,143 @@ export function ChatWidget() {
         )}
       </button>
 
-      {/* Painel */}
       <div
         role="dialog"
         aria-label="Assistente virtual do consultório"
+        data-painel=""
         /*
           `inert`, e não `aria-hidden`: fechado, o painel fica transparente mas
           continua na página, e o Tab entrava nos botões que ninguém vê.
         */
         inert={!open}
-        /* sai da frente com o menu de toque aberto — ver globals.css */
-        data-flutuante=""
-        className={`fixed z-[69] flex flex-col overflow-hidden transition-all duration-400 ${
-          open ? "pointer-events-auto opacity-100" : "pointer-events-none translate-y-4 opacity-0"
-        } inset-0 sm:inset-auto sm:bottom-6 sm:right-6 sm:h-[640px] sm:max-h-[calc(100dvh-7rem)] sm:w-[400px] sm:rounded-3xl`}
-        style={{ background: "var(--bg)" }}
+        className={`fixed inset-0 z-[80] flex flex-col overflow-hidden border-[var(--line)] bg-[var(--bg)] transition-[opacity,transform] duration-300 sm:inset-auto sm:bottom-6 sm:right-6 sm:h-[640px] sm:max-h-[calc(100dvh-7rem)] sm:w-[400px] sm:rounded-xl sm:border sm:shadow-[0_18px_50px_-20px_rgba(0,0,0,0.45)] ${
+          open ? "opacity-100" : "pointer-events-none translate-y-4 opacity-0"
+        }`}
       >
-        <div className="glass flex h-full flex-col sm:rounded-3xl">
-          {/* cabeçalho */}
-          <header className="flex items-center gap-3 border-b hairline px-5 py-4">
-            <span aria-hidden="true" className="shrink-0">
-              <Estetoscopio tamanho={34} recorte="cabeca" humor="feliz" />
-            </span>
-            <div className="min-w-0 flex-1">
-              <p className="font-display font-medium">Estetô · assistente do consultório</p>
-              <p className="text-sm text-faint">
-                Tira dúvidas · não substitui consulta
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={fechar}
-              aria-label="Fechar"
-              className="botao-icone flex text-xl"
-            >
-              ×
-            </button>
-          </header>
+        <header className="flex items-center gap-3 border-b hairline px-5 py-3.5">
+          <span aria-hidden="true" className="shrink-0">
+            <Estetoscopio tamanho={34} recorte="cabeca" humor="feliz" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="font-display text-lg font-medium leading-tight">Estetô</p>
+            <p className="text-sm leading-tight text-faint">Assistente automático do consultório</p>
+          </div>
+          <button type="button" onClick={fechar} aria-label="Fechar" className="botao-icone">
+            <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5 fill-none stroke-current stroke-2">
+              <path d="M6 6l12 12M18 6 6 18" strokeLinecap="round" />
+            </svg>
+          </button>
+        </header>
 
-          {/* mensagens */}
-          <div ref={listRef} className="flex-1 space-y-4 overflow-y-auto px-5 py-5">
-            {msgs.map((m, i) => {
-              const { text, cta } = parse(m.content);
-              const mine = m.role === "user";
-              return (
-                <div key={i} className={mine ? "flex justify-end" : ""}>
-                  <div
-                    className={`text-[0.95rem] leading-relaxed ${
-                      mine
-                        ? "max-w-[90%] whitespace-pre-wrap rounded-2xl bg-[var(--accent-soft)] px-4 py-3 text-[var(--fg)]"
-                        : "text-muted"
+        {/* `relative` porque a rolagem até a pergunta usa `offsetTop` */}
+        <div ref={listRef} aria-live="polite" className="relative flex-1 space-y-4 overflow-y-auto px-5 py-5">
+          {msgs.map((m, i) => {
+            const { text, cta } = parse(m.content);
+            const mine = m.role === "user";
+            return (
+              <div
+                key={i}
+                ref={i === ultima ? ultimaPergunta : undefined}
+                className={mine ? "flex justify-end" : ""}
+              >
+                <div
+                  className={`leading-relaxed ${
+                    mine
+                      ? "max-w-[90%] whitespace-pre-wrap rounded-xl bg-[var(--faixa)] px-4 py-2.5"
+                      : "text-muted"
+                  }`}
+                >
+                  {mine ? text : <RichText text={text} aoSair={() => setOpen(false)} />}
+                  {cta && (
+                    <a
+                      href={whatsappLink()}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn-primary btn-menor mt-4"
+                    >
+                      Agendar consulta
+                    </a>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+
+          {loading && <p className="text-faint">Respondendo…</p>}
+
+          {showFaq && !loading && (
+            <div>
+              {/* em uma linha só, que corre para o lado: em duas, as abas tomavam o lugar das perguntas */}
+              <div className="-mx-5 flex gap-5 overflow-x-auto border-b hairline px-5 [scrollbar-width:none]">
+                {CATEGORIAS.map((c) => (
+                  <button
+                    key={c}
+                    type="button"
+                    onClick={() => setCat(c)}
+                    aria-pressed={cat === c}
+                    className={`-mb-px shrink-0 border-b-2 py-2.5 text-sm font-semibold transition-colors ${
+                      cat === c
+                        ? "border-[var(--accent)] text-[var(--accent)]"
+                        : "border-transparent text-muted hover:text-[var(--fg)]"
                     }`}
                   >
-                    {mine ? text : <RichText text={text} />}
-                    {cta && (
-                      <a
-                        href={whatsappLink()}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="btn-primary mt-4 w-full"
-                      >
-                        Agendar pelo WhatsApp
-                      </a>
-                    )}
-                  </div>
-                </div>
-              );
-            })}
-
-            {loading && (
-              <div className="inline-flex items-center gap-1.5 py-3">
-                {[0, 1, 2].map((d) => (
-                  <span
-                    key={d}
-                    className="h-1.5 w-1.5 animate-bounce rounded-full bg-[var(--accent)]"
-                    style={{ animationDelay: `${d * 130}ms` }}
-                  />
+                    {c}
+                  </button>
                 ))}
               </div>
-            )}
 
-            {/* FAQ clicável */}
-            {showFaq && !loading && (
-              <div className="pt-1">
-                <p className="mb-2.5 text-sm text-faint">Perguntas frequentes</p>
-
-                {/* categorias */}
-                <div className="mb-3 flex flex-wrap gap-x-5 gap-y-1">
-                  {CATEGORIAS.map((c) => (
-                    <button
-                      key={c}
-                      type="button"
-                      onClick={() => setCat(c)}
-                      aria-pressed={cat === c}
-                      className={`py-1.5 text-sm font-semibold underline-offset-[6px] transition-colors ${
-                        cat === c
-                          ? "text-[var(--accent)] underline decoration-2"
-                          : "text-muted hover:text-[var(--fg)]"
-                      }`}
-                    >
-                      {c}
-                    </button>
-                  ))}
-                </div>
-
-                {/* perguntas da categoria */}
-                <div className="border-b hairline">
-                  {FAQ_CHAT.filter((f) => f.categoria === cat).map((f) => (
-                    <button
-                      key={f.q}
-                      type="button"
-                      onClick={() => answerFaq(f)}
-                      className="block w-full border-t hairline py-3 text-left text-[0.95rem] leading-snug transition-colors hover:text-[var(--accent)]"
-                    >
-                      {f.q}
-                    </button>
-                  ))}
-                </div>
+              <div>
+                {FAQ_CHAT.filter((f) => f.categoria === cat).map((f) => (
+                  <button
+                    key={f.q}
+                    type="button"
+                    onClick={() => answerFaq(f)}
+                    className="block w-full border-b hairline py-3 text-left leading-snug transition-colors hover:text-[var(--accent)]"
+                  >
+                    {f.q}
+                  </button>
+                ))}
               </div>
-            )}
-
-            {/* reabrir o FAQ depois de uma resposta */}
-            {!showFaq && !loading && (
-              <button
-                type="button"
-                onClick={() => setShowFaq(true)}
-                className="font-semibold text-[var(--accent)] underline-offset-4 hover:underline"
-              >
-                Ver todas as perguntas
-              </button>
-            )}
-          </div>
-
-          {/* entrada */}
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              send(input);
-            }}
-            className="border-t hairline p-3"
-          >
-            <div className="flex items-center gap-2">
-              <input
-                ref={inputRef}
-                value={input}
-                onChange={(e) => setInput(e.target.value)}
-                placeholder="Escreva sua dúvida…"
-                aria-label="Sua mensagem"
-                maxLength={500}
-                className="min-w-0 flex-1 rounded-lg bg-transparent px-3 py-2.5 outline-none placeholder:text-faint"
-              />
-              <button
-                type="submit"
-                disabled={!input.trim() || loading}
-                className="btn-primary btn-menor disabled:opacity-40"
-              >
-                Enviar
-              </button>
             </div>
-            <p className="px-3 pt-2 text-[0.8rem] leading-snug text-faint">
-              Assistente automático. Não realiza diagnóstico nem orientação de tratamento.
-              Em emergências, ligue 192.
-            </p>
-          </form>
+          )}
+
+          {!showFaq && !loading && (
+            <button
+              type="button"
+              onClick={() => setShowFaq(true)}
+              className="font-semibold text-[var(--accent)] underline-offset-4 hover:underline"
+            >
+              Ver outras perguntas
+            </button>
+          )}
         </div>
+
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            send(input);
+          }}
+          className="border-t hairline px-4 pb-3 pt-4"
+        >
+          <div className="flex items-center gap-2">
+            <input
+              ref={inputRef}
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              placeholder="Escreva sua dúvida"
+              aria-label="Sua mensagem"
+              maxLength={500}
+              className="campo min-w-0 flex-1"
+            />
+            <button type="submit" disabled={!input.trim() || loading} className="btn-primary">
+              Enviar
+            </button>
+          </div>
+          <p className="pt-2.5 text-xs leading-snug text-faint">
+            Não faz diagnóstico. Em emergência, ligue 192. As mensagens passam por um serviço
+            de inteligência artificial: não escreva dados de saúde.
+          </p>
+        </form>
       </div>
     </>
   );

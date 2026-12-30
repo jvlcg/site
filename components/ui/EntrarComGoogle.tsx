@@ -74,23 +74,13 @@ type Props = {
   /** Escuro ou claro — o botão do Google não herda o tema do site sozinho. */
   escuro: boolean;
   /**
-   * O que dizer quando o botão não carrega, e **por que isto é uma prop**.
-   *
-   * O texto padrão manda preencher os campos abaixo, que é a saída certa no
-   * cadastro de paciente — lá o Google só adianta o preenchimento. Na tela de
-   * entrar não há campo nenhum abaixo: o Google é o único caminho, e mandar a
-   * pessoa preencher o que não existe é pior que não dizer nada.
-   */
-  alternativa?: React.ReactNode;
-  /**
-   * Em que tela o botão está. O convite muda com ela.
+   * Em que tela o botão está.
    *
    * No cadastro, o Google só adianta dois campos, e dá para preencher tudo à
    * mão. Na tela de entrar ele é a própria conta e não há campo nenhum: o texto
-   * do cadastro aparecia ali dizendo "nenhuma conta é criada" e "preencha os
-   * campos abaixo", e as duas frases eram falsas.
+   * do cadastro já apareceu ali mandando preencher "os campos abaixo".
    */
-  uso?: "cadastro" | "entrada";
+  uso: "cadastro" | "entrada";
 };
 
 /**
@@ -113,12 +103,7 @@ function lerCarga(token: string): { name?: string; email?: string } | null {
   }
 }
 
-export function EntrarComGoogle({
-  aoIdentificar,
-  escuro,
-  alternativa,
-  uso = "cadastro",
-}: Props) {
+export function EntrarComGoogle({ aoIdentificar, escuro, uso }: Props) {
   const [fase, setFase] = useState<"convite" | "carregando" | "pronto" | "erro">("convite");
   /**
    * Script do Google disponível — separado de `fase` de propósito.
@@ -302,10 +287,17 @@ export function EntrarComGoogle({
     return (
       <div className="leading-relaxed text-muted">
         <p>
-          {alternativa ?? (
+          {uso === "cadastro" ? (
+            "O botão do Google não carregou. Preencha os campos abaixo: o cadastro é o mesmo."
+          ) : (
             <>
-              Não foi possível carregar o botão do Google agora. Sem problema —
-              é só preencher os campos abaixo normalmente.
+              O botão do Google não carregou. Em geral é um bloqueador de anúncios ou uma extensão
+              de privacidade. Desative a extensão neste site ou abra a página numa janela anônima.
+              Se continuar assim, escreva para{" "}
+              <a href={`mailto:${site.email}`} className="text-[var(--accent)] underline underline-offset-4">
+                {site.email}
+              </a>
+              .
             </>
           )}
         </p>
@@ -330,14 +322,7 @@ export function EntrarComGoogle({
   return fase === "convite" ? (
     <div>
       {uso === "cadastro" && (
-        <>
-          <p className="font-display text-xl font-medium">Preencher com a sua conta do Google</p>
-          <p className="mt-2 leading-relaxed text-muted">
-            Seu nome e e-mail chegam prontos e confirmados, e você digita só o
-            resto. Nenhuma conta é criada aqui, e o consultório não recebe
-            acesso nenhum ao seu Google.
-          </p>
-        </>
+        <h2 className="font-display text-xl font-medium">Preencher com a conta do Google</h2>
       )}
       {/*
         O aviso vem antes do botão, e não em letra miúda depois, porque a
@@ -346,25 +331,20 @@ export function EntrarComGoogle({
         sensível, e consentimento sensível tem de ser informado e específico
         — não pode estar embutido num botão que a pessoa aperta por hábito.
       */}
-      <p className={`leading-relaxed text-muted ${uso === "cadastro" ? "mt-3" : ""}`}>
-        <strong className="text-[var(--fg)]">Antes de tocar:</strong> ao usar
-        o Google, ele fica sabendo que você{" "}
-        {uso === "cadastro" ? "se cadastrou neste" : "entrou neste"} site — que é
-        de um consultório médico.{" "}
-        {uso === "cadastro" ? (
-          <>
-            Se preferir que isso não aconteça,{" "}
-            <strong className="text-[var(--fg)]">
-              preencha os campos abaixo à mão
-            </strong>
-            : o cadastro é exatamente o mesmo, e nada é enviado ao Google.
-          </>
-        ) : (
-          "As aulas abertas não pedem conta."
-        )}
+      <p className={`leading-relaxed text-muted ${uso === "cadastro" ? "mt-2" : ""}`}>
+        {uso === "cadastro" && "Seu nome e seu e-mail chegam prontos. "}
+        <strong className="text-[var(--fg)]">Antes de tocar:</strong> o Google fica sabendo que você{" "}
+        {uso === "cadastro" ? "se cadastrou no" : "entrou no"} site de um consultório médico.{" "}
+        {uso === "cadastro"
+          ? "Se preferir que não saiba, preencha os campos à mão. O cadastro é o mesmo."
+          : "As aulas abertas não pedem conta."}
       </p>
-      <button type="button" onClick={carregar} className="btn-ghost mt-5">
-        Usar minha conta do Google
+      <button
+        type="button"
+        onClick={carregar}
+        className={uso === "cadastro" ? "btn-ghost btn-menor mt-5" : "btn-primary mt-6"}
+      >
+        {uso === "cadastro" ? "Usar minha conta do Google" : "Entrar com o Google"}
       </button>
     </div>
   ) : (

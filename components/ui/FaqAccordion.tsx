@@ -18,7 +18,7 @@ export function Pergunta({
 }) {
   return (
     <details className="group border-b hairline" name={grupo} open={aberta}>
-      <summary className="font-display flex cursor-pointer list-none items-center justify-between gap-6 py-5 text-lg font-medium leading-snug transition-colors hover:text-[var(--accent)] [&::-webkit-details-marker]:hidden">
+      <summary className="font-display flex cursor-pointer list-none items-center justify-between gap-6 py-5 text-xl font-medium leading-snug transition-colors hover:text-[var(--accent)] [&::-webkit-details-marker]:hidden">
         {titulo}
         <span
           aria-hidden="true"
@@ -27,7 +27,7 @@ export function Pergunta({
           +
         </span>
       </summary>
-      <div className="max-w-2xl pb-7 leading-relaxed text-muted">{children}</div>
+      <div className="max-w-[65ch] pb-7 leading-relaxed text-muted">{children}</div>
     </details>
   );
 }

@@ -57,6 +57,7 @@
   --accent-strong: #084735;
   --accent-soft: rgba(5, 150, 105, 0.12);
   --gold-soft: rgba(160, 128, 70, 0.9);
+  --erro: #b3261e;
   /* Quase opaca: o menu tem de passar em contraste mesmo com algo escuro (o
      player de vídeo dos cursos) rolando por baixo da barra. */
   --header-bg: rgba(255, 255, 255, 0.92);
@@ -77,6 +78,7 @@
   --accent-strong: #b3e2cd;
   --accent-soft: rgba(45, 212, 191, 0.12);
   --gold-soft: rgba(201, 169, 106, 0.9);
+  --erro: #ffb4ab;
   --header-bg: rgba(16, 23, 20, 0.9);
   color-scheme: dark;
 }
@@ -142,18 +144,6 @@ h1, h2, h3, h4 { text-wrap: balance; }
 /* O "×" que o Chrome põe no campo de busca vem azul. */
 input[type="search"]::-webkit-search-cancel-button { filter: grayscale(1); }
 
-/*
-  Era uma névoa de três degradês com `blur(80px)` animado, o filtro mais caro
-  da página. Virou um campo de cor chapado, que separa a seção sem custo.
-  No topo das páginas ela não aparece: ali o fundo é o de cada página.
-*/
-.mesh-bg {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: var(--faixa);
-}
-.camada-fundo .mesh-bg { display: none; }
 /* O fundo do topo se desfaz na página em vez de terminar numa linha. */
 .camada-fundo::after {
   content: "";
@@ -164,7 +154,7 @@ input[type="search"]::-webkit-search-cancel-button { filter: grayscale(1); }
 }
 
 
-/* Scrim: garante contraste do texto sobre cenas 3D / mesh.
+/* Scrim: garante contraste do texto sobre as cenas 3D.
    Colocar como filho posicionado atrás do conteúdo do hero. */
 .scrim {
   position: absolute;
@@ -181,18 +171,6 @@ input[type="search"]::-webkit-search-cancel-button { filter: grayscale(1); }
 }
 
 
-/*
-  ---------- Cartões ----------
-
-  Já tiveram três sombras, reflexo que atravessava na diagonal e inclinação em
-  perspectiva no mouse. Somados em trinta e tantos cartões, liam como efeito de
-  vitrine. Ficou o que informa que dá para clicar: a borda escurece.
-*/
-.card-hover { transition: border-color 0.2s; }
-@media (hover: hover) {
-  .card-hover:hover { border-color: var(--accent); }
-}
-
 .btn-primary {
   display: inline-flex;
   align-items: center;
@@ -208,6 +186,8 @@ input[type="search"]::-webkit-search-cancel-button { filter: grayscale(1); }
   transition: background 0.2s;
 }
 .btn-primary:hover { background: var(--accent-strong); }
+.btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
+.btn-primary:disabled:hover { background: var(--accent); }
 
 .btn-ghost {
   display: inline-flex;
@@ -250,6 +230,39 @@ input[type="search"]::-webkit-search-cancel-button { filter: grayscale(1); }
 */
 .com-faixa + section { margin-top: 4rem; }
 
+/*
+  ---------- Campo de formulário ----------
+
+  O mesmo no cadastro, nos comentários, na busca, no assistente e na conta. A
+  borda tem contraste de 3:1 com o fundo: com o fio de 14% de antes, o campo
+  vazio não parecia um lugar de escrever.
+
+  Em `@layer` para as utilidades do Tailwind poderem ajustar largura e altura.
+*/
+@layer components {
+  .campo {
+    width: 100%;
+    min-height: 3rem;
+    border: 1px solid color-mix(in srgb, var(--fg) 50%, transparent);
+    border-radius: 0.5rem;
+    padding: 0.7rem 1rem;
+    color: var(--fg);
+    background-color: var(--bg);
+  }
+  .campo::placeholder { color: var(--fg-faint); opacity: 1; }
+  .campo:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .campo[aria-invalid="true"] { border-color: var(--erro); }
+  select.campo {
+    appearance: none;
+    padding-right: 2.75rem;
+    background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(-45deg, transparent 50%, currentColor 50%);
+    background-position: right 1.35rem center, right 1rem center;
+    background-size: 0.35rem 0.35rem;
+    background-repeat: no-repeat;
+  }
+}
+.texto-erro { color: var(--erro); }
+
 /* Bloco de convite no fim das páginas: verde da marca, igual nos dois temas. */
 .cta-campo { background: #0b5d47; color: #ffffff; }
 .cta-principal, .cta-secundario {
@@ -270,27 +283,24 @@ input[type="search"]::-webkit-search-cancel-button { filter: grayscale(1); }
 .cta-campo :focus-visible { outline-color: #ffffff; }
 
 /*
-  ---------- Botões flutuantes com o menu de toque aberto ----------
+  ---------- Botões flutuantes com o menu ou o assistente aberto ----------
 
-  Com o menu aberto, tudo o que flutua sai da frente: os dois mascotes, o
-  balão de fala, o atalho de cadastro, o assistente e o botão do WhatsApp.
+  Com o menu de toque aberto, tudo o que flutua sai da frente: os dois
+  mascotes, o balão de fala, o atalho de cadastro, o assistente e o botão do
+  WhatsApp. Eles vivem em camadas acima do menu (`z-60`, `z-70`) e cobriam os
+  últimos itens da lista. Com o assistente aberto, saem os outros, que ficavam
+  por trás da janela dele.
 
-  O motivo é de tela pequena. Esses elementos vivem em camadas acima do menu
-  (`z-60`, `z-70`) porque precisam ficar por cima do conteúdo comum — e com o
-  menu aberto isso se vira contra a navegação: em 390 px o balão do mascote
-  cobria o último item da lista, que é o "Contato". Um item de menu tapado por
-  um balão publicitário é pior que o balão não existir.
-
-  Escondo pelo atributo em `<html>` em vez de passar um `aberto` por props
-  para cada um deles: o cabeçalho não precisa conhecer a existência do
-  assistente nem dos mascotes, e um flutuante novo entra na regra só marcando
-  `data-flutuante`, sem tocar no cabeçalho.
+  Escondo pelo atributo em `<html>` em vez de passar um `aberto` por props: o
+  cabeçalho não precisa conhecer o assistente nem os mascotes, e um flutuante
+  novo entra na regra só marcando `data-flutuante`. `data-painel` é a janela
+  do assistente, que cede a vez ao menu e não a si mesma.
 
   `visibility` junto com `opacity` porque só a opacidade deixaria o elemento
-  ainda alcançável pelo leitor de tela e pelo Tab — invisível e clicável é a
-  pior combinação das duas.
+  ainda alcançável pelo leitor de tela e pelo Tab.
 */
-html[data-menu="aberto"] [data-flutuante] {
+html[data-menu="aberto"] :is([data-flutuante], [data-painel]),
+html[data-chat="aberto"] [data-flutuante] {
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
@@ -392,8 +402,8 @@ html[data-menu="aberto"] [data-flutuante] {
   UMA camada, e sem `filter: blur()`.
 
   A primeira versão tinha duas camadas de tela cheia com `blur(64px)`, somadas
-  ao `blur(80px)` que o `.mesh-bg` já usava — três desfoques gigantes na mesma
-  tela. Medido no Lighthouse: **desktop 97 → 81, celular 78 → 63**, com o
+  a uma névoa com `blur(80px)` que já saiu daqui: três desfoques gigantes na
+  mesma tela. Medido no Lighthouse: **desktop 97 → 81, celular 78 → 63**, com o
   bloqueio da thread saindo de 90 ms para 360 ms.
 
   Foi a lição mais cara desta rodada: `transform` é composto pela GPU, mas
@@ -440,7 +450,7 @@ html[data-menu="aberto"] [data-flutuante] {
   from { transform: translate3d(-5%, -3%, 0) scale(1); }
   to   { transform: translate3d(5%, 4%, 0) scale(1.18); }
 }
-/* Mesmo motivo do `.mesh-bg`: no celular o desfoque de tela cheia é caro. */
+/* Só a deriva genérica: as animações próprias de cada página seguem ligadas. */
 @media (pointer: coarse) {
   .aurora::before { animation: none; }
 }
@@ -769,20 +779,11 @@ html[data-menu="aberto"] [data-flutuante] {
 /*
   ---------- No celular elas CONTINUAM rodando ----------
 
-  Eu as tinha desligado em `pointer: coarse`, junto com o `.mesh-bg`. Era
-  errado, e o motivo do erro vale registrar: copiei a regra do mesh sem
-  reavaliar se ela ainda se aplicava.
-
-  O mesh é desligado no celular porque tem `filter: blur(80px)` numa camada do
-  tamanho da tela — o navegador precisa rasterizar o borrão a cada quadro, e
-  isso é caro em qualquer aparelho. **A aurora perdeu o desfoque** quando esta
-  camada foi otimizada (ver o comentário do `.aurora`): hoje ela é um degradê
-  sem filtro que anima só `transform`, e `transform` a GPU compõe sem repintar
-  e sem tocar na thread principal.
-
-  Ou seja: a razão que justificava desligar o mesh nunca se aplicou à aurora
-  depois da otimização. O que restou foi um celular sem nenhuma das onze
-  animações — justamente onde está a maior parte das visitas.
+  Já estiveram desligadas em `pointer: coarse`, por analogia com uma névoa de
+  `blur(80px)` que existia aqui e era cara em qualquer aparelho. A aurora é um
+  degradê sem filtro que anima só `transform`, e isso a GPU compõe sem repintar
+  e sem tocar na thread principal. Desligá-las deixava sem fundo próprio
+  justamente o celular, de onde vem a maior parte das visitas.
 
   Medido depois de religar: o Lighthouse de celular não se mexeu.
 
@@ -1013,7 +1014,6 @@ html[data-menu="aberto"] [data-flutuante] {
     transform: none;
     transition: none;
   }
-  .mesh-bg { animation: none; }
   /*
     A camada Apple inteira sai para quem pediu menos movimento. Não basta o
     `animation-duration: 0.01ms` do coringa abaixo: as animações amarradas à

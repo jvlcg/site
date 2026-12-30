@@ -193,17 +193,19 @@ mesmo tempo. Editar esse arquivo atualiza todos eles de uma vez:
 | Destino | O que consome |
 | --- | --- |
 | `/perguntas-frequentes` | `FAQ_COMPLETO` — página pública, agrupada por categoria |
-| Chat flutuante | `FAQ` — só as perguntas curtas, clicáveis |
+| Chat flutuante | `FAQ_CHAT` — todas, menos as marcadas com `soPagina` |
 | `/llms.txt` | `FAQ_COMPLETO` — respostas em texto puro para IAs |
 
-- `FAQ` — perguntas que aparecem **também** no chat (respostas curtas).
-- `FAQ_EXTRA` — perguntas **só da página** (respostas longas demais para o chat).
+- A ordem do arquivo é a ordem dentro de cada assunto.
+- `soPagina: true` deixa a pergunta fora do chat (resposta longa demais para ele).
 - `categoria` define em qual seção da página a pergunta cai; as categorias viram
   âncoras (`#agendamento`, `#consultorio`, …).
-- `cta: true` adiciona o botão de agendamento pelo WhatsApp abaixo da resposta.
+- `cta: true` põe o convite para agendar abaixo da resposta. Só nas perguntas
+  que já são sobre marcar consulta.
+- Nas respostas valem `**negrito**` e `[texto](/pagina)`.
 
-A página gera Schema `FAQPage` automaticamente a partir dessas entradas — cada
-pergunta pode virar um *rich result* no Google.
+A página gera Schema `FAQPage` a partir dessas entradas. Ele fica só nela, e não
+na home: dado estruturado precisa corresponder ao que a página mostra.
 
 ### Análise de oportunidade (automática, toda segunda)
 

@@ -53,7 +53,6 @@ export function FundoDaPagina({
         data-desenho={semente ? desenhoDoFundo(semente) : undefined}
         style={semente ? variacaoDoFundo(semente) : undefined}
       />
-      <div className="mesh-bg" />
     </div>
   );
 }

@@ -40,6 +40,11 @@ export function normalizar(texto: string): string {
     .replace(/[̀-ͯ]/g, "");
 }
 
+/** Palavras que não dizem o assunto. "Dor no joelho" procura "dor" e "joelho". */
+const VAZIAS = new Set(
+  "a ao aos as com como da das de do dos e em o os ou na nas no nos para pelo pela por qual quais que se um uma".split(" ")
+);
+
 /**
  * Ordena por relevância, não por posição no índice.
  *
@@ -52,16 +57,19 @@ export function normalizar(texto: string): string {
  * assuntos juntos, não a união de tudo que fala de dor com tudo que fala de
  * canabidiol.
  */
-export function buscar(itens: ItemBusca[], consulta: string, limite = 12): ItemBusca[] {
-  const termos = normalizar(consulta)
+export function buscar(itens: ItemBusca[], consulta: string): ItemBusca[] {
+  const palavras = normalizar(consulta)
     .split(/\s+/)
     .filter((t) => t.length > 1);
+  const cheias = palavras.filter((t) => !VAZIAS.has(t));
+  const termos = cheias.length > 0 ? cheias : palavras;
   if (termos.length === 0) return [];
 
   const pontuados: { item: ItemBusca; pontos: number }[] = [];
 
   for (const item of itens) {
     const titulo = normalizar(item.titulo);
+    const assunto = normalizar(item.tipo);
     const identidade = normalizar(item.termos);
     const corpo = item.corpo ? normalizar(item.corpo) : "";
 
@@ -78,8 +86,16 @@ export function buscar(itens: ItemBusca[], consulta: string, limite = 12): ItemB
         break;
       }
 
+      const comecoDePalavra = new RegExp(`(^|[^a-z0-9])${escapar(termo)}`);
       if (noTitulo) pontos += 10;
-      if (new RegExp(`(^|[^a-z0-9])${escapar(termo)}`).test(titulo)) pontos += 6;
+      if (comecoDePalavra.test(titulo)) pontos += 6;
+      /*
+        Desempata os quinze títulos que têm "dor": primeiro os do assunto Dor
+        crônica e os que começam pela palavra. Empatados, valia a data, e o
+        primeiro resultado era sobre canabidiol e opioides.
+      */
+      if (comecoDePalavra.test(assunto)) pontos += 4;
+      if (titulo.startsWith(termo)) pontos += 3;
       if (naIdentidade) pontos += 3;
       /*
         O corpo vale um ponto, contra os três da identidade. É o suficiente
@@ -92,10 +108,7 @@ export function buscar(itens: ItemBusca[], consulta: string, limite = 12): ItemB
     if (serve) pontuados.push({ item, pontos });
   }
 
-  return pontuados
-    .sort((a, b) => b.pontos - a.pontos)
-    .slice(0, limite)
-    .map((p) => p.item);
+  return pontuados.sort((a, b) => b.pontos - a.pontos).map((p) => p.item);
 }
 
 /** O que a pessoa digita vira regex aqui; um "(" solto quebraria a busca. */

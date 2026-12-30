@@ -62,6 +62,32 @@ export function getAllArticles(): Article[] {
 }
 
 /**
+ * O assunto que fica por último nas listas e fora da abertura do blog.
+ *
+ * O CRM e o CFM estão fiscalizando a publicidade desse tema, e o médico pediu
+ * para não dar destaque a ele. Os artigos continuam no ar, na busca e no mapa.
+ */
+export const ASSUNTO_SEM_DESTAQUE = "Cannabis medicinal";
+
+/**
+ * Os artigos separados por assunto, do que tem mais textos para o que tem
+ * menos. Dentro de cada um, do mais novo para o mais antigo.
+ */
+export function artigosPorAssunto(): { assunto: string; artigos: Article[] }[] {
+  const grupos = new Map<string, Article[]>();
+  for (const a of getAllArticles()) {
+    grupos.set(a.category, [...(grupos.get(a.category) ?? []), a]);
+  }
+  return [...grupos]
+    .map(([assunto, artigos]) => ({ assunto, artigos }))
+    .sort(
+      (a, b) =>
+        Number(a.assunto === ASSUNTO_SEM_DESTAQUE) - Number(b.assunto === ASSUNTO_SEM_DESTAQUE) ||
+        b.artigos.length - a.artigos.length
+    );
+}
+
+/**
  * O que oferecer no fim da leitura: primeiro o mesmo assunto, depois o resto.
  *
  * Antes eram sempre os dois artigos mais novos do blog, em toda página: quem

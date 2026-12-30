@@ -20,7 +20,7 @@ export function WhatsAppFab() {
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Agendar consulta pelo WhatsApp"
-      /* sai da frente com o menu de toque aberto — ver globals.css */
+      /* sai da frente com o menu ou o assistente aberto, ver globals.css */
       data-flutuante=""
       /**
        * Fora da ordem de tabulação enquanto está invisível.

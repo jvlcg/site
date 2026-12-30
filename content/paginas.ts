@@ -1,3 +1,5 @@
+import { temAplicativos } from "./aplicativos";
+
 /**
  * As páginas fixas do site, com o texto que as descreve.
  *
@@ -30,31 +32,34 @@ export type PaginaFixa = {
   busca?: string;
 };
 
-export const PAGINAS_FIXAS: PaginaFixa[] = [
+const TODAS: PaginaFixa[] = [
   // Atendimento
-  { grupo: "Atendimento", href: "/clinica-medica", label: "Clínica Médica e Check-up", desc: "Consultas aprofundadas, prevenção e acompanhamento contínuo.", busca: "emagrecimento diabetes colesterol pressão alta exames de sangue prevenção clínico geral médico geral ansiedade insônia dor crônica" },
-  { grupo: "Atendimento", href: "/medicina-esportiva", label: "Medicina Esportiva e Performance", desc: "Manejo de dor, retorno ao esporte e saúde de quem treina.", busca: "lesão dor no joelho dor nas costas tendinite treino academia corrida atleta voltar a treinar" },
-  { grupo: "Atendimento", href: "/telemedicina", label: "Telemedicina", desc: "Consulta por vídeo para todo o Brasil, com prescrição digital.", busca: "consulta online consulta por vídeo receita digital atendimento a distância outro estado" },
+  { grupo: "Atendimento", href: "/clinica-medica", label: "Clínica médica e check-up", desc: "Consulta, prevenção e acompanhamento ao longo dos anos.", busca: "emagrecimento diabetes colesterol pressão alta exames de sangue prevenção clínico geral médico geral ansiedade insônia dor crônica" },
+  { grupo: "Atendimento", href: "/medicina-esportiva", label: "Medicina esportiva", desc: "Avaliação de dor, retorno ao esporte e saúde de quem treina.", busca: "performance lesão dor no joelho dor nas costas tendinite treino academia corrida atleta voltar a treinar" },
+  { grupo: "Atendimento", href: "/telemedicina", label: "Telemedicina", desc: "Consulta por vídeo para todo o Brasil, com receita digital.", busca: "consulta online consulta por vídeo receita digital atendimento a distância outro estado" },
 
   // O consultório
-  { grupo: "O consultório", href: "/consultorio", label: "Consultório em Goiânia", desc: "Fotos da estrutura, localização no mapa e como chegar.", busca: "endereço como chegar onde fica setor sul goiânia clínica fisiogyn mapa" },
-  { grupo: "O consultório", href: "/sobre", label: "Sobre o médico", desc: "Formação, trajetória de pesquisa e publicações científicas.", busca: "formação currículo lattes crm especialidade experiência quem é o médico" },
-  { grupo: "O consultório", href: "/contato", label: "Contato e agendamento", desc: "Canais de atendimento, endereço e mapa.", busca: "whatsapp telefone agendar marcar consulta horário de atendimento falar com a secretária" },
-  { grupo: "O consultório", href: "/perguntas-frequentes", label: "Perguntas frequentes", desc: "Respostas sobre consultas, valores, convênios e telemedicina.", busca: "quanto custa preço valor da consulta convênio plano de saúde reembolso primeira consulta retorno" },
-  { grupo: "O consultório", href: "/voluntariado", label: "Projetos voluntários", desc: "Trabalho comunitário realizado e iniciativas em preparação." },
-  { grupo: "O consultório", href: "/cadastro", label: "Cadastro de pacientes", desc: "Canal digital direto com o consultório e prioridade no retorno.", busca: "criar conta cadastrar-se área do paciente login" },
+  { grupo: "O consultório", href: "/consultorio", label: "Consultório em Goiânia", desc: "Fotos, endereço, mapa e como chegar.", busca: "endereço como chegar onde fica setor sul goiânia clínica fisiogyn mapa" },
+  { grupo: "O consultório", href: "/sobre", label: "Sobre o médico", desc: "Formação, trajetória e publicações científicas.", busca: "formação currículo lattes crm especialidade experiência quem é o médico" },
+  { grupo: "O consultório", href: "/contato", label: "Contato e agendamento", desc: "WhatsApp da secretaria, endereço e mapa.", busca: "whatsapp telefone agendar marcar consulta horário de atendimento falar com a secretária" },
+  { grupo: "O consultório", href: "/perguntas-frequentes", label: "Perguntas frequentes", desc: "Consulta, valores, convênios, receitas e telemedicina.", busca: "quanto custa preço valor da consulta convênio plano de saúde reembolso primeira consulta retorno" },
+  { grupo: "O consultório", href: "/cadastro", label: "Cadastro de pacientes", desc: "Deixe seus dados prontos para a consulta.", busca: "criar conta cadastrar-se área do paciente login" },
+  { grupo: "O consultório", href: "/voluntariado", label: "Projetos voluntários", desc: "Trabalho comunitário já realizado e o que está em preparação." },
 
   // Conteúdo
-  { grupo: "Conteúdo", href: "/cursos", label: "Cursos e aulas em vídeo", desc: "Aulas sobre saúde em linguagem sem jargão. Conteúdo gratuito e cursos completos.", busca: "aulas vídeos curso online assistir" },
-  { grupo: "Conteúdo", href: "/blog", label: "Blog — educação em saúde", desc: "Textos educativos para pacientes.", busca: "artigos textos educação em saúde ler" },
-  { grupo: "Conteúdo", href: "/artigos", label: "Artigos científicos", desc: "Produção científica publicada em periódicos e congressos." },
-  { grupo: "Conteúdo", href: "/poemas", label: "Poemas", desc: "Escrita pessoal, com análise literária de cada texto. Sem conteúdo médico." },
-  { grupo: "Conteúdo", href: "/aplicativos", label: "Aplicativos", desc: "Aplicativos autorais, indicações para médicos e pacientes, e coisas fora do tema." },
+  { grupo: "Conteúdo", href: "/blog", label: "Blog", desc: "Textos de educação em saúde para quem não é da área.", busca: "artigos textos educação em saúde ler" },
+  { grupo: "Conteúdo", href: "/artigos", label: "Artigos científicos", desc: "O que foi publicado em periódicos e congressos." },
+  { grupo: "Conteúdo", href: "/cursos", label: "Cursos", desc: "Reflexões em vídeo e leituras dos textos do Dr. José Victor. Gratuitas.", busca: "aulas vídeos curso online assistir" },
+  { grupo: "Conteúdo", href: "/poemas", label: "Poemas", desc: "Escrita pessoal, com uma leitura de cada poema. Sem conteúdo médico." },
+  { grupo: "Conteúdo", href: "/aplicativos", label: "Aplicativos", desc: "Aplicativos autorais e indicações para médicos e pacientes." },
 
   // Institucional
-  { grupo: "Institucional", href: "/politica-de-privacidade", label: "Política de Privacidade", desc: "Tratamento de dados conforme a LGPD.", busca: "lgpd dados pessoais cookies privacidade" },
+  { grupo: "Institucional", href: "/politica-de-privacidade", label: "Política de privacidade", desc: "O que o site faz com os seus dados.", busca: "lgpd dados pessoais cookies privacidade" },
   { grupo: "Institucional", href: "/termos-dos-cursos", label: "Termos de uso dos cursos", desc: "Acesso, reembolso em 7 dias e uso do conteúdo em vídeo." },
 ];
+
+/** `/aplicativos` só entra quando houver algum publicado: hoje a página está vazia. */
+export const PAGINAS_FIXAS = TODAS.filter((p) => p.href !== "/aplicativos" || temAplicativos());
 
 /** Os grupos na ordem em que devem aparecer, com as páginas de cada um. */
 export const GRUPOS_DE_PAGINAS = [

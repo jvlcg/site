@@ -12,10 +12,9 @@ import { OrigemDasFotos } from "@/components/blog/OrigemDasFotos";
 import { Triptico } from "@/components/ui/Triptico";
 import { fotoDa } from "@/lib/gallery";
 import { getAllArticles } from "@/lib/articles";
-import { faqForSchema } from "@/lib/chat-faq";
 import { publicationStats } from "@/lib/publications";
 import { site, whatsappLink } from "@/lib/site-config";
-import { JsonLd, breadcrumbSchema, faqSchema } from "@/lib/schema";
+import { JsonLd, breadcrumbSchema } from "@/lib/schema";
 import { variacaoDoFundo, desenhoDoFundo } from "@/lib/fundos";
 
 const areas = [
@@ -88,8 +87,8 @@ export default function HomePage() {
       {/* ---------- HERO ---------- */}
       <section className="relative flex min-h-[100svh] items-center overflow-hidden pt-28 pb-16">
         {/*
-          Quatro camadas de fundo em velocidades diferentes, do mais distante
-          ao mais próximo: aurora, mesh, cena neural, véu. A paralaxe entre
+          Três camadas de fundo em velocidades diferentes, da mais distante à
+          mais próxima: aurora, cena neural, véu. A paralaxe entre
           elas — `camada-fundo` desliza mais devagar que a página — é o que dá
           a sensação de profundidade sem custar quadro nenhum de CPU: quem
           desloca é a GPU, por `transform`.
@@ -101,7 +100,6 @@ export default function HomePage() {
             mesma história em vez de disputar a atenção.
           */}
           <div className="aurora" data-fundo="orbita" data-desenho={desenhoDoFundo("/")} style={variacaoDoFundo("/")} />
-          <div className="mesh-bg" />
         </div>
         <ThreeScene kind="neural" className="absolute inset-0" />
         <div className="scrim" />
@@ -272,12 +270,7 @@ export default function HomePage() {
       )}
 
       <CtaSection />
-      <JsonLd
-        data={[
-          breadcrumbSchema([{ name: "Início", path: "/" }]),
-          faqSchema(faqForSchema()),
-        ]}
-      />
+      <JsonLd data={breadcrumbSchema([{ name: "Início", path: "/" }])} />
     </>
   );
 }

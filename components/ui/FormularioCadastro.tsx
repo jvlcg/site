@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTheme } from "next-themes";
+import { whatsappLink } from "@/lib/site-config";
 import { EntrarComGoogle } from "./EntrarComGoogle";
 
 /**
@@ -42,12 +43,16 @@ const CAMPOS: Campo[] = [
     tipo: "tel",
     autoComplete: "tel",
     inputMode: "tel",
-    dica: "WhatsApp, de preferência",
+    dica: "De preferência, o do WhatsApp",
   },
-  { nome: "cpf", rotulo: "CPF", inputMode: "numeric", dica: "Usado no seu cadastro clínico e nos recibos" },
+  { nome: "cpf", rotulo: "CPF", inputMode: "numeric", dica: "Vai no prontuário e nos recibos" },
   { nome: "nascimento", rotulo: "Data de nascimento", tipo: "date", autoComplete: "bday" },
   { nome: "cidade", rotulo: "Cidade onde mora", autoComplete: "address-level2" },
 ];
+
+const DICA_DA_MENSAGEM = "Sintomas e exames são assunto da consulta. Não escreva sobre eles aqui.";
+
+const ROTULO = "mb-2 block font-medium";
 
 const ORIGENS = [
   "Indicação de outro paciente",
@@ -94,6 +99,17 @@ export function FormularioCadastro() {
   const [erros, setErros] = useState<Record<string, string>>({});
   const [estado, setEstado] = useState<"parado" | "enviando" | "pronto">("parado");
   const [falha, setFalha] = useState("");
+  const recebido = useRef<HTMLHeadingElement>(null);
+
+  /*
+    O formulário é alto e o aviso de recebido é curto: sem isto, quem enviava
+    ficava parado no meio da página seguinte, sem ver a confirmação.
+  */
+  useEffect(() => {
+    if (estado !== "pronto") return;
+    recebido.current?.focus({ preventScroll: true });
+    recebido.current?.scrollIntoView({ block: "center" });
+  }, [estado]);
 
   const mudar = (campo: string, valor: string) => {
     setDados((d) => ({ ...d, [campo]: mascarar(campo, valor) }));
@@ -137,26 +153,40 @@ export function FormularioCadastro() {
   if (estado === "pronto") {
     return (
       <div className="border-y hairline py-10">
-        <h2 className="font-display text-3xl font-medium">
-          Pronto, {dados.nome.split(" ")[0]}. Cadastro recebido.
+        <h2 ref={recebido} tabIndex={-1} className="font-display text-3xl font-medium outline-none">
+          Cadastro recebido, {dados.nome.trim().split(" ")[0]}.
         </h2>
         <p className="mt-3 max-w-lg text-lg leading-relaxed text-muted">
-          Seus dados chegaram e ficam guardados de forma criptografada. O consultório entra em
-          contato pelo telefone que você informou.
+          Seus dados estão guardados com criptografia. Para marcar consulta, fale com a secretaria
+          pelo WhatsApp.
         </p>
+        <a href={whatsappLink()} target="_blank" rel="noopener noreferrer" className="btn-primary mt-7">
+          Agendar consulta
+        </a>
       </div>
     );
   }
 
-  const classeCampo = (campo: string) =>
-    `glass w-full rounded-2xl px-4 py-3.5 text-[0.95rem] outline-none ring-1 transition-all placeholder:text-faint focus:ring-2 ${
-      erros[campo]
-        ? "ring-red-500/70"
-        : "ring-[color-mix(in_srgb,var(--fg)_14%,transparent)] focus:ring-[var(--accent)]"
-    }`;
+  /** O que liga o campo à mensagem de erro dele, ou à dica. */
+  const ligar = (campo: string, dica?: string) => ({
+    "aria-invalid": Boolean(erros[campo]),
+    "aria-describedby": erros[campo] || dica ? `apoio-${campo}` : undefined,
+  });
+
+  /** Abaixo do campo: o erro, quando existe, ou a dica. */
+  const apoio = (campo: string, dica?: string) =>
+    erros[campo] ? (
+      <p id={`apoio-${campo}`} className="texto-erro mt-1.5 text-sm">
+        {erros[campo]}
+      </p>
+    ) : dica ? (
+      <p id={`apoio-${campo}`} className="mt-1.5 text-sm text-faint">
+        {dica}
+      </p>
+    ) : null;
 
   return (
-    <form onSubmit={enviar} noValidate className="glass rounded-3xl p-6 sm:p-9">
+    <form onSubmit={enviar} noValidate>
       {/*
         O atalho do Google vem antes dos campos, que é onde ele serve para
         alguma coisa: depois de a pessoa já ter digitado o nome e o e-mail,
@@ -164,6 +194,7 @@ export function FormularioCadastro() {
       */}
       <div className="mb-8 border-b hairline pb-8">
         <EntrarComGoogle
+          uso="cadastro"
           escuro={resolvedTheme === "dark"}
           aoIdentificar={({ nome, email, credencial }) => {
             setCredencialGoogle(credencial);
@@ -180,13 +211,12 @@ export function FormularioCadastro() {
         />
       </div>
 
-      <div className="grid gap-5 sm:grid-cols-2">
+      <p className="mb-6 text-muted">Só a mensagem do fim é opcional.</p>
+
+      <div className="grid gap-x-6 gap-y-5 sm:grid-cols-2">
         {CAMPOS.map((campo) => (
           <div key={campo.nome} className={campo.nome === "nome" ? "sm:col-span-2" : ""}>
-            <label
-              htmlFor={`campo-${campo.nome}`}
-              className="mb-2 block font-medium"
-            >
+            <label htmlFor={`campo-${campo.nome}`} className={ROTULO}>
               {campo.rotulo}
             </label>
             <input
@@ -197,34 +227,27 @@ export function FormularioCadastro() {
               autoComplete={campo.autoComplete}
               value={dados[campo.nome]}
               onChange={(e) => mudar(campo.nome, e.target.value)}
-              aria-invalid={!!erros[campo.nome]}
-              aria-describedby={erros[campo.nome] ? `erro-${campo.nome}` : undefined}
-              className={classeCampo(campo.nome)}
+              required
+              {...ligar(campo.nome, campo.dica)}
+              className="campo"
             />
-            {erros[campo.nome] ? (
-              <p id={`erro-${campo.nome}`} className="mt-1.5 text-sm text-red-400">
-                {erros[campo.nome]}
-              </p>
-            ) : campo.dica ? (
-              <p className="mt-1.5 text-sm text-faint">{campo.dica}</p>
-            ) : null}
+            {apoio(campo.nome, campo.dica)}
           </div>
         ))}
 
-        <div className="sm:col-span-2">
-          <label
-            htmlFor="campo-origem"
-            className="mb-2 block font-medium"
-          >
-            Como você chegou até o consultório
+        {/* ao lado da cidade: com ela sozinha na linha, sobrava meia coluna vazia */}
+        <div>
+          <label htmlFor="campo-origem" className={ROTULO}>
+            Como conheceu o consultório
           </label>
           <select
             id="campo-origem"
             name="origem"
             value={dados.origem}
             onChange={(e) => mudar("origem", e.target.value)}
-            aria-invalid={!!erros.origem}
-            className={classeCampo("origem")}
+            required
+            {...ligar("origem")}
+            className="campo"
           >
             <option value="">Selecione</option>
             {ORIGENS.map((o) => (
@@ -233,76 +256,82 @@ export function FormularioCadastro() {
               </option>
             ))}
           </select>
-          {erros.origem && <p className="mt-1.5 text-sm text-red-400">{erros.origem}</p>}
+          {apoio("origem")}
         </div>
 
         <div className="sm:col-span-2">
-          <label
-            htmlFor="campo-observacao"
-            className="mb-2 block font-medium"
-          >
-            Quer contar algo antes do contato? (opcional)
+          <label htmlFor="campo-observacao" className={ROTULO}>
+            Mensagem (opcional)
           </label>
           <textarea
             id="campo-observacao"
             name="observacao"
             rows={3}
+            maxLength={500}
             value={dados.observacao}
             onChange={(e) => mudar("observacao", e.target.value)}
-            className={`${classeCampo("observacao")} resize-y`}
+            {...ligar("observacao", DICA_DA_MENSAGEM)}
+            className="campo resize-y"
           />
-          <p className="mt-1.5 text-sm text-faint">
-            Não descreva sintomas ou envie resultados de exames por aqui — isso é assunto da
-            consulta.
-          </p>
+          {apoio("observacao", DICA_DA_MENSAGEM)}
         </div>
       </div>
 
       <label className="mt-7 flex cursor-pointer items-start gap-3 leading-relaxed text-muted">
         <input
+          id="campo-consentimento"
           type="checkbox"
           checked={aceito}
-          onChange={(e) => setAceito(e.target.checked)}
-          className="mt-1.5 h-4 w-4 shrink-0 accent-[var(--accent)]"
+          onChange={(e) => {
+            setAceito(e.target.checked);
+            setErros((atual) => ({ ...atual, consentimento: "" }));
+          }}
+          required
+          {...ligar("consentimento")}
+          className="mt-1 h-5 w-5 shrink-0 accent-[var(--accent)]"
         />
         <span>
           Autorizo o uso destes dados para que o consultório entre em contato comigo e mantenha
           meu cadastro, conforme a{" "}
-          <a href="/politica-de-privacidade" className="underline underline-offset-2">
+          {/* em outra aba: sair daqui apagaria o que já foi preenchido */}
+          <a
+            href="/politica-de-privacidade#cadastro"
+            target="_blank"
+            rel="noopener"
+            className="underline underline-offset-2"
+          >
             política de privacidade
           </a>
           . Posso pedir a exclusão a qualquer momento.
         </span>
       </label>
-      {erros.consentimento && (
-        <p className="mt-2 text-sm text-red-400">{erros.consentimento}</p>
-      )}
+      {apoio("consentimento")}
 
       <label className="mt-4 flex cursor-pointer items-start gap-3 leading-relaxed text-muted">
         <input
           type="checkbox"
           checked={querAvisos}
           onChange={(e) => setQuerAvisos(e.target.checked)}
-          className="mt-1.5 h-4 w-4 shrink-0 accent-[var(--accent)]"
+          className="mt-1 h-5 w-5 shrink-0 accent-[var(--accent)]"
         />
         <span>
-          Quero receber por e-mail um aviso quando sair artigo novo ou comunicado do
-          consultório. Sem propaganda, e com link para sair da lista em todo e-mail.
+          Quero receber por e-mail os artigos novos e os comunicados do consultório. Todo e-mail
+          traz o link para sair da lista.
         </span>
       </label>
 
       {falha && (
-        <p role="alert" className="mt-5 rounded-2xl border hairline p-4 text-red-400">
+        <p role="alert" className="texto-erro mt-5 border-l-2 border-current pl-4">
           {falha}
         </p>
       )}
 
-      <button type="submit" disabled={estado === "enviando"} className="btn-primary mt-7 w-full justify-center sm:w-auto">
+      <button type="submit" disabled={estado === "enviando"} className="btn-primary mt-7 w-full sm:w-auto">
         {estado === "enviando" ? "Enviando…" : "Enviar cadastro"}
       </button>
 
       <p className="mt-5 text-sm leading-relaxed text-faint">
-        Os dados são gravados criptografados e ficam acessíveis apenas ao Dr. José Victor. Não são
+        Os dados são gravados com criptografia e só o Dr. José Victor abre as fichas. Não são
         vendidos, compartilhados nem usados para publicidade.
       </p>
     </form>

@@ -14,7 +14,7 @@ type SceneKind = "particles" | "network" | "wave" | "neural";
  * Monta a cena WebGL apenas quando: (1) o usuário não prefere movimento
  * reduzido, (2) WebGL está disponível e (3) o container se aproxima do
  * viewport. Antes disso, nada é baixado — o Three.js fica fora do bundle
- * inicial. O fundo em mesh gradient (CSS) serve de fallback visual.
+ * inicial. O degradê do fundo (CSS) aparece no lugar.
  */
 export function ThreeScene({ kind, className = "" }: { kind: SceneKind; className?: string }) {
   const ref = useRef<HTMLDivElement>(null);

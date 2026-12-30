@@ -49,7 +49,7 @@ export function CadastroFab() {
 
   return (
     <div
-      /* sai da frente com o menu de toque aberto — ver globals.css */
+      /* sai da frente com o menu ou o assistente aberto, ver globals.css */
       data-flutuante=""
       className={`fixed bottom-[11rem] right-6 z-40 hidden items-center gap-3 transition-all duration-500 md:flex ${
         visivel ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-6 opacity-0"
@@ -61,12 +61,12 @@ export function CadastroFab() {
           rotulo ? "translate-x-0 opacity-100" : "pointer-events-none translate-x-3 opacity-0"
         }`}
       >
-        Cadastre-se e tenha canal direto
+        Cadastro de pacientes
       </span>
 
       <Link
         href="/cadastro"
-        aria-label="Cadastro de pacientes — canal direto com o consultório"
+        aria-label="Cadastro de pacientes"
         title="Cadastro de pacientes"
         onClick={() => localStorage.setItem(CHAVE, "1")}
         className="glass flex h-14 w-14 items-center justify-center rounded-full shadow-[0_6px_18px_-8px_rgba(0,0,0,0.45)]"
