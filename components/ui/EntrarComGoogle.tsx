@@ -82,6 +82,15 @@ type Props = {
    * pessoa preencher o que não existe é pior que não dizer nada.
    */
   alternativa?: React.ReactNode;
+  /**
+   * Em que tela o botão está. O convite muda com ela.
+   *
+   * No cadastro, o Google só adianta dois campos, e dá para preencher tudo à
+   * mão. Na tela de entrar ele é a própria conta e não há campo nenhum: o texto
+   * do cadastro aparecia ali dizendo "nenhuma conta é criada" e "preencha os
+   * campos abaixo", e as duas frases eram falsas.
+   */
+  uso?: "cadastro" | "entrada";
 };
 
 /**
@@ -104,7 +113,12 @@ function lerCarga(token: string): { name?: string; email?: string } | null {
   }
 }
 
-export function EntrarComGoogle({ aoIdentificar, escuro, alternativa }: Props) {
+export function EntrarComGoogle({
+  aoIdentificar,
+  escuro,
+  alternativa,
+  uso = "cadastro",
+}: Props) {
   const [fase, setFase] = useState<"convite" | "carregando" | "pronto" | "erro">("convite");
   /**
    * Script do Google disponível — separado de `fase` de propósito.
@@ -174,7 +188,7 @@ export function EntrarComGoogle({ aoIdentificar, escuro, alternativa }: Props) {
         theme: escuro ? "filled_black" : "outline",
         size: "large",
         text: "continue_with",
-        shape: "pill",
+        shape: "rectangular",
         locale: "pt-BR",
       });
       setFase("pronto");
@@ -286,7 +300,7 @@ export function EntrarComGoogle({ aoIdentificar, escuro, alternativa }: Props) {
 
   if (fase === "erro") {
     return (
-      <div className="rounded-2xl border hairline p-4 text-[0.84rem] leading-relaxed text-faint">
+      <div className="leading-relaxed text-muted">
         <p>
           {alternativa ?? (
             <>
@@ -305,7 +319,7 @@ export function EntrarComGoogle({ aoIdentificar, escuro, alternativa }: Props) {
           entre um relato que resolve e um que só repete o sintoma.
         */}
         {motivo && (
-          <p className="font-mono-tech mt-3 border-t hairline pt-2.5 text-[0.68rem] leading-relaxed opacity-70">
+          <p className="mt-2 text-sm leading-relaxed text-faint">
             Detalhe técnico: {motivo}
           </p>
         )}
@@ -313,53 +327,51 @@ export function EntrarComGoogle({ aoIdentificar, escuro, alternativa }: Props) {
     );
   }
 
-  return (
-    <div className="rounded-2xl border hairline p-5">
-      {fase === "convite" ? (
+  return fase === "convite" ? (
+    <div>
+      {uso === "cadastro" && (
         <>
-          <p className="font-display text-[0.95rem] font-semibold">
-            Preencher com a sua conta do Google
-          </p>
-          <p className="mt-2 text-[0.84rem] leading-relaxed text-muted">
+          <p className="font-display text-xl font-medium">Preencher com a sua conta do Google</p>
+          <p className="mt-2 leading-relaxed text-muted">
             Seu nome e e-mail chegam prontos e confirmados, e você digita só o
             resto. Nenhuma conta é criada aqui, e o consultório não recebe
             acesso nenhum ao seu Google.
           </p>
-          {/*
-            O aviso vem antes do botão, e não em letra miúda depois, porque a
-            informação que sai daqui não é banal: é o Google ficar sabendo que
-            esta pessoa se cadastrou com um médico. Pela LGPD isso é dado
-            sensível, e consentimento sensível tem de ser informado e específico
-            — não pode estar embutido num botão que a pessoa aperta por hábito.
-          */}
-          <p className="mt-3 rounded-xl border hairline p-3 text-[0.8rem] leading-relaxed text-faint">
-            <strong className="text-[var(--fg)]">Antes de tocar:</strong> ao usar
-            o Google, ele fica sabendo que você se cadastrou neste site — que é
-            de um consultório médico. Se preferir que isso não aconteça,{" "}
+        </>
+      )}
+      {/*
+        O aviso vem antes do botão, e não em letra miúda depois, porque a
+        informação que sai daqui não é banal: é o Google ficar sabendo que
+        esta pessoa se cadastrou com um médico. Pela LGPD isso é dado
+        sensível, e consentimento sensível tem de ser informado e específico
+        — não pode estar embutido num botão que a pessoa aperta por hábito.
+      */}
+      <p className={`leading-relaxed text-muted ${uso === "cadastro" ? "mt-3" : ""}`}>
+        <strong className="text-[var(--fg)]">Antes de tocar:</strong> ao usar
+        o Google, ele fica sabendo que você{" "}
+        {uso === "cadastro" ? "se cadastrou neste" : "entrou neste"} site — que é
+        de um consultório médico.{" "}
+        {uso === "cadastro" ? (
+          <>
+            Se preferir que isso não aconteça,{" "}
             <strong className="text-[var(--fg)]">
               preencha os campos abaixo à mão
             </strong>
             : o cadastro é exatamente o mesmo, e nada é enviado ao Google.
-          </p>
-          <button
-            type="button"
-            onClick={carregar}
-            className="btn-ghost mt-4 !py-2.5 text-sm"
-          >
-            Usar minha conta do Google
-          </button>
-        </>
-      ) : (
-        <>
-          <p className="font-display text-[0.95rem] font-semibold">
-            Escolha a conta
-          </p>
-          <div ref={caixa} className="mt-3 min-h-[44px]" />
-          {fase === "carregando" && (
-            <p className="text-[0.82rem] text-faint">Carregando…</p>
-          )}
-        </>
-      )}
+          </>
+        ) : (
+          "As aulas abertas não pedem conta."
+        )}
+      </p>
+      <button type="button" onClick={carregar} className="btn-ghost mt-5">
+        Usar minha conta do Google
+      </button>
+    </div>
+  ) : (
+    <div>
+      <p className="font-display text-xl font-medium">Escolha a conta</p>
+      <div ref={caixa} className="mt-3 min-h-[44px]" />
+      {fase === "carregando" && <p className="text-sm text-faint">Carregando…</p>}
     </div>
   );
 }

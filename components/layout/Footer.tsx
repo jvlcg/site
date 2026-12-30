@@ -3,11 +3,25 @@ import { LogoMark } from "./Logo";
 import { navLinks, site, whatsappLink } from "@/lib/site-config";
 import { RevogarConsentimento } from "@/components/ui/RevogarConsentimento";
 
+/*
+  Cadastro, poemas e aplicativos ficam fora do menu do topo e de `navLinks`:
+  não disputam espaço com o que é do consultório. Aqui embaixo elas continuam
+  alcançáveis, e página que ninguém alcança navegando é meia página. São 15
+  links em duas colunas de 8; ao incluir outro, confira se a conta ainda fecha.
+*/
+const paginas = [
+  { href: "/", label: "Início" },
+  ...navLinks,
+  { href: "/cadastro", label: "Cadastro de pacientes" },
+  { href: "/poemas", label: "Poemas" },
+  { href: "/aplicativos", label: "Aplicativos" },
+];
+
 export function Footer() {
   return (
     <footer className="relative mt-28 border-t hairline">
       <div className="mx-auto max-w-7xl px-5 py-16 sm:px-8">
-        <div className="grid gap-12 md:grid-cols-[1.4fr_1fr_1fr]">
+        <div className="grid gap-12 md:grid-cols-2 lg:grid-cols-[1.2fr_1.3fr_1fr]">
           <div>
             <div className="flex items-center gap-3">
               <LogoMark className="h-10 w-10 text-[var(--fg)]" />
@@ -43,77 +57,20 @@ export function Footer() {
           </div>
 
           <nav aria-label="Mapa do site" className="text-sm">
-            <p className="mb-4 font-display text-xs font-semibold text-faint">
-              Navegação
-            </p>
-            <ul className="space-y-2.5">
-              <li>
-                <Link href="/" className="text-muted transition-colors hover:text-[var(--accent)]">
-                  Início
-                </Link>
-              </li>
-              {navLinks.map((link) => (
-                <li key={link.href}>
-                  <Link
-                    href={link.href}
-                    className="text-muted transition-colors hover:text-[var(--accent)]"
-                  >
-                    {link.label}
+            <p className="font-display mb-4 text-base font-medium">Navegação</p>
+            <ul className="grid grid-flow-col grid-rows-8 gap-x-6 gap-y-2.5">
+              {paginas.map((p) => (
+                <li key={p.href}>
+                  <Link href={p.href} className="text-muted transition-colors hover:text-[var(--accent)]">
+                    {p.label}
                   </Link>
                 </li>
               ))}
-              {/* fora de `navLinks` de propósito: o cadastro não entra no menu
-                  do topo, só aqui e no atalho flutuante */}
-              <li className="pt-1">
-                <Link
-                  href="/cadastro"
-                  className="font-medium text-[var(--accent)] transition-opacity hover:opacity-75"
-                >
-                  Cadastro de pacientes
-                </Link>
-              </li>
-              {/* Também fora de `navLinks`: os poemas são escrita pessoal e não
-                  disputam espaço com o menu do consultório. Aqui embaixo a
-                  página fica alcançável — e uma página que ninguém alcança é
-                  meia página. */}
-              <li>
-                <Link
-                  href="/poemas"
-                  className="text-faint transition-colors hover:text-[var(--accent)]"
-                >
-                  Poemas
-                </Link>
-              </li>
-              {/* Mesmo motivo: catálogo pessoal, alcançável sem ocupar o menu. */}
-              <li>
-                <Link
-                  href="/aplicativos"
-                  className="text-faint transition-colors hover:text-[var(--accent)]"
-                >
-                  Aplicativos
-                </Link>
-              </li>
-              {/*
-                Faltava, e a falta era grave: a página existia, estava no
-                sitemap e no mapa do site, e **não era alcançável navegando**.
-                Página que só o Google acha é meia página — foi exatamente o
-                que aconteceu antes com os Poemas, e eu repeti.
-              */}
-              <li>
-                <Link
-                  href="/voluntariado"
-                  className="text-faint transition-colors hover:text-[var(--accent)]"
-                >
-                  Projetos voluntários
-                </Link>
-              </li>
             </ul>
           </nav>
 
           <div className="text-sm">
-            <p className="mb-4 font-display text-xs font-semibold text-faint">
-              Consultório
-            </p>
+            <p className="font-display mb-4 text-base font-medium">Consultório</p>
             <address className="space-y-2.5 not-italic text-muted">
               <p>
                 {site.address.clinic}
@@ -129,7 +86,7 @@ export function Footer() {
                   rel="noopener noreferrer"
                   className="transition-colors hover:text-[var(--accent)]"
                 >
-                  Ver no mapa ↗
+                  Ver no mapa
                 </a>
               </p>
               <p>
@@ -141,7 +98,7 @@ export function Footer() {
                 </a>
               </p>
             </address>
-            <p className="mt-5 space-x-3 text-xs text-faint">
+            <p className="mt-5 flex flex-wrap gap-x-4 gap-y-1.5 text-faint">
               <a
                 href={site.instagram}
                 target="_blank"

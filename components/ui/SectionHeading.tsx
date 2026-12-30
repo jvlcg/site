@@ -1,5 +1,4 @@
 import { Reveal } from "./Reveal";
-import { TextoRevela } from "./TextoRevela";
 
 type Props = {
   title: React.ReactNode;
@@ -8,15 +7,13 @@ type Props = {
 };
 
 /**
- * Título de seção — o componente mais reutilizado do site.
+ * Título de seção, com uma linha de apoio opcional.
  *
- * Por isso ele é o ponto certo para pôr a revelação palavra a palavra: uma
- * mudança aqui alcança quase todas as seções de quase todas as páginas, sem
- * tocar em nenhuma delas.
- *
- * Não tem mais o rótulo pequeno acima do título. Ele aparecia em toda seção do
- * site ("Método", "Galeria", "Serviços"), quase sempre repetindo o que o título
- * já dizia. Ficou só no topo das páginas, em `PageHero`.
+ * Não tem rótulo pequeno acima do título: ele aparecia em toda seção do site
+ * ("Método", "Galeria", "Serviços"), quase sempre repetindo o que o título já
+ * dizia. Ficou só no topo das páginas, em `PageHero`. A linha de apoio também
+ * já acendeu palavra por palavra na rolagem; quem parava no meio via a frase
+ * metade cinza, metade preta.
  */
 export function SectionHeading({ title, lede, align = "left" }: Props) {
   return (
@@ -29,16 +26,7 @@ export function SectionHeading({ title, lede, align = "left" }: Props) {
       <Reveal as="h2" delay={60} className="display-apple text-[1.9rem] sm:text-[2.3rem] lg:text-[2.6rem]">
         {title}
       </Reveal>
-      {lede && (
-        /*
-          A linha de apoio acende palavra a palavra conforme sobe na tela.
-
-          Sem `Reveal` por fora: os dois animam opacidade e brigariam entre si
-          — o bloco inteiro aparecendo de uma vez anularia justamente o efeito
-          de as palavras acenderem em sequência.
-        */
-        <TextoRevela className="mt-5 text-lg leading-relaxed text-muted">{lede}</TextoRevela>
-      )}
+      {lede && <p className="mt-5 text-lg leading-relaxed text-muted">{lede}</p>}
     </div>
   );
 }

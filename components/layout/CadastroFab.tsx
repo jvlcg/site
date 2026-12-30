@@ -10,6 +10,10 @@ import { useEffect, useState } from "react";
  * Fica acima do assistente de IA, formando uma coluna à direita:
  * WhatsApp (embaixo) → assistente → cadastro.
  *
+ * Só em tela larga. No celular três círculos empilhados cobriam o fim das
+ * linhas do texto, e ali o convite ao cadastro já é feito pelo Estetô e pelo
+ * link do rodapé.
+ *
  * O rótulo escrito aparece sozinho depois de alguns segundos e some — ícone
  * solto não diz a que veio, e um balão que fica para sempre vira ruído. Some de
  * vez assim que a pessoa toca nele ou já está na página de cadastro.
@@ -47,13 +51,13 @@ export function CadastroFab() {
     <div
       /* sai da frente com o menu de toque aberto — ver globals.css */
       data-flutuante=""
-      className={`fixed bottom-[13.5rem] right-6 z-40 flex items-center gap-3 transition-all duration-500 ${
+      className={`fixed bottom-[11rem] right-6 z-40 hidden items-center gap-3 transition-all duration-500 md:flex ${
         visivel ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-6 opacity-0"
       }`}
     >
       <span
         aria-hidden="true"
-        className={`glass hidden whitespace-nowrap rounded-full px-4 py-2 text-[0.8rem] font-medium shadow-lg transition-all duration-500 sm:block ${
+        className={`glass whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium shadow-lg transition-all duration-500 ${
           rotulo ? "translate-x-0 opacity-100" : "pointer-events-none translate-x-3 opacity-0"
         }`}
       >
@@ -65,13 +69,8 @@ export function CadastroFab() {
         aria-label="Cadastro de pacientes — canal direto com o consultório"
         title="Cadastro de pacientes"
         onClick={() => localStorage.setItem(CHAVE, "1")}
-        className="glass relative flex h-14 w-14 items-center justify-center rounded-full ring-1 ring-[color-mix(in_srgb,var(--accent)_45%,transparent)] transition-transform duration-300 hover:scale-110"
+        className="glass flex h-14 w-14 items-center justify-center rounded-full shadow-[0_6px_18px_-8px_rgba(0,0,0,0.45)]"
       >
-        {/* pulso lento: chama o olho sem piscar feito propaganda */}
-        <span
-          aria-hidden="true"
-          className="absolute inset-0 animate-ping rounded-full bg-[var(--accent)] opacity-15 [animation-duration:3.5s]"
-        />
         <svg
           viewBox="0 0 24 24"
           fill="none"
@@ -80,7 +79,7 @@ export function CadastroFab() {
           strokeLinecap="round"
           strokeLinejoin="round"
           aria-hidden="true"
-          className="relative h-6 w-6 text-[var(--accent)]"
+          className="h-6 w-6 text-[var(--accent)]"
         >
           {/* ficha de cadastro com uma estrela: identificação + condição própria */}
           <path d="M15.5 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5z" />

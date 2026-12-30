@@ -27,22 +27,20 @@ export function MeusPontos({ conta }: { conta: Conta }) {
     : 100;
 
   return (
-    <section className="glass rounded-2xl p-6 sm:p-7">
+    <section className="border-t hairline pt-6">
       <div className="flex flex-wrap items-baseline justify-between gap-3">
         <div>
-          <p className="font-mono-tech text-[0.88rem] text-faint">
-            Seu nível
-          </p>
-          <p className="font-display mt-1.5 text-2xl font-semibold text-[var(--accent)]">
+          <p className="text-sm text-faint">Seu nível</p>
+          <p className="font-display text-3xl font-medium text-[var(--accent)]">
             {nivel.nome}
           </p>
         </div>
-        <p className="font-mono-tech text-[0.88rem] text-muted">
+        <p className="font-mono-tech text-muted">
           {conta.total} pontos
         </p>
       </div>
 
-      <p className="mt-2.5 text-[0.9rem] leading-relaxed text-muted">{nivel.beneficio}</p>
+      <p className="mt-2 leading-relaxed text-muted">{nivel.beneficio}</p>
 
       {nivel.proximo && (
         <div className="mt-5">
@@ -52,7 +50,7 @@ export function MeusPontos({ conta }: { conta: Conta }) {
               style={{ width: `${progresso}%` }}
             />
           </div>
-          <p className="mt-2 text-[0.8rem] text-faint">
+          <p className="mt-2 text-sm text-faint">
             Faltam <strong className="text-[var(--fg)]">{nivel.faltam} pontos</strong> para{" "}
             {nivel.proximo.nome} — {nivel.proximo.beneficio.toLowerCase()}.
           </p>
@@ -61,12 +59,12 @@ export function MeusPontos({ conta }: { conta: Conta }) {
 
       {/* ---------------------------------------------------- indicação */}
       <div className="mt-7 border-t hairline pt-6">
-        <p className="font-display text-[0.95rem] font-semibold">Seu link de indicação</p>
-        <p className="mt-1.5 text-[0.86rem] leading-relaxed text-muted">
+        <p className="font-display text-xl font-medium">Seu link de indicação</p>
+        <p className="mt-1.5 leading-relaxed text-muted">
           Quem se cadastrar por este link soma pontos para você. O link é seu e
           não muda.
         </p>
-        <p className="font-mono-tech mt-3 break-all rounded-xl border hairline px-4 py-3 text-[0.86rem]">
+        <p className="mt-3 break-all rounded-xl border hairline px-4 py-3">
           {link}
         </p>
         <CopiarLink link={link} />
@@ -75,15 +73,15 @@ export function MeusPontos({ conta }: { conta: Conta }) {
       {/* ---------------------------------------------------- extrato */}
       {conta.eventos.length > 0 && (
         <div className="mt-7 border-t hairline pt-6">
-          <p className="font-display text-[0.95rem] font-semibold">Como você somou</p>
+          <p className="font-display text-xl font-medium">Como você somou</p>
           <ul className="mt-3 space-y-2">
             {conta.eventos.slice(0, 8).map((e, i) => (
-              <li key={i} className="flex items-baseline justify-between gap-4 text-[0.86rem]">
+              <li key={i} className="flex items-baseline justify-between gap-4">
                 <span className="min-w-0 text-muted">
                   {ROTULOS[e.tipo] ?? e.tipo}
                   {e.nota && <span className="text-faint"> · {e.nota}</span>}
                 </span>
-                <span className="font-mono-tech shrink-0 text-[0.78rem] text-[var(--accent)]">
+                <span className="font-mono-tech shrink-0 text-[var(--accent)]">
                   +{e.pontos}
                 </span>
               </li>
@@ -94,13 +92,12 @@ export function MeusPontos({ conta }: { conta: Conta }) {
 
       {/* ---------------------------------------------------- os níveis */}
       <div className="mt-7 border-t hairline pt-6">
-        <p className="font-display text-[0.95rem] font-semibold">Os níveis</p>
+        <p className="font-display text-xl font-medium">Os níveis</p>
         {/*
           Grade de duas colunas, e não `flex` com largura fixa no rótulo.
 
-          Era `w-16` — 64 px. "CADASTRADO" em maiúsculas, com o espaçamento de
-          letra da fonte técnica, passa disso e vazava por cima do benefício:
-          as duas colunas ficavam escritas uma sobre a outra.
+          Era `w-16` — 64 px. "Cadastrado" passa disso e vazava por cima do
+          benefício: as duas colunas ficavam escritas uma sobre a outra.
 
           Aumentar o número resolveria hoje e quebraria de novo no dia em que
           um nível tiver nome mais comprido — sem aviso, porque nada falha, só
@@ -113,21 +110,21 @@ export function MeusPontos({ conta }: { conta: Conta }) {
         */}
         <ul className="mt-3 grid grid-cols-[max-content_1fr] gap-x-3 gap-y-2.5">
           {NIVEIS.map((n) => (
-            <li key={n.nome} className="contents text-[0.84rem] leading-relaxed">
+            <li key={n.nome} className="contents">
               <span
-                className={`font-mono-tech text-[0.88rem] leading-relaxed ${
+                className={`leading-relaxed ${
                   conta.total >= n.minimo ? "text-[var(--accent)]" : "text-faint"
                 }`}
               >
                 {n.nome}
               </span>
-              <span className="text-[0.84rem] leading-relaxed text-muted">{n.beneficio}</span>
+              <span className="leading-relaxed text-muted">{n.beneficio}</span>
             </li>
           ))}
         </ul>
       </div>
 
-      <p className="mt-6 rounded-xl border hairline p-4 text-[0.8rem] leading-relaxed text-muted">
+      <p className="mt-7 border-t hairline pt-6 leading-relaxed text-muted">
         Os pontos são uma cortesia do consultório e{" "}
         <strong className="text-[var(--fg)]">
           valem apenas dentro deste site

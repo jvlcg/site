@@ -185,14 +185,6 @@ export const publications: Publication[] = [
   },
 ];
 
-export const TYPE_LABEL: Record<Publication["type"], string> = {
-  artigo: "Artigo em periódico",
-  livro: "Livro",
-  capitulo: "Capítulo de livro",
-  anais: "Trabalho em anais",
-  apresentacao: "Apresentação em congresso",
-};
-
 /** Contagens reais, usadas nas estatísticas do site. */
 export const publicationStats = {
   artigos: publications.filter((p) => p.type === "artigo").length,

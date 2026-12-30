@@ -142,6 +142,9 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+/* O "×" que o Chrome põe no campo de busca vem azul. */
+input[type="search"]::-webkit-search-cancel-button { filter: grayscale(1); }
+
 /* Rótulo acima do título: uma linha de texto comum, sem caixa-alta espaçada
    nem traço na frente. */
 .eyebrow {
@@ -190,43 +193,6 @@ body {
 
 
 /*
-  Divisor ECG animado.
-
-  `stroke-dashoffset` não é composto pela GPU: cada quadro obriga o navegador
-  a repintar na thread principal, e o Lighthouse acusava isso como animação
-  não composta. Como este divisor se repete em várias páginas e roda em laço
-  infinito, ele cobrava esse preço o tempo todo — inclusive enquanto a pessoa
-  lia, longe dele.
-
-  A animação continua idêntica aos olhos. O que mudou é quando ela roda:
-  `paused` por padrão, e só entra em movimento quando o elemento aparece na
-  tela (a classe `.em-cena` é posta pelo IntersectionObserver dos reveals).
-  Fora do viewport, custo zero.
-*/
-@keyframes ecg-dash {
-  to { stroke-dashoffset: -1000; }
-}
-.ecg-line {
-  stroke-dasharray: 6 10;
-  animation: ecg-dash 14s linear infinite;
-  animation-play-state: paused;
-}
-.ecg-pulse {
-  stroke-dasharray: 220;
-  stroke-dashoffset: 220;
-  animation: ecg-sweep 3.4s cubic-bezier(0.7, 0, 0.3, 1) infinite;
-  animation-play-state: paused;
-}
-.em-cena .ecg-line,
-.em-cena .ecg-pulse {
-  animation-play-state: running;
-}
-@keyframes ecg-sweep {
-  0% { stroke-dashoffset: 220; }
-  55%, 100% { stroke-dashoffset: -220; }
-}
-
-/*
   ---------- Cartões ----------
 
   Já tiveram três sombras, reflexo que atravessava na diagonal e inclinação em
@@ -241,6 +207,8 @@ body {
 .btn-primary {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
+  text-align: center;
   gap: 0.6rem;
   border-radius: 0.5rem;
   padding: 0.85rem 1.5rem;
@@ -255,6 +223,8 @@ body {
 .btn-ghost {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
+  text-align: center;
   gap: 0.6rem;
   border-radius: 0.5rem;
   padding: 0.85rem 1.5rem;
@@ -267,11 +237,29 @@ body {
 }
 .btn-ghost:hover { border-color: var(--fg); }
 
+/*
+  Dois ou mais botões juntos.
+
+  No celular eles empilham, e ali todos ficam com a largura do mais largo.
+  Empilhados cada um do seu tamanho, pareciam soltos na página.
+*/
+.botoes {
+  display: grid;
+  width: fit-content;
+  max-width: 100%;
+  gap: 0.75rem;
+}
+@media (min-width: 40rem) {
+  .botoes { display: flex; flex-wrap: wrap; align-items: center; width: auto; }
+}
+
 /* Bloco de convite no fim das páginas: verde da marca, igual nos dois temas. */
 .cta-campo { background: #0b5d47; color: #ffffff; }
 .cta-principal, .cta-secundario {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
+  text-align: center;
   border-radius: 0.5rem;
   padding: 0.85rem 1.5rem;
   font-weight: 600;
@@ -565,32 +553,6 @@ html[data-menu="aberto"] [data-flutuante] {
     }
 
     /*
-      Entrada em três dimensões de verdade.
-
-      O elemento chega tombado para trás no eixo X e se endireita conforme
-      sobe. Como `perspective` está no elemento, cada bloco tem o seu próprio
-      ponto de fuga e a sensação é de placa girando em direção a quem lê — não
-      de página inteira inclinando.
-    */
-    .entra-3d {
-      animation: entrada-3d linear both;
-      animation-timeline: view();
-      animation-range: entry 5% entry 62%;
-      transform-origin: 50% 100%;
-      will-change: transform, opacity;
-    }
-    @keyframes entrada-3d {
-      from {
-        opacity: 0;
-        transform: perspective(1100px) rotateX(9deg) translateY(46px) scale(0.965);
-      }
-      to {
-        opacity: 1;
-        transform: perspective(1100px) rotateX(0) translateY(0) scale(1);
-      }
-    }
-
-    /*
       Paralaxe por rolagem, sem JavaScript.
 
       `scroll()` usa a barra de rolagem da página como linha do tempo, então o
@@ -606,60 +568,6 @@ html[data-menu="aberto"] [data-flutuante] {
       to { transform: translate3d(0, 16%, 0); }
     }
   }
-}
-
-/*
-  ---------- Especular: o brilho que faz o vidro parecer vidro ----------
-
-  Uma faixa clara diagonal atravessa o cartão ao passar o mouse. É o reflexo
-  de uma fonte de luz — o detalhe que separa "retângulo translúcido" de
-  "superfície". A Apple usa isso em quase todo cartão de produto.
-
-  Fica em `::after` com `mask` de herança do raio, para acompanhar cantos
-  arredondados sem precisar repetir o valor.
-*/
-.especular {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-}
-.especular::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  background: linear-gradient(
-    105deg,
-    transparent 38%,
-    color-mix(in oklab, var(--fg) 8%, transparent) 47%,
-    color-mix(in oklab, var(--fg) 14%, transparent) 50%,
-    color-mix(in oklab, var(--fg) 8%, transparent) 53%,
-    transparent 62%
-  );
-  background-size: 280% 100%;
-  background-position: 130% 0;
-  opacity: 0;
-  transition: opacity 0.4s ease, background-position 0.9s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.especular:hover::after {
-  opacity: 1;
-  background-position: -30% 0;
-}
-
-/*
-  ---------- Profundidade de superfície ----------
-
-  Borda superior clara e sombra difusa embaixo: a leitura de "objeto apoiado
-  sobre a página" em vez de "área pintada". Duas sombras, uma curta e fechada
-  e outra longa e aberta, porque é assim que a luz real se comporta — uma
-  sombra só sempre parece adesivo.
-*/
-.superficie {
-  box-shadow:
-    inset 0 1px 0 0 color-mix(in oklab, var(--fg) 7%, transparent),
-    0 1px 2px -1px color-mix(in oklab, var(--fg) 18%, transparent),
-    0 18px 48px -24px color-mix(in oklab, var(--fg) 24%, transparent);
 }
 
 /*
@@ -680,97 +588,17 @@ html[data-menu="aberto"] [data-flutuante] {
 
 /*
   ═══════════════════════════════════════════════════════════════════════
-  CAMADA "APPLE" II — revelação de texto, foto e seção fixada
+  CAMADA "APPLE" II — foto e seção fixada
   ═══════════════════════════════════════════════════════════════════════
 
-  Continuação da camada anterior. Os três gestos abaixo são o que resta de
-  mais reconhecível nas páginas de produto da Apple, e nenhum deles precisa
-  de JavaScript: todos usam `animation-timeline: view()`, que amarra o
-  progresso da animação à posição do elemento na tela.
+  Continuação da camada anterior. Nenhum dos gestos abaixo precisa de
+  JavaScript: `animation-timeline: view()` amarra o progresso da animação à
+  posição do elemento na tela.
 
   A regra de custo aprendida na rodada passada vale aqui inteira: **anima-se
   `transform` e `opacity`, nunca `filter`**. Foi o desfoque que derrubou o
   Lighthouse de 97 para 81 antes.
 */
-
-/*
-  ---------- Texto que se revela palavra a palavra ----------
-
-  Cada palavra acende conforme a frase sobe na tela, em vez de o parágrafo
-  inteiro aparecer de uma vez. É o gesto de abertura das páginas de produto da
-  Apple, e o efeito é de leitura acompanhada — o olho é conduzido.
-
-  O escalonamento vem do índice de cada palavra (`--i`), somado ao intervalo
-  de rolagem. Não dá para usar `animation-delay` aqui: em animação dirigida
-  por rolagem o atraso não significa tempo, e seria ignorado. O que desloca
-  cada palavra é o próprio `animation-range`.
-
-  As palavras nascem em `opacity: .18` e não em zero. Duas razões: some o
-  salto de layout (o texto já ocupa o espaço dele desde o início) e, para quem
-  cai no meio da página sem rolar, a frase continua legível em vez de invisível.
-*/
-/*
-  ## O erro que a auditoria pegou, e a correção que ficou melhor que o original
-
-  A primeira versão dimerizava as palavras a `opacity: .18` sobre o cinza de
-  apoio (`--fg-muted`). O Lighthouse reprovou por contraste, e com razão: quem
-  cai no meio da página com a rolagem restaurada, ou usa navegador sem
-  `animation-timeline`, vê texto a 18% — ilegível.
-
-  Medido, a opacidade mínima para o cinza de apoio passar em 4,5:1 seria
-  **0,80** no tema claro. Nesse nível não sobra efeito nenhum: 0,80 a 1,00 é
-  invisível.
-
-  O problema era dimerizar texto que já é claro. A correção inverte a lógica,
-  e é o que a Apple realmente faz: **o texto revelado é o forte** (`--fg`,
-  17:1), e o estado apagado tem mais ou menos o peso do cinza de apoio de
-  antes. Assim o efeito ganha alcance em vez de perder:
-
-    apagado   0,62 → 4,9:1 no claro, 7,2:1 no escuro   (passa)
-    aceso     1,00 → 17:1 nos dois                     (passa folgado)
-
-  A frase termina mais legível do que era antes desta camada existir.
-*/
-.texto-revela {
-  color: var(--fg);
-}
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) and (pointer: fine) {
-    /*
-      O repouso vive DENTRO do `@supports`, e não fora.
-
-      Fora, um navegador sem suporte a `animation-timeline` aplicaria o
-      apagado e nunca a animação que o desfaz — o parágrafo ficaria
-      permanentemente meio apagado. É a pior falha possível para um efeito
-      decorativo: quebrar a leitura em quem menos pode reclamar.
-    */
-    .texto-revela > span {
-      opacity: 0.62;
-      will-change: opacity;
-      animation: palavra-acende linear both;
-      animation-timeline: view();
-      /*
-        `cover`, e não `entry` — a diferença decide se o efeito existe.
-
-        `entry` mede só o trecho em que o elemento está ENTRANDO na tela. Para
-        um parágrafo de duas linhas isso são uns 60 px de rolagem: os 8% a 50%
-        do escalonamento cabiam em ~25 px, e as dezesseis palavras acendiam
-        praticamente juntas. Medido varrendo posições de rolagem: entre 0,98 e
-        0,94 da altura da tela, o parágrafo passava de 0 palavras acesas para
-        16. Não era um efeito, era um piscar.
-
-        `cover` cobre a travessia inteira — de começar a entrar até terminar de
-        sair —, o que dá altura da tela mais altura do elemento, perto de
-        960 px. Aí os mesmos percentuais viram distância de rolagem de verdade
-        e a onda atravessa a frase no ritmo da leitura.
-      */
-      animation-range: cover calc(6% + var(--i) * 1.6%) cover calc(26% + var(--i) * 1.6%);
-    }
-    @keyframes palavra-acende {
-      to { opacity: 1; }
-    }
-  }
-}
 
 /*
   ---------- Foto que entra crescendo ----------
@@ -824,7 +652,6 @@ html[data-menu="aberto"] [data-flutuante] {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .texto-revela > span { opacity: 1 !important; animation: none !important; }
   .foto-revela > * { transform: none !important; animation: none !important; }
 }
 
@@ -1196,7 +1023,6 @@ html[data-menu="aberto"] [data-flutuante] {
     encurtar a duração não as afeta. Precisam ser desligadas pelo nome.
   */
   .heroi-recua,
-  .entra-3d,
   .camada-fundo {
     animation: none !important;
     transform: none !important;
@@ -1220,17 +1046,19 @@ html[data-menu="aberto"] [data-flutuante] {
 .prose-medical h2 {
   font-family: var(--font-display);
   color: var(--fg);
-  font-size: 1.6rem;
-  font-weight: 600;
-  letter-spacing: -0.02em;
+  font-size: 1.7rem;
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
   margin: 2.6rem 0 1rem;
   scroll-margin-top: 7rem;
 }
 .prose-medical h3 {
   font-family: var(--font-display);
   color: var(--fg);
-  font-size: 1.22rem;
-  font-weight: 600;
+  font-size: 1.35rem;
+  font-weight: 500;
+  line-height: 1.3;
   margin: 2rem 0 0.8rem;
   scroll-margin-top: 7rem;
 }
@@ -1268,7 +1096,7 @@ html[data-menu="aberto"] [data-flutuante] {
 .prose-medical th, .prose-medical td {
   padding: 0.6rem 1.8rem 0.6rem 0;
   text-align: left;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--line);
 }
 .prose-medical th { color: var(--fg); font-weight: 600; }
 
@@ -1394,16 +1222,23 @@ html[data-menu="aberto"] [data-flutuante] {
   animation-name: desenho-faixas !important;
 }
 
-/* leque: varredura cônica girando — como um radar muito lento */
+/*
+  leque: varredura cônica girando, como um radar muito lento.
+
+  A primeira e a última parada são transparentes de propósito. Com cor no
+  início, o degradê terminava em nada e recomeçava em cor no mesmo raio, e o
+  topo do blog mostrava uma linha vertical dura no meio da tela.
+*/
 .aurora[data-desenho="leque"]::before {
   background:
     conic-gradient(
       from 0deg at var(--fundo-g1x, 50%) var(--fundo-g1y, 40%),
-      color-mix(in oklab, var(--accent) 16%, transparent),
-      transparent 22%,
-      color-mix(in oklab, var(--color-teal-flow) 13%, transparent) 48%,
+      transparent,
+      color-mix(in oklab, var(--accent) 16%, transparent) 13%,
+      transparent 29%,
+      color-mix(in oklab, var(--color-teal-flow) 13%, transparent) 50%,
       transparent 70%,
-      color-mix(in oklab, var(--color-gold) 12%, transparent) 88%,
+      color-mix(in oklab, var(--color-gold) 12%, transparent) 86%,
       transparent
     );
 }

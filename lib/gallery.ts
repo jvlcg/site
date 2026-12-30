@@ -15,6 +15,10 @@ export type Photo = {
  * decidem por elas o que é foto em pé e o que é deitada, e mostram tudo sem
  * cortar. Três destas fotos passaram meses gravadas de lado, com medida de
  * foto deitada, e pareciam mal recortadas. Foto nova: conferir se está de pé.
+ *
+ * Ao trocar uma foto, troque também o nome do arquivo. A Vercel guarda a
+ * versão otimizada pelo endereço, e com o nome antigo a foto antiga continua
+ * no ar.
  */
 const FOTOS = {
   fachada: {
@@ -23,19 +27,19 @@ const FOTOS = {
     width: 1600,
     height: 1067,
   },
-  "recepcao-2": {
+  entrada: {
     alt: "Entrada da clínica, com porta de vidro e um vaso de planta ao lado",
     caption: "Entrada",
     width: 1067,
     height: 1600,
   },
-  recepcao: {
+  "recepcao-clinica": {
     alt: "Recepção da clínica, com cadeiras pretas e quadros na parede",
     caption: "Recepção",
     width: 1067,
     height: 1600,
   },
-  "sala-espera": {
+  "sala-de-espera": {
     alt: "Sala de espera da clínica, com cadeiras e portas dos consultórios ao fundo",
     caption: "Sala de espera",
     width: 1600,
@@ -47,7 +51,7 @@ const FOTOS = {
     width: 1600,
     height: 2400,
   },
-  "sala-atendimento": {
+  "sala-de-atendimento": {
     alt: "Sala de atendimento, com mesa, computador e janela com persiana",
     caption: "Sala de atendimento",
     width: 1067,
@@ -71,12 +75,12 @@ export function fotoDa(nome: keyof typeof FOTOS): Photo {
  * `components/ui/Triptico.tsx`.
  */
 export const galeria: Photo[] = [
-  fotoDa("recepcao-2"),
-  fotoDa("sala-espera"),
-  fotoDa("recepcao"),
+  fotoDa("entrada"),
+  fotoDa("sala-de-espera"),
+  fotoDa("recepcao-clinica"),
   fotoDa("consultorio-porta"),
   fotoDa("estrutura-diagnostico"),
-  fotoDa("sala-atendimento"),
+  fotoDa("sala-de-atendimento"),
 ];
 
 /** URLs absolutas, para o sitemap de imagens e o Schema. */

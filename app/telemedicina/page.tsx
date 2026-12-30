@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { PageHero } from "@/components/ui/PageHero";
-import { Reveal } from "@/components/ui/Reveal";
+import { ListaDeFios, ListaSimples } from "@/components/ui/ListaDeFios";
+import { SecaoDupla } from "@/components/ui/SecaoDupla";
 import { SectionHeading } from "@/components/ui/SectionHeading";
-import { FaqAccordion, type FaqItem } from "@/components/ui/FaqAccordion";
+import { SecaoPerguntas, type FaqItem } from "@/components/ui/FaqAccordion";
 import { CtaSection } from "@/components/ui/CtaSection";
 import { PortraitSection } from "@/components/ui/PortraitSection";
 import { JsonLd, breadcrumbSchema, faqSchema, medicalWebPageSchema } from "@/lib/schema";
@@ -16,22 +17,18 @@ export const metadata: Metadata = {
 
 const steps = [
   {
-    n: "01",
     title: "Agende pelo WhatsApp",
     text: "Você fala com o consultório, escolhe data e horário e recebe as orientações de preparo — tudo em poucos minutos.",
   },
   {
-    n: "02",
     title: "Receba o link seguro",
     text: "Antes da consulta, você recebe o link da videochamada. Basta um celular ou computador com câmera e internet estável.",
   },
   {
-    n: "03",
     title: "Consulta por vídeo",
     text: "Conversa detalhada, análise de exames e plano de conduta explicado com clareza.",
   },
   {
-    n: "04",
     title: "Documentos digitais",
     text: "Prescrições, solicitações de exames e atestados são emitidos com assinatura digital certificada, válida em farmácias e laboratórios de todo o Brasil.",
   },
@@ -89,46 +86,12 @@ export default function TelemedicinaPage() {
 
       <section className="mx-auto max-w-7xl px-5 sm:px-8">
         <SectionHeading title="Como funciona a teleconsulta" />
-        <ol className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {steps.map((step, i) => (
-            <Reveal as="li" key={step.n} delay={i * 80}>
-              <div className="glass card-hover h-full rounded-3xl p-7">
-                <span className="font-display text-sm font-semibold text-[var(--accent)]">
-                  {step.n}
-                </span>
-                <h3 className="font-display mt-4 text-lg font-semibold tracking-tight">
-                  {step.title}
-                </h3>
-                <p className="mt-3 text-[0.92rem] leading-relaxed text-muted">{step.text}</p>
-              </div>
-            </Reveal>
-          ))}
-        </ol>
+        <ListaDeFios itens={steps} colunas={4} numerada className="mt-10" />
       </section>
 
-      <section className="relative mt-28 overflow-hidden py-24">
-        <div className="mesh-bg opacity-60" />
-        <div className="relative mx-auto max-w-7xl px-5 sm:px-8">
-          <div className="grid items-center gap-14 lg:grid-cols-2">
-            <SectionHeading
-              title="Distância não precisa ser barreira para um bom acompanhamento"
-            />
-            <ul className="space-y-4">
-              {benefits.map((item, i) => (
-                <Reveal as="li" key={i} delay={i * 70} className="glass flex items-start gap-4 rounded-2xl p-5">
-                  <span
-                    aria-hidden="true"
-                    className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--accent-soft)] text-xs font-bold text-[var(--accent)]"
-                  >
-                    ✓
-                  </span>
-                  <span className="leading-relaxed text-muted">{item}</span>
-                </Reveal>
-              ))}
-            </ul>
-          </div>
-        </div>
-      </section>
+      <SecaoDupla faixa titulo="Distância não precisa ser barreira para um bom acompanhamento">
+        <ListaSimples itens={benefits} />
+      </SecaoDupla>
 
       <PortraitSection
         title={
@@ -141,12 +104,7 @@ export default function TelemedicinaPage() {
         alt="Dr. José Victor em traje social, sorrindo, ajustando o punho da camisa"
       />
 
-      <section className="mx-auto mt-32 max-w-4xl px-5 sm:px-8">
-        <SectionHeading title="Dúvidas comuns" align="center" />
-        <div className="mt-12">
-          <FaqAccordion items={faq} />
-        </div>
-      </section>
+      <SecaoPerguntas titulo="Dúvidas comuns" itens={faq} />
 
       <CtaSection
         title="Agende sua teleconsulta"

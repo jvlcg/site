@@ -186,8 +186,8 @@ export function whatsappLink(
 
 export const navLinks = [
   { href: "/sobre", label: "Sobre" },
-  { href: "/clinica-medica", label: "Clínica Médica" },
-  { href: "/medicina-esportiva", label: "Medicina Esportiva" },
+  { href: "/clinica-medica", label: "Clínica médica" },
+  { href: "/medicina-esportiva", label: "Medicina esportiva" },
   { href: "/telemedicina", label: "Telemedicina" },
   { href: "/consultorio", label: "Consultório em Goiânia" },
   { href: "/cursos", label: "Cursos" },

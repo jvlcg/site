@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { Photo } from "@/lib/gallery";
 
 /**
@@ -14,9 +14,16 @@ import type { Photo } from "@/lib/gallery";
  *
  * Já foi um mosaico de alturas alternadas, com corte em 4:3 e 3:4: cortava
  * cabeça e deixava buraco entre as fotos.
+ *
+ * A foto ampliada é um `<dialog>` aberto com `showModal()`, e não uma camada
+ * com `z-index`: a seção em volta tem animação de entrada, que cria contexto
+ * de empilhamento próprio, e o cabeçalho e os botões flutuantes apareciam por
+ * cima da foto por maior que fosse o número. O diálogo nativo fica acima de
+ * tudo, prende o foco, fecha no Esc e devolve o foco à miniatura.
  */
 export function PhotoGallery({ photos }: { photos: Photo[] }) {
   const [open, setOpen] = useState<number | null>(null);
+  const dialogo = useRef<HTMLDialogElement>(null);
 
   const close = useCallback(() => setOpen(null), []);
   const next = useCallback(
@@ -28,10 +35,17 @@ export function PhotoGallery({ photos }: { photos: Photo[] }) {
     [photos.length]
   );
 
+  const aberta = open !== null;
   useEffect(() => {
-    if (open === null) return;
+    const d = dialogo.current;
+    if (!d) return;
+    if (aberta && !d.open) d.showModal();
+    if (!aberta && d.open) d.close();
+  }, [aberta]);
+
+  useEffect(() => {
+    if (!aberta) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") close();
       if (e.key === "ArrowRight") next();
       if (e.key === "ArrowLeft") prev();
     };
@@ -41,7 +55,7 @@ export function PhotoGallery({ photos }: { photos: Photo[] }) {
       document.removeEventListener("keydown", onKey);
       document.documentElement.style.overflow = "";
     };
-  }, [open, close, next, prev]);
+  }, [aberta, next, prev]);
 
   // swipe no mobile
   const [touchX, setTouchX] = useState<number | null>(null);
@@ -78,71 +92,84 @@ export function PhotoGallery({ photos }: { photos: Photo[] }) {
         })}
       </ul>
 
-      {open !== null && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label={photos[open].alt}
-          className="fixed inset-0 z-[80] flex items-center justify-center bg-black/95 p-4"
-          onClick={close}
-          onTouchStart={(e) => setTouchX(e.touches[0].clientX)}
-          onTouchEnd={(e) => {
-            if (touchX === null) return;
-            const dx = e.changedTouches[0].clientX - touchX;
-            if (dx > 60) prev();
-            else if (dx < -60) next();
-            setTouchX(null);
-          }}
-        >
-          <button
-            type="button"
-            onClick={close}
-            aria-label="Fechar"
-            className="absolute right-5 top-5 z-10 flex h-11 w-11 items-center justify-center rounded-lg bg-black/60 text-2xl text-white transition-colors hover:bg-white/20"
-          >
-            ×
-          </button>
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              prev();
-            }}
-            aria-label="Foto anterior"
-            className="absolute left-3 z-10 flex h-12 w-12 items-center justify-center rounded-lg bg-black/60 text-2xl text-white transition-colors hover:bg-white/20 sm:left-8"
-          >
-            ‹
-          </button>
-          <figure className="max-h-full max-w-5xl" onClick={(e) => e.stopPropagation()}>
-            <Image
-              src={photos[open].src}
-              alt={photos[open].alt}
-              width={photos[open].width}
-              height={photos[open].height}
-              sizes="90vw"
-              className="max-h-[78vh] w-auto rounded-2xl object-contain"
-            />
-            <figcaption className="mt-4 text-center text-sm text-white/80">
-              {photos[open].caption}
-              <span className="mx-2 opacity-40">·</span>
-              <span className="font-mono-tech text-xs opacity-70">
-                {open + 1}/{photos.length}
-              </span>
-            </figcaption>
-          </figure>
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              next();
-            }}
-            aria-label="Próxima foto"
-            className="absolute right-3 z-10 flex h-12 w-12 items-center justify-center rounded-lg bg-black/60 text-2xl text-white transition-colors hover:bg-white/20 sm:right-8"
-          >
-            ›
-          </button>
-        </div>
-      )}
+      <dialog
+        ref={dialogo}
+        aria-label={open === null ? undefined : photos[open].caption}
+        className="m-0 h-dvh max-h-none w-screen max-w-none items-center justify-center bg-transparent p-4 backdrop:bg-black/95 open:flex"
+        onClose={close}
+        onClick={close}
+        onTouchStart={(e) => setTouchX(e.touches[0].clientX)}
+        onTouchEnd={(e) => {
+          if (touchX === null) return;
+          const dx = e.changedTouches[0].clientX - touchX;
+          if (dx > 60) prev();
+          else if (dx < -60) next();
+          setTouchX(null);
+        }}
+      >
+        {open !== null && (
+          <>
+            <button
+              type="button"
+              onClick={close}
+              aria-label="Fechar"
+              className="absolute right-4 top-4 z-10 flex h-11 w-11 items-center justify-center rounded-lg bg-black/60 text-2xl text-white transition-colors hover:bg-white/20"
+            >
+              ×
+            </button>
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                prev();
+              }}
+              aria-label="Foto anterior"
+              className="absolute left-3 z-10 flex h-12 w-12 items-center justify-center rounded-lg bg-black/60 text-2xl text-white transition-colors hover:bg-white/20 sm:left-8"
+            >
+              ‹
+            </button>
+            <figure onClick={(e) => e.stopPropagation()}>
+              {/*
+                A largura sai da proporção da foto, e não do arquivo: assim o
+                espaço já existe antes de ela chegar, e a legenda não pula.
+              */}
+              <Image
+                key={photos[open].src}
+                src={photos[open].src}
+                alt={photos[open].alt}
+                width={photos[open].width}
+                height={photos[open].height}
+                sizes={
+                  photos[open].width > photos[open].height
+                    ? "(min-width: 1100px) 1024px, 92vw"
+                    : "(min-width: 640px) 580px, 92vw"
+                }
+                className="h-auto rounded-xl bg-white/5"
+                style={{
+                  width: `min(92vw, 64rem, calc(78dvh * ${photos[open].width / photos[open].height}))`,
+                }}
+              />
+              <figcaption className="mt-4 text-center text-white/80">
+                {photos[open].caption}
+                <span className="font-mono-tech ml-3 text-sm text-white/60">
+                  {open + 1}/{photos.length}
+                </span>
+              </figcaption>
+            </figure>
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                next();
+              }}
+              aria-label="Próxima foto"
+              className="absolute right-3 z-10 flex h-12 w-12 items-center justify-center rounded-lg bg-black/60 text-2xl text-white transition-colors hover:bg-white/20 sm:right-8"
+            >
+              ›
+            </button>
+          </>
+        )}
+      </dialog>
     </>
   );
 }

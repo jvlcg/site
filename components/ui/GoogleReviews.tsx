@@ -40,7 +40,7 @@ import { GoogleRating } from "./GoogleRating";
  */
 export function GoogleReviews({ className = "" }: { className?: string }) {
   return (
-    <div className={`mx-auto max-w-4xl px-5 sm:px-8 ${className}`}>
+    <div className={`mx-auto max-w-7xl px-5 sm:px-8 ${className}`}>
       <GoogleRating />
     </div>
   );

@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { PageHero } from "@/components/ui/PageHero";
-import { Reveal } from "@/components/ui/Reveal";
+import { ListaDeFios } from "@/components/ui/ListaDeFios";
 import { SectionHeading } from "@/components/ui/SectionHeading";
-import { FaqAccordion, type FaqItem } from "@/components/ui/FaqAccordion";
+import { SecaoPerguntas, type FaqItem } from "@/components/ui/FaqAccordion";
 import { CtaSection } from "@/components/ui/CtaSection";
 import { PortraitSection } from "@/components/ui/PortraitSection";
 import { JsonLd, breadcrumbSchema, faqSchema, medicalWebPageSchema, serviceSchema } from "@/lib/schema";
@@ -60,10 +60,10 @@ const services = [
 ];
 
 const dataPillars = [
-  { value: "Anamnese", label: "Tempo real de escuta e investigação — a base de todo diagnóstico bem feito" },
-  { value: "Dados", label: "Exames e histórico organizados de forma estruturada para decisões rastreáveis" },
-  { value: "Evidência", label: "Condutas fundamentadas em diretrizes e literatura científica atual" },
-  { value: "Continuidade", label: "Reavaliações programadas e canal direto com o consultório" },
+  { title: "Anamnese", text: "Tempo real de escuta e investigação — a base de todo diagnóstico bem feito" },
+  { title: "Dados", text: "Exames e histórico organizados de forma estruturada para decisões rastreáveis" },
+  { title: "Evidência", text: "Condutas fundamentadas em diretrizes e literatura científica atual" },
+  { title: "Continuidade", text: "Reavaliações programadas e canal direto com o consultório" },
 ];
 
 const faq: FaqItem[] = [
@@ -111,39 +111,17 @@ export default function ClinicaMedicaPage() {
       />
 
       <section className="mx-auto max-w-7xl px-5 sm:px-8">
-        <SectionHeading
-          title="O que você encontra no consultório"
-        />
-        <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {services.map((s, i) => (
-            <Reveal key={s.title} delay={(i % 3) * 80}>
-              <div className="glass card-hover h-full rounded-3xl p-7">
-                <h3 className="font-display text-lg font-semibold tracking-tight">{s.title}</h3>
-                <p className="mt-3 text-[0.93rem] leading-relaxed text-muted">{s.text}</p>
-              </div>
-            </Reveal>
-          ))}
-        </div>
+        <SectionHeading title="O que você encontra no consultório" />
+        <ListaDeFios itens={services} className="mt-10" />
       </section>
 
-      <section className="relative mt-28 overflow-hidden py-24">
-        <div className="mesh-bg opacity-60" />
-        <div className="relative mx-auto max-w-7xl px-5 sm:px-8">
+      <section className="mt-28 bg-[var(--faixa)] py-20">
+        <div className="mx-auto max-w-7xl px-5 sm:px-8">
           <SectionHeading
             title="Medicina orientada por dados, centrada em você"
             lede="Tecnologia e documentação estruturada não substituem a relação médico-paciente — elas a tornam mais precisa."
-            align="center"
           />
-          <dl className="mx-auto mt-14 grid max-w-4xl gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {dataPillars.map((p, i) => (
-              <Reveal key={p.value} delay={i * 80} className="glass rounded-2xl p-6 text-center">
-                <dd className="font-display text-xl font-semibold text-[var(--accent)]">
-                  {p.value}
-                </dd>
-                <dt className="mt-2 text-[0.8rem] leading-snug text-muted">{p.label}</dt>
-              </Reveal>
-            ))}
-          </dl>
+          <ListaDeFios itens={dataPillars} colunas={4} className="mt-10" />
         </div>
       </section>
 
@@ -158,12 +136,7 @@ export default function ClinicaMedicaPage() {
         alt="Dr. José Victor de jaleco médico, sorrindo"
       />
 
-      <section className="mx-auto mt-32 max-w-4xl px-5 sm:px-8">
-        <SectionHeading title="Perguntas frequentes" align="center" />
-        <div className="mt-12">
-          <FaqAccordion items={faq} />
-        </div>
-      </section>
+      <SecaoPerguntas itens={faq} />
 
       <CtaSection
         title="Comece pelo essencial: uma boa consulta"

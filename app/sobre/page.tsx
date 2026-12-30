@@ -5,7 +5,9 @@ import { PageHero } from "@/components/ui/PageHero";
 import { Reveal } from "@/components/ui/Reveal";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { CtaSection } from "@/components/ui/CtaSection";
-import { Parallax } from "@/components/ui/Parallax";
+import { ListaDeFios } from "@/components/ui/ListaDeFios";
+import { PortraitSection } from "@/components/ui/PortraitSection";
+import { SecaoDupla } from "@/components/ui/SecaoDupla";
 import { JsonLd, breadcrumbSchema, medicalWebPageSchema } from "@/lib/schema";
 import { site } from "@/lib/site-config";
 
@@ -128,42 +130,38 @@ export default function SobrePage() {
 
       {/* Bio + foto */}
       <section className="mx-auto max-w-7xl px-5 sm:px-8">
-        <div className="grid items-start gap-14 lg:grid-cols-[0.85fr_1.15fr]">
-          <Reveal className="relative mx-auto w-full max-w-sm lg:sticky lg:top-28">
-            <div className="glass overflow-hidden rounded-3xl p-2">
-              <Image
-                src="/images/dr-jose-victor-jaleco-2.jpg"
-                alt="Dr. José Victor de jaleco com o brasão da PUC Goiás"
-                width={600}
-                height={900}
-                priority
-                className="rounded-3xl object-cover"
-              />
-            </div>
-            <div className="glass mt-4 rounded-2xl p-5 text-sm leading-relaxed text-muted">
-              <p className="font-display font-semibold text-[var(--fg)]">{site.crm}</p>
-              <p className="mt-1">
-                Membro de comunidade científica ativa —{" "}
-                <a
-                  href={site.sameAs[0]}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-[var(--accent)] underline underline-offset-4"
-                >
-                  Currículo Lattes
-                </a>{" "}
-                ·{" "}
-                <a
-                  href={site.sameAs[1]}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-[var(--accent)] underline underline-offset-4"
-                >
-                  ORCID
-                </a>
-              </p>
-            </div>
-          </Reveal>
+        <div className="grid items-start gap-12 lg:grid-cols-[24rem_1fr] lg:gap-20">
+          <div className="w-full max-w-md lg:sticky lg:top-28">
+            <Image
+              src="/images/dr-jose-victor-jaleco-2.jpg"
+              alt="Dr. José Victor de jaleco com o brasão da PUC Goiás"
+              width={600}
+              height={900}
+              sizes="(min-width: 1024px) 384px, (min-width: 640px) 448px, 92vw"
+              priority
+              className="h-auto w-full rounded-xl"
+            />
+            <p className="mt-4 text-muted">
+              {site.crm} ·{" "}
+              <a
+                href={site.sameAs[0]}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-[var(--accent)] underline underline-offset-4"
+              >
+                Currículo Lattes
+              </a>{" "}
+              ·{" "}
+              <a
+                href={site.sameAs[1]}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-[var(--accent)] underline underline-offset-4"
+              >
+                ORCID
+              </a>
+            </p>
+          </div>
 
           <div className="space-y-6 text-lg leading-relaxed text-muted">
             <Reveal as="p">
@@ -205,109 +203,42 @@ export default function SobrePage() {
               lugar: o hábito de olhar de perto e nomear com precisão.
             </Reveal>
 
-            <div className="grid gap-4 pt-4 sm:grid-cols-2">
-              {values.map((v, i) => (
-                <Reveal key={v.title} delay={i * 70} className="glass rounded-2xl p-6">
-                  {/* h2, e não h3: nada de h2 vem antes nesta página, e pular
-                      nível quebra a navegação por títulos de quem usa leitor de
-                      tela. O tamanho visual é dado pela classe, não pela tag. */}
-                  <h2 className="font-display text-base font-semibold text-[var(--fg)]">
-                    {v.title}
-                  </h2>
-                  <p className="mt-2 text-sm leading-relaxed">{v.text}</p>
-                </Reveal>
-              ))}
-            </div>
+            {/* h2, e não h3: nada de h2 vem antes nesta página, e pular nível
+                quebra a navegação por títulos de quem usa leitor de tela. */}
+            <ListaDeFios itens={values} titulo="h2" className="pt-6 text-base" />
           </div>
         </div>
       </section>
 
-      {/* Faixa editorial — retrato em preto e branco */}
-      <section className="relative mt-32 overflow-hidden">
-        <div className="relative h-[62vh] min-h-[420px] w-full sm:h-[78vh]">
-          <Parallax speed={0.22} className="absolute inset-0">
-            <Image
-              src="/images/dr-jose-victor-perfil-pb.jpg"
-              alt="Retrato em preto e branco do Dr. José Victor de perfil"
-              fill
-              sizes="100vw"
-              className="scale-[1.15] object-cover object-[center_22%]"
-            />
-          </Parallax>
-          <div
-            className="absolute inset-0"
-            style={{
-              background:
-                "linear-gradient(to right, var(--bg) 2%, color-mix(in oklab, var(--bg) 55%, transparent) 45%, transparent 78%), linear-gradient(to top, var(--bg) 3%, transparent 40%)",
-            }}
-          />
-          <div className="absolute inset-0 flex items-center">
-            <div className="mx-auto w-full max-w-7xl px-5 sm:px-8">
-              <Reveal as="p" className="eyebrow mb-5">
-                Método
-              </Reveal>
-              <Reveal
-                as="blockquote"
-                delay={80}
-                className="font-display max-w-2xl text-2xl font-semibold leading-snug tracking-tight sm:text-3xl lg:text-4xl"
-              >
-                “Diagnóstico bom começa com{" "}
-                anamnese bem feita — não com
-                pressa.”
-              </Reveal>
-              <Reveal as="p" delay={160} className="mt-5 max-w-xl leading-relaxed text-muted">
-                Cada consulta é conduzida com o tempo que a investigação exige, unindo
-                escuta atenta, exame criterioso e leitura crítica da literatura.
-              </Reveal>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Linha do tempo */}
-      <section className="relative mt-24 overflow-hidden py-24">
-        <div className="mesh-bg opacity-60" />
-        <div className="relative mx-auto max-w-7xl px-5 sm:px-8">
-          <SectionHeading
-            title="Da pesquisa ao consultório"
-            align="center"
-          />
-          <ol className="relative mx-auto mt-16 max-w-3xl space-y-10 before:absolute before:left-[7px] before:top-2 before:bottom-2 before:w-px before:bg-gradient-to-b before:from-[var(--accent)] before:via-[var(--line)] before:to-transparent sm:space-y-12">
-            {timeline.map((item, i) => (
-              <Reveal as="li" key={item.period} delay={i * 60} className="relative pl-10">
-                <span
-                  aria-hidden="true"
-                  className="absolute left-0 top-2 h-[15px] w-[15px] rounded-full border-2 border-[var(--accent)] bg-[var(--bg)]"
-                />
-                <p className="font-display text-sm font-semibold text-[var(--accent)]">
-                  {item.period}
-                </p>
-                <h3 className="font-display mt-1.5 text-xl font-semibold tracking-tight">
-                  {item.title}
-                </h3>
+      <SecaoDupla faixa titulo="Da pesquisa ao consultório">
+        <ol>
+          {timeline.map((item) => (
+            <li
+              key={item.period}
+              className="grid gap-x-8 gap-y-1 border-t hairline pt-5 pb-8 sm:grid-cols-[8rem_1fr]"
+            >
+              <p className="font-mono-tech font-semibold text-[var(--accent)] sm:pt-1">{item.period}</p>
+              <div>
+                <h3 className="font-display text-[1.45rem] font-medium leading-snug">{item.title}</h3>
                 <p className="mt-2 leading-relaxed text-muted">{item.text}</p>
-              </Reveal>
-            ))}
-          </ol>
-        </div>
-      </section>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </SecaoDupla>
 
       {/* Publicações */}
-      <section className="mx-auto max-w-7xl px-5 sm:px-8">
+      <section className="mx-auto mt-28 max-w-7xl px-5 sm:px-8">
         <SectionHeading
           title="Publicações selecionadas"
-          lede="Artigos em periódicos, capítulos de livro e trabalhos apresentados em congressos — a lista completa está disponível no Currículo Lattes."
+          lede="Artigos em periódicos, capítulo de livro e livro organizado. A lista com os trabalhos de congresso está na página de artigos científicos."
         />
-        <ul className="mt-12 grid gap-4 md:grid-cols-2">
-          {publications.map((pub, i) => (
-            <Reveal as="li" key={pub.title} delay={(i % 2) * 70}>
-              <div className="glass card-hover h-full rounded-2xl p-6">
-                <p className="font-display text-[0.98rem] font-medium leading-snug">
-                  {pub.title}
-                </p>
-                <p className="mt-3 text-sm text-faint">{pub.venue}</p>
-              </div>
-            </Reveal>
+        <ul className="mt-10 grid sm:grid-cols-2 sm:gap-x-16">
+          {publications.map((pub) => (
+            <li key={pub.title} className="border-t hairline pt-5 pb-7">
+              <p className="font-display text-xl font-medium leading-snug">{pub.title}</p>
+              <p className="mt-1.5 text-sm text-faint">{pub.venue}</p>
+            </li>
           ))}
         </ul>
         {/*
@@ -319,14 +250,17 @@ export default function SobrePage() {
           publicações é justamente quem quer saber quem atende — e era o único
           leitor que não tinha como chegar lá.
         */}
-        <Reveal className="mt-8 flex flex-wrap gap-3">
+        <Reveal className="botoes mt-6">
+          <Link href="/artigos" className="btn-ghost text-sm">
+            Todos os artigos científicos
+          </Link>
           <a
             href={site.sameAs[0]}
             target="_blank"
             rel="noopener noreferrer"
             className="btn-ghost text-sm"
           >
-            Currículo Lattes completo ↗
+            Currículo Lattes
           </a>
           <Link href="/voluntariado" className="btn-ghost text-sm">
             Projetos voluntários
@@ -334,37 +268,13 @@ export default function SobrePage() {
         </Reveal>
       </section>
 
-      {/* Fechamento humano */}
-      <section className="mx-auto mt-32 max-w-7xl px-5 sm:px-8">
-        <div className="grid items-center gap-14 lg:grid-cols-[1.05fr_0.95fr]">
-          <div>
-            <SectionHeading
-              title={
-                <>
-                  Ciência de ponta, relação humana
-                </>
-              }
-              lede="Tecnologia, dados e evidência existem para servir a um propósito simples: você se sentir ouvido, entender o que está acontecendo com a sua saúde e saber exatamente qual é o próximo passo."
-            />
-          </div>
-          <Reveal delay={120} className="relative mx-auto w-full max-w-md">
-            <div className="glass overflow-hidden rounded-3xl p-2">
-              <div className="overflow-hidden rounded-3xl">
-                <Parallax speed={0.12}>
-                  <Image
-                    src="/images/dr-jose-victor-perfil-sorriso.jpg"
-                    alt="Dr. José Victor sorrindo, de perfil, em traje social"
-                    width={700}
-                    height={1050}
-                    sizes="(max-width: 1024px) 90vw, 420px"
-                    className="scale-[1.1] rounded-3xl object-cover"
-                  />
-                </Parallax>
-              </div>
-            </div>
-          </Reveal>
-        </div>
-      </section>
+      <PortraitSection
+        title="Ciência de ponta, relação humana"
+        lede="Tecnologia, dados e evidência existem para servir a um propósito simples: você se sentir ouvido, entender o que está acontecendo com a sua saúde e saber exatamente qual é o próximo passo."
+        image="/images/dr-jose-victor-perfil-sorriso.jpg"
+        alt="Dr. José Victor sorrindo, de perfil, em traje social"
+        reverse
+      />
 
       <CtaSection
         title="Vamos conversar sobre a sua saúde?"

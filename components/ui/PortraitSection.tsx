@@ -1,5 +1,4 @@
 import Image from "next/image";
-import { Reveal } from "./Reveal";
 import { SectionHeading } from "./SectionHeading";
 
 type Props = {
@@ -9,41 +8,30 @@ type Props = {
   alt: string;
   /** Foto à esquerda (padrão) ou à direita. */
   reverse?: boolean;
-  children?: React.ReactNode;
 };
 
-/** Retrato inteiro ao lado de um texto. Empilha no celular. */
-export function PortraitSection({
-  title,
-  lede,
-  image,
-  alt,
-  reverse = false,
-  children,
-}: Props) {
+/**
+ * Retrato inteiro ao lado de um texto. Empilha no celular.
+ *
+ * A coluna da foto tem a largura da foto, e não uma fração da tela: assim a
+ * borda dela cai na margem da página, alinhada com os títulos.
+ */
+export function PortraitSection({ title, lede, image, alt, reverse = false }: Props) {
   return (
-    <section className="mx-auto mt-32 max-w-7xl px-5 sm:px-8">
-      <div className="grid items-center gap-14 lg:grid-cols-[0.9fr_1.1fr]">
-        <Reveal
-          className={`relative mx-auto w-full max-w-md ${
-            reverse ? "order-1 lg:order-2" : "order-1"
-          }`}
-        >
-          <Image
-            src={image}
-            alt={alt}
-            width={650}
-            height={975}
-            sizes="(max-width: 1024px) 90vw, 420px"
-            className="h-auto w-full rounded-xl"
-          />
-        </Reveal>
-
-        <div className={reverse ? "order-2 lg:order-1" : "order-2"}>
-          <SectionHeading title={title} lede={lede} />
-          {children && <div className="mt-8">{children}</div>}
-        </div>
-      </div>
+    <section
+      className={`mx-auto mt-28 grid max-w-7xl items-center gap-10 px-5 sm:px-8 lg:gap-20 ${
+        reverse ? "lg:grid-cols-[1fr_26rem]" : "lg:grid-cols-[26rem_1fr]"
+      }`}
+    >
+      <Image
+        src={image}
+        alt={alt}
+        width={650}
+        height={975}
+        sizes="(min-width: 1024px) 416px, (min-width: 640px) 448px, 92vw"
+        className={`h-auto w-full max-w-md rounded-xl ${reverse ? "lg:order-2" : ""}`}
+      />
+      <SectionHeading title={title} lede={lede} />
     </section>
   );
 }

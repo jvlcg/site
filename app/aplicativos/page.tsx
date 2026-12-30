@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { PageHero } from "@/components/ui/PageHero";
-import { Reveal } from "@/components/ui/Reveal";
+import { SecaoDupla } from "@/components/ui/SecaoDupla";
 import {
   COLECOES,
   ROTULO_PUBLICO,
@@ -27,13 +27,11 @@ export const metadata: Metadata = {
  */
 function Cartao({ app }: { app: Aplicativo }) {
   return (
-    <li className="glass flex flex-col rounded-2xl p-6">
+    <li className="border-t hairline pt-5 pb-8">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-        <h3 className="font-display text-[1.05rem] font-semibold">{app.nome}</h3>
+        <h3 className="font-display text-[1.45rem] font-medium leading-snug">{app.nome}</h3>
         {app.publico && (
-          <span className="font-mono-tech rounded-full border hairline px-2.5 py-1 text-[0.88rem] text-faint">
-            {ROTULO_PUBLICO[app.publico]}
-          </span>
+          <span className="text-sm text-faint">{ROTULO_PUBLICO[app.publico]}</span>
         )}
       </div>
 
@@ -43,20 +41,20 @@ function Cartao({ app }: { app: Aplicativo }) {
         </p>
       )}
 
-      <p className="mt-3 flex-1 text-[0.9rem] leading-relaxed text-muted">{app.resumo}</p>
+      <p className="mt-2 leading-relaxed text-muted">{app.resumo}</p>
 
       {/*
-        Ressalva e vínculo comercial ficam **dentro** do cartão, com contraste
+        Ressalva e vínculo comercial ficam junto do aplicativo, com contraste
         de leitura, e não como nota de rodapé da página. Aviso que só existe
         longe do que ele qualifica não cumpre a função de avisar.
       */}
       {app.alerta && (
-        <p className="mt-4 rounded-xl border hairline p-3 text-[0.8rem] leading-relaxed text-faint">
+        <p className="mt-3 text-sm leading-relaxed text-faint">
           {app.alerta}
         </p>
       )}
       {app.vinculo && (
-        <p className="mt-2.5 text-[0.76rem] leading-relaxed text-faint">
+        <p className="mt-2 text-sm leading-relaxed text-faint">
           <strong className="text-[var(--fg)]">Transparência:</strong> {app.vinculo}
         </p>
       )}
@@ -97,67 +95,49 @@ export default function AplicativosPage() {
         ]}
       />
 
-      <section className="mx-auto mb-24 max-w-4xl px-5 sm:px-8">
+      <section className="mx-auto max-w-7xl px-5 sm:px-8">
+        {vazio && (
+          <div className="mb-10 max-w-3xl">
+            <h2 className="font-display text-2xl font-medium">O catálogo está sendo montado</h2>
+            <p className="mt-3 text-lg leading-relaxed text-muted">
+              Prefiro publicar poucos aplicativos que eu realmente use a encher a página de
+              indicações que não conheço a fundo.
+            </p>
+          </div>
+        )}
         {/*
-          O aviso abre a página, antes de qualquer lista.
+          O aviso vem antes de qualquer lista.
 
           Aplicativo indicado por médico é lido como conselho médico mesmo
           quando a intenção era "achei útil". Dizer isso na entrada custa três
           linhas e evita que alguém troque uma consulta por um aplicativo.
         */}
-        <Reveal>
-          <p className="rounded-2xl border hairline p-5 text-[0.86rem] leading-relaxed text-muted">
-            Esta página é <strong className="text-[var(--fg)]">informativa</strong>. Nenhum
-            aplicativo aqui substitui consulta, exame ou orientação individual, e indicar não
-            é prescrever — o que serve para uma pessoa pode não servir para outra. Quando
-            houver qualquer relação comercial com um aplicativo, isso vem escrito no cartão
-            dele. Em emergência, procure atendimento imediato ou ligue 192 (SAMU).
-          </p>
-        </Reveal>
-
-        {vazio ? (
-          <Reveal>
-            <div className="glass mt-10 rounded-2xl p-8 text-center">
-              <p className="font-mono-tech text-[0.88rem] text-[var(--accent)]">
-                Em breve
-              </p>
-              <h2 className="font-display mt-3 text-xl font-semibold">
-                O catálogo está sendo montado
-              </h2>
-              <p className="mt-2.5 text-[0.92rem] leading-relaxed text-muted">
-                Prefiro publicar poucos aplicativos que eu realmente use a encher a página de
-                indicações que não conheço a fundo.
-              </p>
-            </div>
-          </Reveal>
-        ) : (
-          COLECOES.map((colecao) => {
-            const apps = aplicativosDa(colecao.id);
-            return (
-              <Reveal key={colecao.id}>
-                <div className="mt-14">
-                  <h2 className="font-display text-2xl font-semibold">{colecao.titulo}</h2>
-                  <p className="mt-2.5 max-w-2xl text-[0.92rem] leading-relaxed text-muted">
-                    {colecao.descricao}
-                  </p>
-
-                  {apps.length === 0 ? (
-                    <p className="mt-5 rounded-2xl border hairline p-5 text-[0.86rem] leading-relaxed text-faint">
-                      {colecao.vazio}
-                    </p>
-                  ) : (
-                    <ul className="mt-6 grid gap-4 sm:grid-cols-2">
-                      {apps.map((app) => (
-                        <Cartao key={app.slug} app={app} />
-                      ))}
-                    </ul>
-                  )}
-                </div>
-              </Reveal>
-            );
-          })
-        )}
+        <p className="max-w-3xl border-t hairline pt-6 leading-relaxed text-muted">
+          Esta página é <strong className="text-[var(--fg)]">informativa</strong>. Nenhum
+          aplicativo aqui substitui consulta, exame ou orientação individual, e indicar não
+          é prescrever — o que serve para uma pessoa pode não servir para outra. Quando
+          houver qualquer relação comercial com um aplicativo, isso vem escrito junto
+          dele. Em emergência, procure atendimento imediato ou ligue 192 (SAMU).
+        </p>
       </section>
+
+      {!vazio &&
+        COLECOES.map((colecao) => {
+          const apps = aplicativosDa(colecao.id);
+          return (
+            <SecaoDupla key={colecao.id} titulo={colecao.titulo} lede={colecao.descricao} className="mt-20">
+              {apps.length === 0 ? (
+                <p className="border-t hairline pt-5 leading-relaxed text-faint">{colecao.vazio}</p>
+              ) : (
+                <ul>
+                  {apps.map((app) => (
+                    <Cartao key={app.slug} app={app} />
+                  ))}
+                </ul>
+              )}
+            </SecaoDupla>
+          );
+        })}
 
       <JsonLd
         data={breadcrumbSchema([

@@ -136,14 +136,11 @@ export function FormularioCadastro() {
 
   if (estado === "pronto") {
     return (
-      <div className="glass rounded-3xl p-8 text-center sm:p-10">
-        <p className="font-mono-tech text-[0.88rem] text-[var(--accent)]">
-          Cadastro recebido
-        </p>
-        <h2 className="mt-3 font-display text-2xl font-semibold tracking-tight">
-          Pronto, {dados.nome.split(" ")[0]}.
+      <div className="border-y hairline py-10">
+        <h2 className="font-display text-3xl font-medium">
+          Pronto, {dados.nome.split(" ")[0]}. Cadastro recebido.
         </h2>
-        <p className="mx-auto mt-3 max-w-lg leading-relaxed text-muted">
+        <p className="mt-3 max-w-lg text-lg leading-relaxed text-muted">
           Seus dados chegaram e ficam guardados de forma criptografada. O consultório entra em
           contato pelo telefone que você informou.
         </p>
@@ -165,7 +162,7 @@ export function FormularioCadastro() {
         alguma coisa: depois de a pessoa já ter digitado o nome e o e-mail,
         preencher os dois automaticamente não economiza nada.
       */}
-      <div className="mb-7">
+      <div className="mb-8 border-b hairline pb-8">
         <EntrarComGoogle
           escuro={resolvedTheme === "dark"}
           aoIdentificar={({ nome, email, credencial }) => {
@@ -188,7 +185,7 @@ export function FormularioCadastro() {
           <div key={campo.nome} className={campo.nome === "nome" ? "sm:col-span-2" : ""}>
             <label
               htmlFor={`campo-${campo.nome}`}
-              className="font-mono-tech mb-2 block text-[0.88rem] text-faint"
+              className="mb-2 block font-medium"
             >
               {campo.rotulo}
             </label>
@@ -205,11 +202,11 @@ export function FormularioCadastro() {
               className={classeCampo(campo.nome)}
             />
             {erros[campo.nome] ? (
-              <p id={`erro-${campo.nome}`} className="mt-1.5 text-[0.8rem] text-red-400">
+              <p id={`erro-${campo.nome}`} className="mt-1.5 text-sm text-red-400">
                 {erros[campo.nome]}
               </p>
             ) : campo.dica ? (
-              <p className="mt-1.5 text-[0.78rem] text-faint">{campo.dica}</p>
+              <p className="mt-1.5 text-sm text-faint">{campo.dica}</p>
             ) : null}
           </div>
         ))}
@@ -217,7 +214,7 @@ export function FormularioCadastro() {
         <div className="sm:col-span-2">
           <label
             htmlFor="campo-origem"
-            className="font-mono-tech mb-2 block text-[0.88rem] text-faint"
+            className="mb-2 block font-medium"
           >
             Como você chegou até o consultório
           </label>
@@ -236,13 +233,13 @@ export function FormularioCadastro() {
               </option>
             ))}
           </select>
-          {erros.origem && <p className="mt-1.5 text-[0.8rem] text-red-400">{erros.origem}</p>}
+          {erros.origem && <p className="mt-1.5 text-sm text-red-400">{erros.origem}</p>}
         </div>
 
         <div className="sm:col-span-2">
           <label
             htmlFor="campo-observacao"
-            className="font-mono-tech mb-2 block text-[0.88rem] text-faint"
+            className="mb-2 block font-medium"
           >
             Quer contar algo antes do contato? (opcional)
           </label>
@@ -254,19 +251,19 @@ export function FormularioCadastro() {
             onChange={(e) => mudar("observacao", e.target.value)}
             className={`${classeCampo("observacao")} resize-y`}
           />
-          <p className="mt-1.5 text-[0.78rem] text-faint">
+          <p className="mt-1.5 text-sm text-faint">
             Não descreva sintomas ou envie resultados de exames por aqui — isso é assunto da
             consulta.
           </p>
         </div>
       </div>
 
-      <label className="mt-7 flex cursor-pointer items-start gap-3 text-[0.86rem] leading-relaxed text-muted">
+      <label className="mt-7 flex cursor-pointer items-start gap-3 leading-relaxed text-muted">
         <input
           type="checkbox"
           checked={aceito}
           onChange={(e) => setAceito(e.target.checked)}
-          className="mt-1 h-4 w-4 shrink-0 accent-[var(--accent)]"
+          className="mt-1.5 h-4 w-4 shrink-0 accent-[var(--accent)]"
         />
         <span>
           Autorizo o uso destes dados para que o consultório entre em contato comigo e mantenha
@@ -278,15 +275,15 @@ export function FormularioCadastro() {
         </span>
       </label>
       {erros.consentimento && (
-        <p className="mt-2 text-[0.8rem] text-red-400">{erros.consentimento}</p>
+        <p className="mt-2 text-sm text-red-400">{erros.consentimento}</p>
       )}
 
-      <label className="mt-4 flex cursor-pointer items-start gap-3 text-[0.86rem] leading-relaxed text-muted">
+      <label className="mt-4 flex cursor-pointer items-start gap-3 leading-relaxed text-muted">
         <input
           type="checkbox"
           checked={querAvisos}
           onChange={(e) => setQuerAvisos(e.target.checked)}
-          className="mt-1 h-4 w-4 shrink-0 accent-[var(--accent)]"
+          className="mt-1.5 h-4 w-4 shrink-0 accent-[var(--accent)]"
         />
         <span>
           Quero receber por e-mail um aviso quando sair artigo novo ou comunicado do
@@ -295,7 +292,7 @@ export function FormularioCadastro() {
       </label>
 
       {falha && (
-        <p role="alert" className="mt-5 rounded-2xl border hairline p-4 text-[0.86rem] text-red-400">
+        <p role="alert" className="mt-5 rounded-2xl border hairline p-4 text-red-400">
           {falha}
         </p>
       )}
@@ -304,7 +301,7 @@ export function FormularioCadastro() {
         {estado === "enviando" ? "Enviando…" : "Enviar cadastro"}
       </button>
 
-      <p className="mt-5 text-[0.78rem] leading-relaxed text-faint">
+      <p className="mt-5 text-sm leading-relaxed text-faint">
         Os dados são gravados criptografados e ficam acessíveis apenas ao Dr. José Victor. Não são
         vendidos, compartilhados nem usados para publicidade.
       </p>

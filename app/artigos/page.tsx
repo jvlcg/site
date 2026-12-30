@@ -1,14 +1,13 @@
 import type { Metadata } from "next";
 import { PageHero } from "@/components/ui/PageHero";
 import { Reveal } from "@/components/ui/Reveal";
-import { SectionHeading } from "@/components/ui/SectionHeading";
+import { SecaoDupla } from "@/components/ui/SecaoDupla";
 import { CtaSection } from "@/components/ui/CtaSection";
 import { Counter } from "@/components/ui/Counter";
 import {
   publications,
   publicationsByType,
   publicationStats,
-  TYPE_LABEL,
   type Publication,
 } from "@/lib/publications";
 import { site } from "@/lib/site-config";
@@ -25,10 +24,10 @@ export const metadata: Metadata = {
 function Authors({ value }: { value: string }) {
   const parts = value.split(/(Gomes JVLC|Lisboa Cardoso Gomes JV|Gomes JV L C)/g);
   return (
-    <p className="mt-3 text-[0.82rem] leading-relaxed text-faint">
+    <p className="mt-2 text-sm leading-relaxed text-faint">
       {parts.map((p, i) =>
         /Gomes JVLC|Lisboa Cardoso Gomes JV/.test(p) ? (
-          <strong key={i} className="font-semibold text-[var(--accent)]">
+          <strong key={i} className="font-semibold text-[var(--fg)]">
             {p}
           </strong>
         ) : (
@@ -39,26 +38,20 @@ function Authors({ value }: { value: string }) {
   );
 }
 
-function PubCard({ pub, delay }: { pub: Publication; delay: number }) {
+/** Uma linha de referência: o ano na margem, como em lista bibliográfica. */
+function Referencia({ pub }: { pub: Publication }) {
   return (
-    <Reveal delay={delay} className="glass card-hover flex h-full flex-col rounded-3xl p-7">
-      <div className="flex items-center justify-between gap-4">
-        <span className="font-mono-tech text-[0.88rem] text-[var(--accent)]">
-          {TYPE_LABEL[pub.type]}
-        </span>
-        <span className="font-mono-tech text-[0.8rem] text-faint">{pub.year}</span>
-      </div>
-      <h3 className="font-display mt-4 text-[1.02rem] font-semibold leading-snug tracking-tight">
-        {pub.title}
-      </h3>
-      <p className="mt-3 text-[0.88rem] italic leading-relaxed text-muted">
-        {pub.venue}
-        {pub.details && <span className="not-italic text-faint"> · {pub.details}</span>}
-      </p>
-      <div className="mt-auto">
+    <li className="grid gap-x-6 gap-y-1 border-t hairline pt-5 pb-8 sm:grid-cols-[4.5rem_1fr]">
+      <p className="font-mono-tech font-semibold text-[var(--accent)] sm:pt-0.5">{pub.year}</p>
+      <div>
+        <h3 className="font-display text-xl font-medium leading-snug">{pub.title}</h3>
+        <p className="mt-2 leading-relaxed text-muted">
+          <cite>{pub.venue}</cite>
+          {pub.details && `, ${pub.details}`}
+        </p>
         <Authors value={pub.authors} />
       </div>
-    </Reveal>
+    </li>
   );
 }
 
@@ -98,30 +91,30 @@ export default function ArtigosCientificosPage() {
 
       {/* Resumo numérico */}
       <section className="mx-auto max-w-7xl px-5 sm:px-8">
-        <dl className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <dl className="grid grid-cols-2 gap-x-8 sm:gap-x-10 lg:grid-cols-4">
           {[
             { v: String(publicationStats.artigos), l: "Artigos em periódicos revisados por pares" },
             { v: String(publicationStats.livros), l: "Livro organizado e capítulo publicado" },
             { v: String(publicationStats.apresentacoes), l: "Trabalhos apresentados em congressos" },
             { v: "1", l: "Atuação como revisor de periódico científico" },
-          ].map((s, i) => (
-            <Reveal key={s.l} delay={i * 70} className="glass rounded-2xl p-6">
-              <dd className="font-mono-tech text-3xl font-semibold text-[var(--accent)]">
+          ].map((s) => (
+            <div key={s.l} className="flex flex-col border-t hairline pt-4 pb-8">
+              <dt className="order-2 mt-1 leading-snug text-muted">{s.l}</dt>
+              <dd className="font-display font-mono-tech order-1 text-3xl font-medium text-[var(--accent)]">
                 <Counter value={s.v} />
               </dd>
-              <dt className="mt-2 text-[0.85rem] leading-snug text-muted">{s.l}</dt>
-            </Reveal>
+            </div>
           ))}
         </dl>
 
-        <Reveal className="mt-8 flex flex-wrap gap-4">
+        <Reveal className="botoes mt-2">
           <a
             href={site.sameAs[0]}
             target="_blank"
             rel="noopener noreferrer"
             className="btn-ghost text-sm"
           >
-            Currículo Lattes completo ↗
+            Currículo Lattes completo
           </a>
           <a
             href={site.sameAs[1]}
@@ -129,24 +122,23 @@ export default function ArtigosCientificosPage() {
             rel="noopener noreferrer"
             className="btn-ghost text-sm"
           >
-            Perfil ORCID ↗
+            Perfil ORCID
           </a>
         </Reveal>
       </section>
 
       {/* Listas por tipo */}
-      {grupos.map((g, gi) => {
+      {grupos.map((g) => {
         const itens = publicationsByType(g.type);
         if (!itens.length) return null;
         return (
-          <section key={g.type} className="mx-auto mt-24 max-w-7xl px-5 sm:px-8">
-            <SectionHeading title={g.titulo} lede={g.lede} />
-            <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-              {itens.map((p, i) => (
-                <PubCard key={p.title} pub={p} delay={(i % 3) * 80} />
+          <SecaoDupla key={g.type} titulo={g.titulo} lede={g.lede} className="mt-20">
+            <ul>
+              {itens.map((p) => (
+                <Referencia key={p.title} pub={p} />
               ))}
-            </div>
-          </section>
+            </ul>
+          </SecaoDupla>
         );
       })}
 

@@ -87,10 +87,10 @@ export default async function CursoPage({ params }: Props) {
         ]}
       />
 
-      <section className="mx-auto max-w-5xl px-5 sm:px-8">
-        <div className="grid gap-12 lg:grid-cols-[1.4fr_1fr]">
+      <section className="mx-auto max-w-7xl px-5 sm:px-8">
+        <div className="grid gap-12 lg:grid-cols-[1.4fr_1fr] lg:gap-20">
           <div>
-            <div className="space-y-4 text-[1rem] leading-relaxed text-muted">
+            <div className="space-y-4 text-lg leading-relaxed text-muted">
               {curso.descricao.map((p, i) => (
                 <Reveal key={i} as="p" delay={i * 60}>
                   {p}
@@ -101,11 +101,10 @@ export default async function CursoPage({ params }: Props) {
             {curso.paraQuem && curso.paraQuem.length > 0 && (
               <Reveal>
                 <div className="mt-10">
-                  <h2 className="font-display text-lg font-semibold">Para quem é</h2>
-                  <ul className="mt-4 space-y-2.5">
+                  <h2 className="font-display text-2xl font-medium">Para quem é</h2>
+                  <ul className="mt-4 list-disc space-y-2 pl-5 marker:text-[var(--accent)]">
                     {curso.paraQuem.map((p) => (
-                      <li key={p} className="flex gap-3 text-[0.94rem] leading-relaxed text-muted">
-                        <span aria-hidden="true" className="mt-2 h-1 w-1 shrink-0 rounded-full bg-[var(--accent)]" />
+                      <li key={p} className="leading-relaxed text-muted">
                         {p}
                       </li>
                     ))}
@@ -115,25 +114,23 @@ export default async function CursoPage({ params }: Props) {
             )}
 
             <div className="mt-12">
-              <h2 className="font-display text-lg font-semibold">
+              <h2 className="font-display text-2xl font-medium">
                 Conteúdo — {total} aula{total === 1 ? "" : "s"}
               </h2>
               <div className="mt-5 space-y-7">
                 {curso.modulos.map((m, mi) => (
                   <Reveal key={m.titulo} delay={mi * 50}>
                     <div>
-                      <p className="font-mono-tech text-[0.88rem] text-faint">
-                        {m.titulo}
-                      </p>
+                      <h3 className="font-semibold">{m.titulo}</h3>
                       {m.resumo && (
-                        <p className="mt-1.5 text-[0.86rem] leading-relaxed text-muted">{m.resumo}</p>
+                        <p className="mt-1.5 leading-relaxed text-muted">{m.resumo}</p>
                       )}
-                      <ol className="mt-3 space-y-1.5">
+                      <ol className="mt-3">
                         {m.aulas.map((a) => (
                           <li key={a.slug}>
                             <Link
                               href={`/cursos/${curso.slug}/${a.slug}`}
-                              className="glass card-hover flex items-center gap-3.5 rounded-xl p-2.5 sm:gap-4"
+                              className="group flex items-center gap-3.5 border-t hairline py-3 sm:gap-5"
                             >
                               {/*
                                 A miniatura na lista, e não só na página da
@@ -145,10 +142,10 @@ export default async function CursoPage({ params }: Props) {
                               <Capa
                                 src={capaDa(a)}
                                 titulo={a.titulo}
-                                className="h-[3.25rem] w-[5.75rem] shrink-0 rounded-lg object-cover sm:h-16 sm:w-28"
+                                className="aspect-video w-24 shrink-0 rounded-lg object-cover sm:w-32"
                               />
                               <span className="min-w-0 flex-1">
-                                <span className="text-[0.94rem]">{a.titulo}</span>
+                                <span className="font-medium group-hover:text-[var(--accent)]">{a.titulo}</span>
                                 {/*
                                   A espera aparece na lista pública para quem
                                   ainda não é aluno — mas como "libera em N
@@ -157,14 +154,14 @@ export default async function CursoPage({ params }: Props) {
                                   não se matriculou.
                                 */}
                                 {(a.liberaApos ?? 0) > 0 && (
-                                  <span className="ml-2 font-mono-tech text-[0.88rem] text-faint">
+                                  <span className="ml-2 text-sm text-faint">
                                     libera em {a.liberaApos} dia
                                     {a.liberaApos === 1 ? "" : "s"}
                                   </span>
                                 )}
                               </span>
                               {a.duracao && (
-                                <span className="shrink-0 font-mono-tech text-[0.68rem] text-faint">
+                                <span className="font-mono-tech shrink-0 text-sm text-faint">
                                   {a.duracao}
                                 </span>
                               )}
@@ -183,16 +180,16 @@ export default async function CursoPage({ params }: Props) {
             {curso.acesso === "pago" ? (
               <Reveal>
                 <div className="glass rounded-2xl p-6">
-                  <p className="font-mono-tech text-[0.88rem] text-faint">
+                  <p className="text-sm text-faint">
                     {naJanelaGratuita(curso) ? "Lançamento" : "Acesso ao curso"}
                   </p>
 
                   {naJanelaGratuita(curso) ? (
                     <>
-                      <p className="font-display mt-2 text-3xl font-semibold text-[var(--accent)]">
+                      <p className="font-display mt-1 text-3xl font-medium text-[var(--accent)]">
                         Gratuito
                       </p>
-                      <p className="mt-1 text-[0.86rem] text-faint">
+                      <p className="mt-1 text-faint">
                         até {dataPorExtenso(curso.gratuitoAte!)}
                         {curso.preco !== undefined && (
                           <>
@@ -209,7 +206,7 @@ export default async function CursoPage({ params }: Props) {
                         curso. Sem dizer isso, "grátis até dia 30" se lê como
                         "você perde no dia 30".
                       */}
-                      <p className="mt-3 text-[0.88rem] leading-relaxed text-muted">
+                      <p className="mt-3 leading-relaxed text-muted">
                         Entre com sua conta e o curso é seu — quem se matricula
                         durante o lançamento{" "}
                         <strong className="text-[var(--fg)]">
@@ -221,18 +218,18 @@ export default async function CursoPage({ params }: Props) {
                   ) : (
                     <>
                       {curso.preco !== undefined && (
-                        <p className="font-display mt-2 text-3xl font-semibold">
+                        <p className="font-display mt-1 text-3xl font-medium">
                           R$ {curso.preco.toFixed(2).replace(".", ",")}
                         </p>
                       )}
-                      <p className="mt-3 text-[0.88rem] leading-relaxed text-muted">
+                      <p className="mt-3 leading-relaxed text-muted">
                         Pagamento por PIX. Depois de confirmado, o acesso é
                         liberado para o e-mail que você usar para entrar.
                       </p>
                     </>
                   )}
 
-                  <p className="font-mono-tech mt-4 text-[0.88rem] text-faint">
+                  <p className="mt-4 text-faint">
                     {textoDoAcesso(curso)}
                   </p>
                   {naJanelaGratuita(curso) && primeiraAula ? (
@@ -272,7 +269,7 @@ export default async function CursoPage({ params }: Props) {
                       Quero este curso
                     </a>
                   )}
-                  <p className="mt-4 text-[0.76rem] leading-relaxed text-faint">
+                  <p className="mt-4 text-sm leading-relaxed text-faint">
                     Direito de arrependimento em <strong>7 dias</strong>,
                     conforme o art. 49 do Código de Defesa do Consumidor — vale
                     mesmo se você já tiver assistido. Basta pedir por{" "}
@@ -292,7 +289,7 @@ export default async function CursoPage({ params }: Props) {
           </aside>
         </div>
 
-        <p className="mt-16 mb-24 border-t hairline pt-8 text-[0.82rem] leading-relaxed text-faint">
+        <p className="mt-16 max-w-3xl text-sm leading-relaxed text-faint">
           Conteúdo educativo, sem relação médico-paciente. Não substitui
           consulta, não prescreve tratamento e não avalia caso individual.
           Responsabilidade de {site.name}, {site.crm}.

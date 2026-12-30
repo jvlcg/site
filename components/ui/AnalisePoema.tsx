@@ -26,7 +26,7 @@ export function AnalisePoema({ slug, titulo, paragrafos }: Props) {
   return (
     <details className="group mt-7">
       <summary
-        className="glass inline-flex cursor-pointer list-none items-center gap-2.5 rounded-full px-5 py-2.5 text-sm font-medium text-[var(--fg)] transition-colors marker:content-none hover:text-[var(--accent)] [&::-webkit-details-marker]:hidden"
+        className="inline-flex cursor-pointer list-none items-center gap-2 font-semibold text-[var(--accent)] underline-offset-4 marker:content-none hover:underline [&::-webkit-details-marker]:hidden"
         aria-label={`Ler a análise de ${titulo}`}
       >
         {/*

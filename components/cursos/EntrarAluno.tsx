@@ -23,20 +23,18 @@ export function EntrarAluno({ curso, motivo }: { curso: string; motivo: string }
   const [estado, setEstado] = useState<"parado" | "entrando" | "erro">("parado");
 
   return (
-    <div className="glass rounded-2xl p-6 sm:p-7">
-      <p className="font-mono-tech text-[0.88rem] text-faint">
-        Conteúdo de aluno
-      </p>
-      <h2 className="font-display mt-2.5 text-xl font-semibold">{motivo}</h2>
-      <p className="mt-2.5 text-[0.92rem] leading-relaxed text-muted">
+    <div className="glass rounded-2xl p-6 sm:p-8">
+      <h2 className="font-display text-2xl font-medium">{motivo}</h2>
+      <p className="mt-3 leading-relaxed text-muted">
         A conta serve só para o curso: guarda seu nome e e-mail, e nada mais.
         Ela <strong className="text-[var(--fg)]">não dá acesso a dados de
         paciente</strong> e não tem relação com o seu atendimento no
         consultório.
       </p>
 
-      <div className="mt-5">
+      <div className="mt-4">
         <EntrarComGoogle
+          uso="entrada"
           escuro={resolvedTheme === "dark"}
           /*
             Mensagem própria: aqui o Google é o único caminho, e a padrão manda
@@ -72,9 +70,9 @@ export function EntrarAluno({ curso, motivo }: { curso: string; motivo: string }
         />
       </div>
 
-      {estado === "entrando" && <p className="mt-3 text-[0.84rem] text-faint">Entrando…</p>}
+      {estado === "entrando" && <p className="mt-3 text-sm text-faint">Entrando…</p>}
       {estado === "erro" && (
-        <p role="alert" className="mt-3 text-[0.84rem] text-red-400">
+        <p role="alert" className="mt-3 text-red-400">
           Não foi possível entrar agora. Tente de novo daqui a pouco.
         </p>
       )}

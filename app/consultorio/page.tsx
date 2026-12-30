@@ -5,7 +5,6 @@ import { Reveal } from "@/components/ui/Reveal";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { PhotoGallery } from "@/components/ui/PhotoGallery";
 import { CtaSection } from "@/components/ui/CtaSection";
-import { MagneticButton } from "@/components/ui/MagneticButton";
 import { fotoDa, galeria, galleryImageUrls } from "@/lib/gallery";
 import { site, whatsappLink } from "@/lib/site-config";
 import { JsonLd, breadcrumbSchema, medicalWebPageSchema } from "@/lib/schema";
@@ -52,11 +51,9 @@ export default function ConsultorioPage() {
           { name: "Consultório", path: "/consultorio" },
         ]}
       >
-        <MagneticButton>
-          <a href={whatsappLink()} target="_blank" rel="noopener noreferrer" className="btn-primary">
-            Agendar consulta presencial
-          </a>
-        </MagneticButton>
+        <a href={whatsappLink()} target="_blank" rel="noopener noreferrer" className="btn-primary">
+          Agendar consulta presencial
+        </a>
       </PageHero>
 
       {/* Fachada inteira, para reconhecer o lugar ao chegar */}
@@ -107,7 +104,7 @@ export default function ConsultorioPage() {
               lede="Estamos no Setor Sul, uma das regiões mais centrais de Goiânia — com acesso rápido a partir da Praça Cívica, do Setor Oeste e da Av. 85."
             />
             <address className="mt-8 space-y-2 not-italic leading-relaxed text-muted">
-              <p className="font-display text-lg font-semibold text-[var(--fg)]">
+              <p className="font-display text-xl font-medium text-[var(--fg)]">
                 {site.address.clinic}
               </p>
               <p>{site.address.street}</p>
@@ -116,32 +113,28 @@ export default function ConsultorioPage() {
               </p>
               <p>CEP {site.address.zip}</p>
             </address>
-            <div className="mt-8 flex flex-wrap gap-4">
-              <MagneticButton>
-                <a href={whatsappLink()} target="_blank" rel="noopener noreferrer" className="btn-primary">
-                  Agendar minha consulta
-                </a>
-              </MagneticButton>
+            <div className="botoes mt-8">
+              <a href={whatsappLink()} target="_blank" rel="noopener noreferrer" className="btn-primary">
+                Agendar minha consulta
+              </a>
               <a
                 href={site.address.mapsUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="btn-ghost"
               >
-                Traçar rota ↗
+                Traçar rota
               </a>
             </div>
           </div>
 
-          <Reveal delay={100} className="glass overflow-hidden rounded-3xl p-2">
-            <iframe
-              title={`Mapa da localização do consultório na ${site.address.clinic}, ${site.address.street}, ${site.address.city}`}
-              src={mapEmbed}
-              className="h-[440px] w-full rounded-3xl border-0"
-              loading="lazy"
-              referrerPolicy="no-referrer-when-downgrade"
-            />
-          </Reveal>
+          <iframe
+            title={`Mapa da localização do consultório na ${site.address.clinic}, ${site.address.street}, ${site.address.city}`}
+            src={mapEmbed}
+            className="h-[360px] w-full rounded-xl border hairline lg:h-full lg:min-h-[440px]"
+            loading="lazy"
+            referrerPolicy="no-referrer-when-downgrade"
+          />
         </div>
       </section>
 

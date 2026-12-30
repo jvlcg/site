@@ -141,10 +141,10 @@ export function Reacoes({ slug }: { slug: string }) {
 
   return (
     <section className="mx-auto mt-20 max-w-3xl px-5 sm:px-8" aria-labelledby="reacoes-titulo">
-      <h2 id="reacoes-titulo" className="font-display text-xl font-semibold tracking-tight">
+      <h2 id="reacoes-titulo" className="font-display text-2xl font-medium">
         Este texto te ajudou?
       </h2>
-      <p className="mt-2 text-sm text-muted">
+      <p className="mt-2 text-muted">
         Sua resposta orienta os próximos assuntos. Não precisa ter conta.
       </p>
 
@@ -166,7 +166,7 @@ export function Reacoes({ slug }: { slug: string }) {
         />
       </div>
 
-      <h3 className="font-display mt-14 text-xl font-semibold tracking-tight">
+      <h3 className="font-display mt-14 text-2xl font-medium">
         Comentários
         {dados.comentarios.length > 0 && (
           <span className="ml-2 text-base font-normal text-faint">
@@ -187,14 +187,14 @@ export function Reacoes({ slug }: { slug: string }) {
           maxLength={LIMITE_TEXTO}
           rows={4}
           placeholder="Escreva sua dúvida ou comentário sobre o texto."
-          className="w-full resize-y rounded-2xl border hairline bg-transparent p-4 text-[0.95rem] leading-relaxed outline-none transition-colors focus:border-[var(--accent)]"
+          className="w-full resize-y rounded-2xl border hairline bg-transparent p-4 leading-relaxed outline-none transition-colors focus:border-[var(--accent)]"
         />
         {/*
           O aviso não é burocracia: sem ele, alguém descreve o próprio caso
           achando que está falando com o médico. O canal é público e o lugar
           da dúvida clínica é a consulta.
         */}
-        <p className="mt-2 text-xs leading-relaxed text-faint">
+        <p className="mt-2 text-sm leading-relaxed text-faint">
           Comentário é público e passa por revisão antes de aparecer. Não escreva aqui
           dados de saúde, exames ou informações pessoais — para o seu caso, a conversa é
           na consulta.
@@ -209,12 +209,12 @@ export function Reacoes({ slug }: { slug: string }) {
             onChange={(e) => setNome(e.target.value)}
             maxLength={60}
             placeholder="Como quer assinar (opcional)"
-            className="min-w-0 flex-1 rounded-full border hairline bg-transparent px-4 py-2.5 text-sm outline-none transition-colors focus:border-[var(--accent)]"
+            className="min-w-0 flex-1 rounded-lg border hairline bg-transparent px-4 py-3 outline-none transition-colors focus:border-[var(--accent)]"
           />
           <button
             type="submit"
             disabled={enviando || texto.trim().length < 2}
-            className="btn-primary text-sm disabled:cursor-not-allowed disabled:opacity-45"
+            className="btn-primary disabled:cursor-not-allowed disabled:opacity-45"
           >
             {enviando ? "Enviando…" : "Comentar"}
           </button>
@@ -232,17 +232,17 @@ export function Reacoes({ slug }: { slug: string }) {
       </form>
 
       {dados.comentarios.length > 0 && (
-        <ul className="mt-10 space-y-6">
+        <ul className="mt-10">
           {dados.comentarios.map((c) => (
-            <li key={c.id} className="border-l-2 pl-5" style={{ borderColor: "var(--line)" }}>
+            <li key={c.id} className="border-t hairline py-5">
               <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                <span className="text-sm font-semibold">{c.nome || "Anônimo"}</span>
+                <span className="font-semibold">{c.nome || "Anônimo"}</span>
                 {c.aluno && (
-                  <span className="font-mono-tech rounded-full border hairline px-2 py-0.5 text-[0.88rem] text-[var(--accent)]">
+                  <span className="text-sm text-[var(--accent)]">
                     cadastrado
                   </span>
                 )}
-                <time dateTime={c.criadoEm} className="text-xs text-faint">
+                <time dateTime={c.criadoEm} className="text-sm text-faint">
                   {new Date(c.criadoEm).toLocaleDateString("pt-BR", {
                     day: "2-digit",
                     month: "long",
@@ -251,7 +251,7 @@ export function Reacoes({ slug }: { slug: string }) {
                 </time>
               </div>
               {/* `whitespace-pre-line` preserva as quebras que a pessoa escreveu */}
-              <p className="mt-2 whitespace-pre-line text-[0.95rem] leading-relaxed text-muted">
+              <p className="mt-2 whitespace-pre-line leading-relaxed text-muted">
                 <TextoComLinks texto={c.texto} slug={slug} />
               </p>
             </li>
@@ -282,7 +282,7 @@ function BotaoVoto({
       type="button"
       onClick={onClick}
       aria-pressed={ativo}
-      className={`inline-flex items-center gap-2.5 rounded-full border px-5 py-2.5 text-sm transition-all duration-300 ${
+      className={`inline-flex items-center gap-2.5 rounded-lg border px-5 py-2.5 font-medium transition-colors ${
         ativo
           ? "border-[var(--accent)] text-[var(--accent)]"
           : "hairline text-muted hover:text-[var(--fg)]"

@@ -1,3 +1,4 @@
+import { ListaDeFios } from "@/components/ui/ListaDeFios";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 
 const itens = [
@@ -30,14 +31,7 @@ export function BentoTech() {
   return (
     <section className="mx-auto mt-28 max-w-7xl px-5 sm:px-8">
       <SectionHeading title="Na prática" />
-      <dl className="mt-10 grid border-t hairline sm:grid-cols-2 sm:gap-x-16">
-        {itens.map((t) => (
-          <div key={t.title} className="border-b hairline py-7">
-            <dt className="font-display text-2xl font-medium">{t.title}</dt>
-            <dd className="mt-2 leading-relaxed text-muted">{t.text}</dd>
-          </div>
-        ))}
-      </dl>
+      <ListaDeFios itens={itens} className="mt-10" />
     </section>
   );
 }

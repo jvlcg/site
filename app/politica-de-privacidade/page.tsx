@@ -18,8 +18,8 @@ export default function PrivacidadePage() {
         title="Política de Privacidade"
         lede="Como este site e o consultório tratam seus dados pessoais, em conformidade com a LGPD (Lei nº 13.709/2018) e com o sigilo médico."
       />
-      <section className="mx-auto max-w-3xl px-5 pb-10 sm:px-8">
-        <div className="prose-medical">
+      <section className="mx-auto max-w-7xl px-5 sm:px-8">
+        <div className="prose-medical max-w-3xl">
           <h2>1. Quem somos</h2>
           <p>
             Este site pertence a {site.name} ({site.crm}), com atendimento presencial na{" "}

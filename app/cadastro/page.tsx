@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { PageHero } from "@/components/ui/PageHero";
-import { Reveal } from "@/components/ui/Reveal";
+import { ListaDeFios } from "@/components/ui/ListaDeFios";
 import { FormularioCadastro } from "@/components/ui/FormularioCadastro";
 import { Estetoscopio } from "@/components/ui/Estetoscopio";
 import { JsonLd, breadcrumbSchema } from "@/lib/schema";
@@ -14,23 +14,23 @@ export const metadata: Metadata = {
 
 const VANTAGENS = [
   {
-    titulo: "Canal digital direto",
-    texto:
+    title: "Canal digital direto",
+    text:
       "Seu contato fica registrado no consultório, sem passar por triagem a cada mensagem. Quem responde é quem te atende.",
   },
   {
-    titulo: "Acompanhamento entre consultas",
-    texto:
+    title: "Acompanhamento entre consultas",
+    text:
       "Dúvidas de conduta já orientada, ajustes combinados e retorno de exames não precisam esperar a próxima consulta.",
   },
   {
-    titulo: "Prioridade no retorno",
-    texto:
+    title: "Prioridade no retorno",
+    text:
       "Pedidos de agenda de quem já está cadastrado entram primeiro na fila, porque os dados já estão conferidos.",
   },
   {
-    titulo: "Avisos que importam",
-    texto:
+    title: "Avisos que importam",
+    text:
       "Mudança de horário, período de ausência e abertura de agenda chegam a você antes de irem ao site.",
   },
 ];
@@ -54,17 +54,8 @@ export default function CadastroPage() {
         ]}
       />
 
-      <section className="mx-auto max-w-5xl px-5 sm:px-8">
-        <div className="grid gap-4 sm:grid-cols-2">
-          {VANTAGENS.map((v, i) => (
-            <Reveal key={v.titulo} delay={(i % 2) * 70}>
-              <div className="glass card-hover h-full rounded-2xl p-6">
-                <p className="font-display font-semibold">{v.titulo}</p>
-                <p className="mt-2 text-[0.9rem] leading-relaxed text-muted">{v.texto}</p>
-              </div>
-            </Reveal>
-          ))}
-        </div>
+      <section className="mx-auto max-w-7xl px-5 sm:px-8">
+        <ListaDeFios itens={VANTAGENS} titulo="h2" />
       </section>
 
       {/*
@@ -73,42 +64,36 @@ export default function CadastroPage() {
         na hora de preencher o formulário quebraria a conversa no meio. E para
         quem chega pelo menu, sem tê-lo visto, ele funciona como o que é: uma
         pessoa recebendo na porta em vez de um formulário em branco.
+
+        No computador ele e o aviso ficam à esquerda do formulário. No celular
+        a ordem é a da leitura: recepção, formulário, aviso.
       */}
-      <section className="mx-auto mt-16 max-w-3xl px-5 sm:px-8">
-        <Reveal>
-          <div className="flex items-center gap-4 rounded-2xl border hairline p-5 sm:gap-5 sm:p-6">
-            <span aria-hidden="true" className="shrink-0">
-              <Estetoscopio humor="aceno" tamanho={62} />
-            </span>
-            <div className="min-w-0">
-              <p className="font-display font-semibold">Que bom que você veio!</p>
-              <p className="mt-1.5 text-[0.9rem] leading-relaxed text-muted">
-                Sou o Estetô. É só preencher aqui embaixo — leva menos de um minuto, e
-                seus dados vão direto para o consultório.
-              </p>
-            </div>
+      <section className="mx-auto mt-16 grid max-w-7xl gap-x-20 gap-y-10 px-5 sm:px-8 lg:grid-cols-[0.8fr_1.2fr] lg:grid-rows-[auto_1fr]">
+        <div className="flex items-center gap-5">
+          <span aria-hidden="true" className="shrink-0">
+            <Estetoscopio humor="aceno" tamanho={72} />
+          </span>
+          <div className="min-w-0">
+            <p className="font-display text-xl font-medium">Que bom que você veio!</p>
+            <p className="mt-1.5 leading-relaxed text-muted">
+              Sou o Estetô. É só preencher o formulário — leva menos de um minuto, e
+              seus dados vão direto para o consultório.
+            </p>
           </div>
-        </Reveal>
-      </section>
+        </div>
 
-      <section className="mx-auto mt-6 max-w-3xl px-5 sm:px-8">
-        <Reveal>
+        <div className="lg:col-start-2 lg:row-span-2 lg:row-start-1">
           <FormularioCadastro />
-        </Reveal>
-      </section>
+        </div>
 
-      <section className="mx-auto mt-14 mb-24 max-w-3xl px-5 sm:px-8">
-        <div className="rounded-2xl border hairline p-6">
-          <p className="font-mono-tech text-[0.88rem] text-faint">
-            Importante
-          </p>
-          <p className="mt-3 text-[0.88rem] leading-relaxed text-muted">
+        <div className="space-y-4 border-t hairline pt-6 leading-relaxed text-muted">
+          <p>
             O cadastro <strong className="text-[var(--fg)]">não é agendamento e não é
             atendimento médico</strong>. Ele organiza o seu contato com o consultório. Consultas
             continuam sendo marcadas pelo WhatsApp, e nenhuma orientação clínica é dada fora de
             consulta.
           </p>
-          <p className="mt-3 text-[0.88rem] leading-relaxed text-muted">
+          <p>
             Em caso de emergência, procure atendimento imediato ou ligue para o{" "}
             <strong className="text-[var(--fg)]">192 (SAMU)</strong>. Se estiver em sofrimento
             emocional, o <strong className="text-[var(--fg)]">188 (CVV)</strong> atende 24 horas,

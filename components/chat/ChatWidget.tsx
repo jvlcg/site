@@ -55,6 +55,7 @@ export function ChatWidget() {
   const [showFaq, setShowFaq] = useState(true);
   const listRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const botaoRef = useRef<HTMLButtonElement>(null);
 
   // convite discreto após alguns segundos (uma vez por sessão)
   useEffect(() => {
@@ -85,11 +86,18 @@ export function ChatWidget() {
     };
   }, [open]);
 
+  /** Fecha e devolve o foco ao botão que abriu, que só então volta à tela. */
+  function fechar() {
+    setOpen(false);
+    requestAnimationFrame(() => botaoRef.current?.focus({ preventScroll: true }));
+  }
+
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && fechar();
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, []);
+  }, [open]);
 
   /** Resposta instantânea do FAQ — sem chamar a API. */
   function answerFaq(entry: FaqEntry) {
@@ -141,35 +149,31 @@ export function ChatWidget() {
 
   return (
     <>
-      {/* Botão flutuante */}
+      {/*
+        Some com o painel aberto. Ficava um segundo "×" por cima da conversa, e
+        o painel já tem o dele no cabeçalho.
+
+        O personagem no lugar do balãozinho genérico: é o mesmo Estetô que
+        convida ao cadastro, então quem clica aqui já sabe com quem vai falar.
+        O `aria-hidden` evita que o rótulo dele repita o do botão.
+      */}
       <button
+        ref={botaoRef}
         type="button"
-        onClick={() => setOpen((v) => !v)}
-        aria-label={open ? "Fechar o Estetô, assistente virtual" : "Falar com o Estetô, assistente virtual"}
+        onClick={() => setOpen(true)}
+        aria-label="Falar com o Estetô, assistente virtual"
         aria-expanded={open}
         /* sai da frente com o menu de toque aberto — ver globals.css */
         data-flutuante=""
-        className="glass fixed bottom-[7.5rem] right-6 z-[70] flex h-14 w-14 items-center justify-center rounded-full shadow-[0_14px_40px_-12px_rgba(0,0,0,0.6)] transition-transform duration-300 hover:scale-105"
+        className={`glass fixed bottom-[6.25rem] right-6 z-[70] h-14 w-14 items-center justify-center rounded-full shadow-[0_6px_18px_-8px_rgba(0,0,0,0.45)] ${
+          open ? "hidden" : "flex"
+        }`}
       >
-        {open ? (
-          <span className="text-2xl leading-none">×</span>
-        ) : (
-          <>
-            {/*
-              O personagem no lugar do balãozinho genérico: é o mesmo Estetô que
-              convida ao cadastro, então quem clica aqui já sabe com quem vai
-              falar. O `aria-hidden` evita que o rótulo dele repita o do botão.
-            */}
-            <span aria-hidden="true" className="translate-y-[1px]">
-              <Estetoscopio tamanho={34} recorte="cabeca" humor="feliz" />
-            </span>
-            {unread && (
-              <span className="absolute -right-0.5 -top-0.5 flex h-3.5 w-3.5">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[var(--accent)] opacity-70" />
-                <span className="relative inline-flex h-3.5 w-3.5 rounded-full bg-[var(--accent)]" />
-              </span>
-            )}
-          </>
+        <span aria-hidden="true" className="translate-y-[1px]">
+          <Estetoscopio tamanho={34} recorte="cabeca" humor="feliz" />
+        </span>
+        {unread && (
+          <span className="absolute -right-0.5 -top-0.5 h-3.5 w-3.5 rounded-full bg-[var(--accent)]" />
         )}
       </button>
 
@@ -177,12 +181,16 @@ export function ChatWidget() {
       <div
         role="dialog"
         aria-label="Assistente virtual do consultório"
-        aria-hidden={!open}
+        /*
+          `inert`, e não `aria-hidden`: fechado, o painel fica transparente mas
+          continua na página, e o Tab entrava nos botões que ninguém vê.
+        */
+        inert={!open}
         /* sai da frente com o menu de toque aberto — ver globals.css */
         data-flutuante=""
         className={`fixed z-[69] flex flex-col overflow-hidden transition-all duration-400 ${
           open ? "pointer-events-auto opacity-100" : "pointer-events-none translate-y-4 opacity-0"
-        } inset-x-0 bottom-0 top-0 sm:inset-auto sm:bottom-40 sm:right-6 sm:top-auto sm:h-[560px] sm:max-h-[75vh] sm:w-[400px] sm:rounded-3xl`}
+        } inset-0 sm:inset-auto sm:bottom-6 sm:right-6 sm:h-[640px] sm:max-h-[calc(100dvh-7rem)] sm:w-[400px] sm:rounded-3xl`}
         style={{ background: "var(--bg)" }}
       >
         <div className="glass flex h-full flex-col sm:rounded-3xl">
@@ -192,16 +200,16 @@ export function ChatWidget() {
               <Estetoscopio tamanho={34} recorte="cabeca" humor="feliz" />
             </span>
             <div className="min-w-0 flex-1">
-              <p className="font-display text-sm font-semibold">Estetô · assistente do consultório</p>
-              <p className="text-[0.7rem] text-faint">
+              <p className="font-display font-medium">Estetô · assistente do consultório</p>
+              <p className="text-sm text-faint">
                 Tira dúvidas · não substitui consulta
               </p>
             </div>
             <button
               type="button"
-              onClick={() => setOpen(false)}
+              onClick={fechar}
               aria-label="Fechar"
-              className="flex h-9 w-9 items-center justify-center rounded-full text-xl text-muted transition-colors hover:text-[var(--fg)]"
+              className="botao-icone flex text-xl"
             >
               ×
             </button>
@@ -215,10 +223,10 @@ export function ChatWidget() {
               return (
                 <div key={i} className={mine ? "flex justify-end" : ""}>
                   <div
-                    className={`max-w-[90%] rounded-2xl px-4 py-3 text-[0.9rem] leading-relaxed ${
+                    className={`text-[0.95rem] leading-relaxed ${
                       mine
-                        ? "whitespace-pre-wrap bg-[var(--accent-soft)] text-[var(--fg)]"
-                        : "glass text-muted"
+                        ? "max-w-[90%] whitespace-pre-wrap rounded-2xl bg-[var(--accent-soft)] px-4 py-3 text-[var(--fg)]"
+                        : "text-muted"
                     }`}
                   >
                     {mine ? text : <RichText text={text} />}
@@ -227,7 +235,7 @@ export function ChatWidget() {
                         href={whatsappLink()}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="btn-primary mt-3 flex w-full justify-center !py-2.5 text-[0.85rem]"
+                        className="btn-primary mt-4 w-full"
                       >
                         Agendar pelo WhatsApp
                       </a>
@@ -238,7 +246,7 @@ export function ChatWidget() {
             })}
 
             {loading && (
-              <div className="glass inline-flex items-center gap-1.5 rounded-2xl px-4 py-3">
+              <div className="inline-flex items-center gap-1.5 py-3">
                 {[0, 1, 2].map((d) => (
                   <span
                     key={d}
@@ -252,21 +260,20 @@ export function ChatWidget() {
             {/* FAQ clicável */}
             {showFaq && !loading && (
               <div className="pt-1">
-                <p className="font-mono-tech mb-2.5 text-[0.88rem] text-faint">
-                  Perguntas frequentes
-                </p>
+                <p className="mb-2.5 text-sm text-faint">Perguntas frequentes</p>
 
                 {/* categorias */}
-                <div className="-mx-1 mb-3 flex gap-1.5 overflow-x-auto px-1 pb-1">
+                <div className="mb-3 flex flex-wrap gap-x-5 gap-y-1">
                   {CATEGORIAS.map((c) => (
                     <button
                       key={c}
                       type="button"
                       onClick={() => setCat(c)}
-                      className={`shrink-0 rounded-full px-3 py-1.5 text-[0.74rem] transition-colors ${
+                      aria-pressed={cat === c}
+                      className={`py-1.5 text-sm font-semibold underline-offset-[6px] transition-colors ${
                         cat === c
-                          ? "bg-[var(--accent)] font-medium text-[var(--bg)]"
-                          : "glass text-muted hover:text-[var(--fg)]"
+                          ? "text-[var(--accent)] underline decoration-2"
+                          : "text-muted hover:text-[var(--fg)]"
                       }`}
                     >
                       {c}
@@ -275,18 +282,15 @@ export function ChatWidget() {
                 </div>
 
                 {/* perguntas da categoria */}
-                <div className="space-y-2">
+                <div className="border-b hairline">
                   {FAQ_CHAT.filter((f) => f.categoria === cat).map((f) => (
                     <button
                       key={f.q}
                       type="button"
                       onClick={() => answerFaq(f)}
-                      className="glass card-hover flex w-full items-center justify-between gap-3 rounded-xl px-4 py-3 text-left text-[0.84rem] leading-snug transition-colors hover:text-[var(--accent)]"
+                      className="block w-full border-t hairline py-3 text-left text-[0.95rem] leading-snug transition-colors hover:text-[var(--accent)]"
                     >
-                      <span>{f.q}</span>
-                      <span aria-hidden="true" className="shrink-0 text-[var(--accent)]">
-                        →
-                      </span>
+                      {f.q}
                     </button>
                   ))}
                 </div>
@@ -298,9 +302,9 @@ export function ChatWidget() {
               <button
                 type="button"
                 onClick={() => setShowFaq(true)}
-                className="glass mx-auto flex items-center gap-2 rounded-full px-4 py-2 text-[0.78rem] text-muted transition-colors hover:text-[var(--accent)]"
+                className="font-semibold text-[var(--accent)] underline-offset-4 hover:underline"
               >
-                <span aria-hidden="true">☰</span> Ver todas as perguntas
+                Ver todas as perguntas
               </button>
             )}
           </div>
@@ -321,20 +325,17 @@ export function ChatWidget() {
                 placeholder="Escreva sua dúvida…"
                 aria-label="Sua mensagem"
                 maxLength={500}
-                className="min-w-0 flex-1 rounded-full bg-transparent px-4 py-2.5 text-[0.9rem] outline-none placeholder:text-faint"
+                className="min-w-0 flex-1 rounded-lg bg-transparent px-3 py-2.5 outline-none placeholder:text-faint"
               />
               <button
                 type="submit"
                 disabled={!input.trim() || loading}
-                aria-label="Enviar mensagem"
                 className="btn-primary !px-4 !py-2.5 disabled:opacity-40"
               >
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4">
-                  <path d="M4 12h15M13 6l6 6-6 6" />
-                </svg>
+                Enviar
               </button>
             </div>
-            <p className="px-2 pt-2 text-[0.66rem] leading-snug text-faint">
+            <p className="px-3 pt-2 text-[0.8rem] leading-snug text-faint">
               Assistente automático. Não realiza diagnóstico nem orientação de tratamento.
               Em emergências, ligue 192.
             </p>

@@ -54,7 +54,7 @@ export function CartaoArtigo({ artigo, sizes, titulo: Titulo = "h2", formato = "
       <div className={destaque ? "" : linha ? "sm:mt-4" : "mt-4"}>
         <p className="text-sm font-semibold text-[var(--accent)]">{artigo.category}</p>
         <Titulo
-          className={`font-display mt-1 font-semibold leading-snug ${
+          className={`font-display mt-1 font-medium leading-snug ${
             destaque
               ? "text-2xl sm:text-3xl lg:text-[2.35rem] lg:leading-tight"
               : linha

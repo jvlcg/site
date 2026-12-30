@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import Script from "next/script";
 import { PageHero } from "@/components/ui/PageHero";
 import { Reveal } from "@/components/ui/Reveal";
 import { SectionHeading } from "@/components/ui/SectionHeading";
+import { ListaDeFios } from "@/components/ui/ListaDeFios";
 import { CtaSection } from "@/components/ui/CtaSection";
 import { JsonLd, breadcrumbSchema } from "@/lib/schema";
 
@@ -60,7 +60,7 @@ export default function NovidadesPage() {
         ]}
       />
 
-      <section className="mx-auto mt-16 max-w-4xl px-5 sm:px-8">
+      <section className="mx-auto max-w-7xl px-5 sm:px-8">
         <Reveal>
           {/* alvo onde o script da Soro injeta o conteúdo */}
           <div id="soro-blog" className="min-h-[24rem]" />
@@ -71,21 +71,23 @@ export default function NovidadesPage() {
         />
       </section>
 
-      <section className="mx-auto mt-24 max-w-4xl px-5 sm:px-8">
+      <section className="mx-auto mt-24 max-w-7xl px-5 sm:px-8">
         <SectionHeading title="Conteúdo educativo" />
-        <div className="mt-8 grid gap-4 sm:grid-cols-2">
-          {[
-            { href: "/blog", t: "Blog", d: "Textos sobre sono, dor, emagrecimento e telemedicina." },
-            { href: "/artigos", t: "Artigos científicos", d: "Produção publicada em periódicos e congressos." },
-          ].map((l, i) => (
-            <Reveal key={l.href} delay={i * 70}>
-              <Link href={l.href} className="glass card-hover block rounded-2xl p-6">
-                <p className="font-display font-semibold">{l.t}</p>
-                <p className="mt-1.5 text-[0.88rem] leading-relaxed text-muted">{l.d}</p>
-              </Link>
-            </Reveal>
-          ))}
-        </div>
+        <ListaDeFios
+          className="mt-8"
+          itens={[
+            {
+              href: "/blog",
+              title: "Blog",
+              text: "Textos sobre sono, dor, emagrecimento e telemedicina.",
+            },
+            {
+              href: "/artigos",
+              title: "Artigos científicos",
+              text: "Produção publicada em periódicos e congressos.",
+            },
+          ]}
+        />
       </section>
 
       <CtaSection

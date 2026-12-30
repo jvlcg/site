@@ -43,8 +43,10 @@ export default async function BuscaPage({ searchParams }: Props) {
         ]}
       />
 
-      <section className="mx-auto max-w-3xl px-5 pb-24 sm:px-8">
-        <Busca itens={itens} inicial={q ?? ""} />
+      <section className="mx-auto max-w-7xl px-5 sm:px-8">
+        <div className="max-w-3xl">
+          <Busca itens={itens} inicial={q ?? ""} />
+        </div>
       </section>
     </>
   );

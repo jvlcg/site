@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHero } from "@/components/ui/PageHero";
-import { Reveal } from "@/components/ui/Reveal";
+import { Pergunta } from "@/components/ui/FaqAccordion";
+import { ListaDeFios } from "@/components/ui/ListaDeFios";
+import { SecaoDupla } from "@/components/ui/SecaoDupla";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { CtaSection } from "@/components/ui/CtaSection";
-import { MagneticButton } from "@/components/ui/MagneticButton";
 import { FAQ_COMPLETO, CATEGORIAS, faqForSchema } from "@/lib/chat-faq";
 import { DESTINOS, repartirComLinks } from "@/lib/auto-links";
 import { site, whatsappLink } from "@/lib/site-config";
@@ -71,6 +72,10 @@ function Answer({ text, usados }: { text: string; usados: Set<string> }) {
   );
 }
 
+/** "Consultório" vira "consultorio", para o link do índice. */
+const ancora = (categoria: string) =>
+  categoria.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+
 export default function PerguntasFrequentesPage() {
   // destinos já linkados nesta página — ver `Texto`
   const linkados = new Set<string>();
@@ -92,88 +97,67 @@ export default function PerguntasFrequentesPage() {
           { name: "Perguntas frequentes", path: "/perguntas-frequentes" },
         ]}
       >
-        <MagneticButton>
-          <a href={whatsappLink()} target="_blank" rel="noopener noreferrer" className="btn-primary">
-            Não achou sua dúvida? Fale conosco
-          </a>
-        </MagneticButton>
+        <a href={whatsappLink()} target="_blank" rel="noopener noreferrer" className="btn-primary">
+          Não achou sua dúvida? Fale conosco
+        </a>
       </PageHero>
 
       {/* índice de categorias */}
-      <section className="mx-auto max-w-4xl px-5 sm:px-8">
-        <Reveal className="flex flex-wrap gap-2">
+      <nav aria-label="Assuntos" className="mx-auto max-w-7xl px-5 sm:px-8">
+        <ul className="flex flex-wrap gap-x-8 gap-y-3 border-y hairline py-5">
           {CATEGORIAS.map((c) => (
-            <a
-              key={c}
-              href={`#${c.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "")}`}
-              className="glass rounded-full px-4 py-2 text-[0.82rem] text-muted transition-colors hover:text-[var(--accent)]"
-            >
-              {c}
-            </a>
+            <li key={c}>
+              <a
+                href={`#${ancora(c)}`}
+                className="font-semibold text-[var(--accent)] underline-offset-4 hover:underline"
+              >
+                {c}
+              </a>
+            </li>
           ))}
-        </Reveal>
-      </section>
+        </ul>
+      </nav>
 
       {/* perguntas por categoria */}
       {CATEGORIAS.map((categoria) => {
         const itens = FAQ_COMPLETO.filter((f) => f.categoria === categoria);
         if (!itens.length) return null;
-        const anchor = categoria.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
         return (
-          <section key={categoria} id={anchor} className="mx-auto mt-20 max-w-4xl px-5 scroll-mt-28 sm:px-8">
-            <SectionHeading title={categoria} />
-            <div className="mt-8 space-y-4">
+          <SecaoDupla key={categoria} id={ancora(categoria)} titulo={categoria} className="mt-20">
+            <div className="border-t hairline">
               {itens.map((f, i) => (
-                <Reveal key={f.q} delay={(i % 4) * 60}>
-                  <details className="glass group rounded-2xl px-6 py-5" open={i === 0}>
-                    <summary className="flex cursor-pointer list-none items-center justify-between gap-6 font-display text-[1.02rem] font-medium transition-colors hover:text-[var(--accent)] [&::-webkit-details-marker]:hidden">
-                      <h3>{f.full ?? f.q}</h3>
-                      <span
-                        aria-hidden="true"
-                        className="glass flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-lg font-light transition-transform duration-300 group-open:rotate-45"
-                      >
-                        +
-                      </span>
-                    </summary>
-                    <div className="pt-4">
-                      <Answer text={f.a} usados={linkados} />
-                      {f.cta && (
-                        <a
-                          href={whatsappLink()}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="mt-4 inline-flex items-center gap-2 text-sm font-medium text-[var(--accent)]"
-                        >
-                          Agendar consulta pelo WhatsApp
-                        </a>
-                      )}
-                    </div>
-                  </details>
-                </Reveal>
+                <Pergunta key={f.q} titulo={<h3>{f.full ?? f.q}</h3>} aberta={i === 0}>
+                  <Answer text={f.a} usados={linkados} />
+                  {f.cta && (
+                    <a
+                      href={whatsappLink()}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-4 inline-block font-semibold text-[var(--accent)] underline-offset-4 hover:underline"
+                    >
+                      Agendar consulta pelo WhatsApp
+                    </a>
+                  )}
+                </Pergunta>
               ))}
             </div>
-          </section>
+          </SecaoDupla>
         );
       })}
 
       {/* páginas relacionadas — ajuda buscadores a entender o contexto */}
-      <section className="mx-auto mt-24 max-w-4xl px-5 sm:px-8">
+      <section className="mx-auto mt-28 max-w-7xl px-5 sm:px-8">
         <SectionHeading title="Páginas relacionadas" />
-        <div className="mt-8 grid gap-4 sm:grid-cols-2">
-          {[
-            { href: "/consultorio", t: "Consultório em Goiânia", d: "Fotos da estrutura, mapa e como chegar." },
-            { href: "/telemedicina", t: "Telemedicina", d: "Passo a passo da consulta por vídeo." },
-            { href: "/clinica-medica", t: "Clínica médica e check-up", d: "Consulta aprofundada, prevenção e acompanhamento." },
-            { href: "/artigos", t: "Artigos científicos", d: "Produção publicada em periódicos e congressos." },
-          ].map((l, i) => (
-            <Reveal key={l.href} delay={(i % 2) * 70}>
-              <Link href={l.href} className="glass card-hover block rounded-2xl p-6">
-                <p className="font-display font-semibold">{l.t}</p>
-                <p className="mt-1.5 text-[0.88rem] leading-relaxed text-muted">{l.d}</p>
-              </Link>
-            </Reveal>
-          ))}
-        </div>
+        <ListaDeFios
+          className="mt-10"
+          colunas={4}
+          itens={[
+            { href: "/consultorio", title: "Consultório em Goiânia", text: "Fotos da estrutura, mapa e como chegar." },
+            { href: "/telemedicina", title: "Telemedicina", text: "Passo a passo da consulta por vídeo." },
+            { href: "/clinica-medica", title: "Clínica médica e check-up", text: "Consulta aprofundada, prevenção e acompanhamento." },
+            { href: "/artigos", title: "Artigos científicos", text: "Produção publicada em periódicos e congressos." },
+          ]}
+        />
       </section>
 
       <CtaSection

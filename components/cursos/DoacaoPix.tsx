@@ -42,14 +42,11 @@ export async function DoacaoPix({ referencia = "APOIOCONTEUDO" }: Props) {
   });
 
   return (
-    <section className="glass rounded-2xl p-6 sm:p-7">
-      <p className="font-mono-tech text-[0.88rem] text-faint">
-        Conteúdo gratuito
-      </p>
-      <h2 className="font-display mt-2.5 text-xl font-semibold">
+    <section className="border-t hairline pt-8">
+      <h2 className="font-display text-2xl font-medium">
         Se este material te ajudou
       </h2>
-      <p className="mt-2.5 text-[0.92rem] leading-relaxed text-muted">
+      <p className="mt-3 leading-relaxed text-muted">
         A doação é voluntária e serve para produzir mais aulas abertas. Não dá
         acesso a nada além do que já está aqui, não gera vínculo com o
         consultório e não substitui consulta.
@@ -67,10 +64,10 @@ export async function DoacaoPix({ referencia = "APOIOCONTEUDO" }: Props) {
           dangerouslySetInnerHTML={{ __html: svg.replace("<svg", '<svg width="148" height="148"') }}
         />
         <div className="min-w-0 flex-1">
-          <p className="text-[0.82rem] text-faint">Chave PIX</p>
-          <p className="mt-1 break-all font-mono-tech text-[0.9rem]">{site.pixChave}</p>
+          <p className="text-sm text-faint">Chave PIX</p>
+          <p className="mt-1 break-all">{site.pixChave}</p>
           <CopiarPix codigo={codigo} />
-          <p className="mt-3 text-[0.78rem] leading-relaxed text-faint">
+          <p className="mt-3 text-sm leading-relaxed text-faint">
             Aponte a câmera do aplicativo do seu banco para o código, ou use o
             “copia e cola”. O valor é você quem escolhe.
           </p>

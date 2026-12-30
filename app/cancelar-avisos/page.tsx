@@ -21,7 +21,7 @@ export default async function CancelarAvisosPage({
   const { e = "", a = "" } = await searchParams;
 
   return (
-    <section className="mx-auto min-h-[70vh] max-w-xl px-5 pt-36 pb-24 sm:px-8">
+    <section className="mx-auto min-h-[60vh] max-w-7xl px-5 pt-36 sm:px-8">
       <CancelarAvisos email={e} assinatura={a} />
     </section>
   );

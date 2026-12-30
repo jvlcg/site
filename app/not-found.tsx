@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ListaDeFios } from "@/components/ui/ListaDeFios";
 import { PAGINAS_FIXAS } from "@/content/paginas";
 
 /**
@@ -35,63 +36,30 @@ export const metadata = {
 /** Os quatro destinos que resolvem a maioria das visitas perdidas. */
 const ATALHOS = ["/contato", "/clinica-medica", "/blog", "/consultorio"]
   .map((href) => PAGINAS_FIXAS.find((p) => p.href === href))
-  .filter((p): p is NonNullable<typeof p> => Boolean(p));
+  .filter((p): p is NonNullable<typeof p> => Boolean(p))
+  .map((p) => ({ href: p.href, title: p.label, text: p.desc }));
 
 export default function NotFound() {
   return (
-    <section className="relative overflow-hidden pt-32 pb-24 sm:pt-36">
-      <div className="mesh-bg" />
-      <div className="relative mx-auto max-w-3xl px-5 sm:px-8">
-        <p className="font-display text-6xl font-semibold">404</p>
-        <h1 className="font-display mt-4 text-3xl font-semibold tracking-tight">
-          Esta página não existe
-        </h1>
-        <p className="mt-3 max-w-xl leading-relaxed text-muted">
-          O endereço pode ter mudado de nome ou sido digitado com um caractere a
-          mais. O conteúdo do site continua todo no ar — abaixo estão as formas
-          de chegar até ele.
-        </p>
-
-        <Link
-          href="/busca"
-          className="glass mt-8 flex items-center gap-3 rounded-2xl px-5 py-4 transition-colors hover:text-[var(--accent)]"
-        >
-          <svg
-            viewBox="0 0 24 24"
-            aria-hidden="true"
-            className="h-5 w-5 shrink-0 fill-none stroke-current stroke-2 text-faint"
-          >
-            <circle cx="11" cy="11" r="7" />
-            <path d="m20 20-3.5-3.5" strokeLinecap="round" />
-          </svg>
-          <span>
-            <span className="font-medium">Buscar por assunto</span>
-            <span className="mt-0.5 block text-sm text-muted">
-              Insônia, dor crônica, telemedicina, check-up…
-            </span>
-          </span>
+    <section className="mx-auto max-w-7xl px-5 pt-32 sm:px-8 sm:pt-36">
+      <p className="eyebrow">Erro 404</p>
+      <h1 className="display-apple mt-4 text-[2.4rem] sm:text-5xl">Esta página não existe</h1>
+      <p className="mt-6 max-w-2xl text-lg leading-relaxed text-muted">
+        O endereço pode ter mudado de nome ou sido digitado com um caractere a
+        mais. O conteúdo do site continua todo no ar — abaixo estão as formas
+        de chegar até ele.
+      </p>
+      <div className="botoes mt-8">
+        <Link href="/busca" className="btn-primary">
+          Buscar por assunto
         </Link>
-
-        <h2 className="font-display mt-12 text-lg font-semibold tracking-tight">
-          Ou vá direto para
-        </h2>
-        <div className="mt-5 grid gap-4 sm:grid-cols-2">
-          {ATALHOS.map((p) => (
-            <Link key={p.href} href={p.href} className="glass card-hover rounded-2xl p-5">
-              <p className="font-display font-semibold leading-snug">{p.label}</p>
-              <p className="mt-1.5 text-sm leading-relaxed text-muted">{p.desc}</p>
-            </Link>
-          ))}
-        </div>
-
-        <p className="mt-8 text-sm text-faint">
-          Prefere ver tudo?{" "}
-          <Link href="/mapa-do-site" className="text-[var(--accent)] underline underline-offset-4">
-            Mapa do site
-          </Link>{" "}
-          — todas as páginas em uma lista.
-        </p>
+        <Link href="/mapa-do-site" className="btn-ghost">
+          Ver todas as páginas
+        </Link>
       </div>
+
+      <h2 className="font-display mt-16 text-2xl font-medium">Ou vá direto para</h2>
+      <ListaDeFios itens={ATALHOS} colunas={4} className="mt-6" />
     </section>
   );
 }

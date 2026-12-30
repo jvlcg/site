@@ -80,15 +80,15 @@ export function Busca({ itens, inicial = "" }: { itens: ItemBusca[]; inicial?: s
       </p>
 
       {resultados.length > 0 && (
-        <ul className="mt-6 space-y-3">
+        <ul className="mt-8 border-b hairline">
           {resultados.map((r) => (
-            <li key={r.url}>
-              <Link href={r.url} className="glass card-hover block rounded-2xl p-5">
-                <p className="text-[0.88rem] font-semibold text-[var(--accent)]">
-                  {r.tipo}
+            <li key={r.url} className="border-t hairline">
+              <Link href={r.url} className="group block py-5">
+                <p className="text-sm text-faint">{r.tipo}</p>
+                <p className="font-display mt-1 text-xl font-medium leading-snug group-hover:text-[var(--accent)]">
+                  {r.titulo}
                 </p>
-                <p className="font-display mt-2 font-semibold leading-snug">{r.titulo}</p>
-                <p className="mt-1.5 text-sm leading-relaxed text-muted">{r.resumo}</p>
+                <p className="mt-1.5 leading-relaxed text-muted">{r.resumo}</p>
               </Link>
             </li>
           ))}
@@ -96,8 +96,8 @@ export function Busca({ itens, inicial = "" }: { itens: ItemBusca[]; inicial?: s
       )}
 
       {vazio && (
-        <div className="glass mt-6 rounded-2xl p-6">
-          <p className="text-muted">
+        <div className="mt-8">
+          <p className="text-lg text-muted">
             Nada encontrado para <strong className="text-[var(--fg)]">{consulta}</strong>.
           </p>
           {/*
@@ -105,7 +105,7 @@ export function Busca({ itens, inicial = "" }: { itens: ItemBusca[]; inicial?: s
             que o site não tem provavelmente quer falar com alguém — e é isso
             que estas duas saídas oferecem.
           */}
-          <p className="mt-3 text-sm leading-relaxed text-muted">
+          <p className="mt-2 leading-relaxed text-muted">
             Você pode ver o{" "}
             <Link href="/mapa-do-site" className="text-[var(--accent)] underline underline-offset-4">
               mapa do site

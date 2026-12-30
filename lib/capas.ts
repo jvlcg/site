@@ -20,7 +20,7 @@ const CAPAS = registro as Record<string, Registro>;
 
 /** Artigo publicado sem capa mostra a sala de espera, e não um buraco. */
 const RESERVA: Capa = {
-  src: "/images/clinica/sala-espera.jpg",
+  src: "/images/clinica/sala-de-espera.jpg",
   alt: "Sala de espera da clínica no Setor Sul, em Goiânia",
 };
 

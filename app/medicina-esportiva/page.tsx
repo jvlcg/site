@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { PageHero } from "@/components/ui/PageHero";
-import { Reveal } from "@/components/ui/Reveal";
-import { SectionHeading } from "@/components/ui/SectionHeading";
-import { FaqAccordion, type FaqItem } from "@/components/ui/FaqAccordion";
+import { ListaDeFios, ListaSimples } from "@/components/ui/ListaDeFios";
+import { SecaoDupla } from "@/components/ui/SecaoDupla";
+import { SecaoPerguntas, type FaqItem } from "@/components/ui/FaqAccordion";
 import { CtaSection } from "@/components/ui/CtaSection";
 import { PortraitSection } from "@/components/ui/PortraitSection";
 import { MaterialGratuito } from "@/components/ui/MaterialGratuito";
@@ -85,43 +85,17 @@ export default function MedicinaEsportivaPage() {
       />
 
       <section className="mx-auto max-w-7xl px-5 sm:px-8">
-        <div className="grid gap-6 sm:grid-cols-2">
-          {services.map((s, i) => (
-            <Reveal key={s.title} delay={(i % 2) * 80}>
-              <div className="glass card-hover h-full rounded-3xl p-8">
-                {/* h2: é a primeira seção depois do h1, não pode entrar em h3 */}
-                <h2 className="font-display text-xl font-semibold tracking-tight">{s.title}</h2>
-                <p className="mt-3 leading-relaxed text-muted">{s.text}</p>
-              </div>
-            </Reveal>
-          ))}
-        </div>
+        {/* h2: é a primeira seção depois do h1, não pode entrar em h3 */}
+        <ListaDeFios itens={services} titulo="h2" />
       </section>
 
-      <section className="relative mt-28 overflow-hidden py-24">
-        <div className="mesh-bg opacity-60" />
-        <div className="relative mx-auto max-w-7xl px-5 sm:px-8">
-          <div className="grid items-center gap-14 lg:grid-cols-2">
-            <SectionHeading
-              title="Do primeiro treino ao alto rendimento"
-              lede="A consulta é o ponto de partida para treinar com segurança — e o ponto de apoio quando algo sai do lugar."
-            />
-            <ul className="space-y-4">
-              {forWhom.map((item, i) => (
-                <Reveal as="li" key={i} delay={i * 70} className="glass flex items-start gap-4 rounded-2xl p-5">
-                  <span
-                    aria-hidden="true"
-                    className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--accent-soft)] text-xs font-bold text-[var(--accent)]"
-                  >
-                    ✓
-                  </span>
-                  <span className="leading-relaxed text-muted">{item}</span>
-                </Reveal>
-              ))}
-            </ul>
-          </div>
-        </div>
-      </section>
+      <SecaoDupla
+        faixa
+        titulo="Do primeiro treino ao alto rendimento"
+        lede="A consulta é o ponto de partida para treinar com segurança — e o ponto de apoio quando algo sai do lugar."
+      >
+        <ListaSimples itens={forWhom} />
+      </SecaoDupla>
 
       <PortraitSection
         title={
@@ -135,21 +109,14 @@ export default function MedicinaEsportivaPage() {
         reverse
       />
 
-      <section className="mx-auto mt-32 max-w-4xl px-5 sm:px-8">
-        <SectionHeading title="Perguntas frequentes" align="center" />
-        <div className="mt-12">
-          <FaqAccordion items={faq} />
-        </div>
-      </section>
+      <SecaoPerguntas itens={faq} />
 
       {/*
         O material vem depois das perguntas frequentes e antes do convite para
         agendar. Quem chegou até aqui leu a página inteira — é o ponto em que
         oferecer algo de graça soa como continuação, e não como pedágio.
       */}
-      <section className="mx-auto mt-24 max-w-4xl px-5 sm:px-8">
-        <MaterialGratuito />
-      </section>
+      <MaterialGratuito />
 
       <CtaSection
         title="Performance começa com saúde"

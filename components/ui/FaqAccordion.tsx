@@ -1,26 +1,59 @@
-import { Reveal } from "./Reveal";
+import type { ReactNode } from "react";
+import { SecaoDupla } from "./SecaoDupla";
 
 export type FaqItem = { question: string; answer: string };
 
+/** Uma pergunta que abre e fecha. Usada em toda lista de perguntas do site. */
+export function Pergunta({
+  titulo,
+  children,
+  aberta = false,
+  grupo,
+}: {
+  titulo: ReactNode;
+  children: ReactNode;
+  aberta?: boolean;
+  /** Perguntas do mesmo grupo se fecham quando outra abre. */
+  grupo?: string;
+}) {
+  return (
+    <details className="group border-b hairline" name={grupo} open={aberta}>
+      <summary className="font-display flex cursor-pointer list-none items-center justify-between gap-6 py-5 text-lg font-medium leading-snug transition-colors hover:text-[var(--accent)] [&::-webkit-details-marker]:hidden">
+        {titulo}
+        <span
+          aria-hidden="true"
+          className="shrink-0 text-2xl font-normal leading-none text-faint transition-transform duration-300 group-open:rotate-45"
+        >
+          +
+        </span>
+      </summary>
+      <div className="max-w-2xl pb-7 leading-relaxed text-muted">{children}</div>
+    </details>
+  );
+}
+
 export function FaqAccordion({ items }: { items: FaqItem[] }) {
   return (
-    <div className="divide-y hairline overflow-hidden rounded-2xl border hairline">
-      {items.map((item, i) => (
-        <Reveal key={i} delay={i * 60}>
-          <details className="group" name="faq">
-            <summary className="flex cursor-pointer list-none items-center justify-between gap-6 px-6 py-5 font-display text-[1.02rem] font-medium transition-colors hover:text-[var(--accent)] [&::-webkit-details-marker]:hidden">
-              {item.question}
-              <span
-                aria-hidden="true"
-                className="glass flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-lg font-light transition-transform duration-300 group-open:rotate-45"
-              >
-                +
-              </span>
-            </summary>
-            <p className="px-6 pb-6 leading-relaxed text-muted">{item.answer}</p>
-          </details>
-        </Reveal>
+    <div className="border-t hairline">
+      {items.map((item) => (
+        <Pergunta key={item.question} titulo={item.question} grupo="faq">
+          <p>{item.answer}</p>
+        </Pergunta>
       ))}
     </div>
+  );
+}
+
+export function SecaoPerguntas({
+  titulo = "Perguntas frequentes",
+  itens,
+}: {
+  titulo?: string;
+  itens: FaqItem[];
+}) {
+  return (
+    <SecaoDupla titulo={titulo}>
+      <FaqAccordion items={itens} />
+    </SecaoDupla>
   );
 }

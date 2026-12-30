@@ -94,7 +94,7 @@ export default async function PoemaPage({ params }: Props) {
             imediato
             as="h1"
             delay={70}
-            className="font-display mt-4 text-3xl font-semibold leading-[1.12] tracking-tight sm:text-4xl"
+            className="display-apple mt-4 text-[2.1rem] sm:text-4xl"
           >
             {poema.titulo}
           </Reveal>
@@ -116,23 +116,22 @@ export default async function PoemaPage({ params }: Props) {
             imediato
             as="p"
             delay={170}
-            className="mt-9 whitespace-pre-line text-[1.05rem] leading-[1.9] text-muted"
+            className="mt-9 whitespace-pre-line text-lg leading-[1.85] text-[var(--fg)]"
           >
             {poema.texto}
           </Reveal>
 
           {poema.dedicatoria && (
-            <p className="mt-6 text-[0.9rem] italic leading-relaxed text-faint">
+            <p className="mt-6 italic leading-relaxed text-faint">
               {poema.dedicatoria}
             </p>
           )}
 
           <section className="mt-14 border-t hairline pt-10">
-            <p className="eyebrow">Leitura</p>
-            <h2 className="font-display mt-3 text-2xl font-semibold tracking-tight">
+            <h2 className="font-display text-2xl font-medium">
               Análise literária
             </h2>
-            <div className="mt-6 space-y-5 text-[1rem] leading-[1.8] text-muted">
+            <div className="mt-6 space-y-5 text-lg leading-[1.75] text-muted">
               {poema.analise.map((p, i) => (
                 <p key={i}>{p}</p>
               ))}
@@ -145,11 +144,11 @@ export default async function PoemaPage({ params }: Props) {
               className="mt-14 grid gap-4 border-t hairline pt-8 sm:grid-cols-2"
             >
               {anterior ? (
-                <Link href={`/poemas/${anterior.slug}`} className="glass card-hover rounded-2xl p-5">
+                <Link href={`/poemas/${anterior.slug}`} className="group">
                   <p className="font-mono-tech text-[0.88rem] text-faint">
                     Anterior
                   </p>
-                  <p className="font-display mt-2 font-semibold leading-snug">
+                  <p className="font-display mt-1 text-xl font-medium leading-snug group-hover:text-[var(--accent)]">
                     {anterior.titulo}
                   </p>
                 </Link>
@@ -159,12 +158,12 @@ export default async function PoemaPage({ params }: Props) {
               {proximo && (
                 <Link
                   href={`/poemas/${proximo.slug}`}
-                  className="glass card-hover rounded-2xl p-5 sm:text-right"
+                  className="group sm:text-right"
                 >
                   <p className="font-mono-tech text-[0.88rem] text-faint">
                     Próximo
                   </p>
-                  <p className="font-display mt-2 font-semibold leading-snug">
+                  <p className="font-display mt-1 text-xl font-medium leading-snug group-hover:text-[var(--accent)]">
                     {proximo.titulo}
                   </p>
                 </Link>
@@ -177,11 +176,11 @@ export default async function PoemaPage({ params }: Props) {
               href="/poemas"
               className="text-sm font-medium text-[var(--accent)] transition-opacity hover:opacity-80"
             >
-              ← Ver todos os poemas
+              Ver todos os poemas
             </Link>
           </p>
 
-          <p className="mt-10 rounded-2xl border hairline p-5 text-xs leading-relaxed text-faint">
+          <p className="mt-10 border-t hairline pt-6 text-sm leading-relaxed text-faint">
             Texto de {site.name}. Publicação pessoal, sem conteúdo médico e sem
             relação com a atividade clínica.
           </p>

@@ -6,10 +6,9 @@ import { useEffect, useState } from "react";
 /**
  * Os enfeites e atalhos que o layout carregava junto com a página.
  *
- * Nenhum deles serve a quem acabou de chegar: o halo do cursor é decoração, o
- * pedido de giroscópio só aparece em iPhone depois de a cena 3D existir, o
- * atalho do cadastro é para quem já leu alguma coisa, e o Estetô só fala
- * quatro segundos depois. Mesmo assim, todos hidratavam no primeiro instante
+ * Nenhum deles serve a quem acabou de chegar: o pedido de giroscópio só
+ * aparece em iPhone depois de a cena 3D existir, o atalho do cadastro é para
+ * quem já leu alguma coisa, e o Estetô só fala quatro segundos depois. Mesmo assim, todos hidratavam no primeiro instante
  * — cada um com seus efeitos, ouvintes e primeira renderização — competindo
  * com o texto que a pessoa veio ler.
  *
@@ -18,9 +17,6 @@ import { useEffect, useState } from "react";
  * no primeiro quadro.
  */
 
-const CursorGlow = dynamic(() => import("@/components/ui/CursorGlow").then((m) => m.CursorGlow), {
-  ssr: false,
-});
 const GyroPrompt = dynamic(() => import("@/components/three/GyroPrompt").then((m) => m.GyroPrompt), {
   ssr: false,
 });
@@ -33,16 +29,8 @@ const Mascotes = dynamic(() => import("@/components/ui/Mascotes").then((m) => m.
 
 export function ExtrasAdiados() {
   const [pronto, setPronto] = useState(false);
-  /**
-   * O halo do cursor não faz sentido em tela de toque — não há cursor para
-   * seguir. Ele já se desliga sozinho lá dentro, mas checar aqui evita baixar
-   * e executar o componente no aparelho onde ele nunca vai fazer nada.
-   */
-  const [temCursor, setTemCursor] = useState(false);
 
   useEffect(() => {
-    setTemCursor(window.matchMedia("(pointer: fine)").matches);
-
     let id = 0;
     const agendar = () => {
       const pedir =
@@ -63,7 +51,6 @@ export function ExtrasAdiados() {
 
   return (
     <>
-      {temCursor && <CursorGlow />}
       <CadastroFab />
       <Mascotes />
       <GyroPrompt />

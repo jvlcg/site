@@ -20,14 +20,11 @@ export function CancelarAvisos({ email, assinatura }: { email: string; assinatur
 
   if (estado === "pronto") {
     return (
-      <div className="glass rounded-3xl p-8 text-center">
-        <p className="font-mono-tech text-[0.88rem] text-[var(--accent)]">
-          Pronto
-        </p>
-        <h1 className="mt-3 font-display text-2xl font-semibold tracking-tight">
-          Você não receberá mais estes avisos
+      <div>
+        <h1 className="display-apple text-4xl">
+          Pronto. Você não receberá mais estes avisos
         </h1>
-        <p className="mt-3 leading-relaxed text-muted">
+        <p className="mt-5 max-w-xl text-lg leading-relaxed text-muted">
           Seu e-mail saiu da lista agora. Seu cadastro no consultório continua igual — isso
           aqui era só o aviso de conteúdo novo.
         </p>
@@ -40,9 +37,9 @@ export function CancelarAvisos({ email, assinatura }: { email: string; assinatur
 
   if (estado === "erro") {
     return (
-      <div className="glass rounded-3xl p-8 text-center">
-        <h1 className="font-display text-2xl font-semibold tracking-tight">Link inválido</h1>
-        <p className="mt-3 leading-relaxed text-muted">
+      <div>
+        <h1 className="display-apple text-4xl">Link inválido</h1>
+        <p className="mt-5 max-w-xl text-lg leading-relaxed text-muted">
           Este endereço não confere. Use o link do rodapé do e-mail mais recente, ou escreva
           para o consultório pedindo a remoção.
         </p>
@@ -54,11 +51,11 @@ export function CancelarAvisos({ email, assinatura }: { email: string; assinatur
   }
 
   return (
-    <div className="glass rounded-3xl p-8 text-center">
-      <h1 className="font-display text-2xl font-semibold tracking-tight">
+    <div>
+      <h1 className="display-apple text-4xl">
         Parar de receber os avisos?
       </h1>
-      <p className="mt-3 leading-relaxed text-muted">
+      <p className="mt-5 max-w-xl text-lg leading-relaxed text-muted">
         Você deixará de receber e-mails sobre artigos e comunicados. Seu cadastro no
         consultório <strong className="text-[var(--fg)]">não é afetado</strong>.
       </p>
@@ -71,7 +68,7 @@ export function CancelarAvisos({ email, assinatura }: { email: string; assinatur
         {estado === "enviando" ? "Cancelando…" : "Sim, cancelar"}
       </button>
       <p className="mt-4">
-        <Link href="/" className="text-[0.86rem] text-muted underline underline-offset-4">
+        <Link href="/" className="text-muted underline underline-offset-4">
           Mudei de ideia
         </Link>
       </p>

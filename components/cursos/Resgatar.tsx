@@ -32,12 +32,12 @@ export function Resgatar({
 
   return (
     <div className="mt-7 border-t hairline pt-6">
-      <p className="font-display text-[0.95rem] font-semibold">
+      <p className="font-display text-xl font-medium">
         {restantes === "todos"
           ? "Você tem acesso a todos os cursos pagos"
           : "Você pode resgatar um curso"}
       </p>
-      <p className="mt-1.5 text-[0.86rem] leading-relaxed text-muted">
+      <p className="mt-1.5 leading-relaxed text-muted">
         {restantes === "todos"
           ? "Escolha qual quer liberar agora — pode voltar depois e liberar os outros."
           : "Escolha com calma: o nível Prata dá um resgate. O Ouro libera todos."}
@@ -46,7 +46,7 @@ export function Resgatar({
       <select
         value={escolhido}
         onChange={(e) => setEscolhido(e.target.value)}
-        className="glass mt-3 w-full rounded-2xl px-4 py-3 text-[0.92rem] outline-none ring-1 ring-[color-mix(in_srgb,var(--fg)_14%,transparent)] focus:ring-2 focus:ring-[var(--accent)]"
+        className="glass mt-3 w-full rounded-2xl px-4 py-3 outline-none ring-1 ring-[color-mix(in_srgb,var(--fg)_14%,transparent)] focus:ring-2 focus:ring-[var(--accent)]"
       >
         {cursos.map((c) => (
           <option key={c.slug} value={c.slug}>
@@ -55,7 +55,7 @@ export function Resgatar({
         ))}
       </select>
 
-      {erro && <p className="mt-3 text-[0.84rem] text-red-400">{erro}</p>}
+      {erro && <p className="mt-3 text-red-400">{erro}</p>}
 
       <button
         type="button"

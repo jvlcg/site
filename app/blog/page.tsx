@@ -56,7 +56,7 @@ export default function ArtigosPage() {
 
       {/* Aviso de conteúdo novo. Fica aqui, e não no carregamento da home,
           porque quem está no blog é justamente quem tem motivo para querer. */}
-      <section className="mx-auto mt-24 max-w-4xl px-5 sm:px-8">
+      <section className="mx-auto mt-20 max-w-7xl px-5 sm:px-8">
         <Reveal>
           <Notificacoes />
         </Reveal>

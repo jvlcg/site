@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { whatsappLink } from "@/lib/site-config";
 import { Reveal } from "./Reveal";
-import { MagneticButton } from "./MagneticButton";
 
 type Props = {
   title?: string;
@@ -27,17 +26,15 @@ export function CtaSection({
             {lede}
           </Reveal>
         </div>
-        <Reveal delay={200} className="flex flex-wrap gap-3 lg:justify-end">
-          <MagneticButton>
-            <a
-              href={whatsappLink("particular", message)}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="cta-principal"
-            >
-              Agendar pelo WhatsApp
-            </a>
-          </MagneticButton>
+        <Reveal delay={200} className="botoes lg:justify-end">
+          <a
+            href={whatsappLink("particular", message)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="cta-principal"
+          >
+            Agendar pelo WhatsApp
+          </a>
           <Link href="/contato" className="cta-secundario">
             Informações de contato
           </Link>

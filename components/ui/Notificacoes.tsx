@@ -57,7 +57,7 @@ const instalado = () =>
   window.matchMedia("(display-mode: standalone)").matches ||
   (window.navigator as Navigator & { standalone?: boolean }).standalone === true;
 
-export function Notificacoes({ compacto = false }: { compacto?: boolean }) {
+export function Notificacoes() {
   const [estado, setEstado] = useState<Estado>("verificando");
 
   useEffect(() => {
@@ -179,21 +179,12 @@ export function Notificacoes({ compacto = false }: { compacto?: boolean }) {
     ) : null;
 
   return (
-    <div className={`glass rounded-3xl ${compacto ? "p-6" : "p-7 sm:p-9"}`}>
-      <p className="font-mono-tech text-[0.88rem] text-[var(--accent)]">
-        {estado === "ligado" ? "Avisos ativos" : "Avisos"}
-      </p>
-      <h2
-        className={`mt-3 font-display font-semibold tracking-tight ${
-          compacto ? "text-xl" : "text-2xl sm:text-[1.7rem]"
-        }`}
-      >
-        {conteudo.titulo}
-      </h2>
+    <div className="border-y hairline py-10">
+      <h2 className="font-display text-2xl font-medium">{conteudo.titulo}</h2>
       <p className="mt-3 max-w-2xl leading-relaxed text-muted">{conteudo.corpo}</p>
       {acao}
       {(estado === "desligado" || estado === "erro") && (
-        <p className="mt-4 text-[0.78rem] leading-relaxed text-faint">
+        <p className="mt-4 text-sm leading-relaxed text-faint">
           O site guarda apenas o endereço de entrega do aparelho, sem nome, telefone ou e-mail.
           Detalhes na{" "}
           <a href="/politica-de-privacidade" className="underline underline-offset-2">

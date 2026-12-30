@@ -2,11 +2,11 @@ import Image from "next/image";
 import Link from "next/link";
 import { ThreeScene } from "@/components/three/ThreeScene";
 import { Reveal } from "@/components/ui/Reveal";
+import { SecaoDupla } from "@/components/ui/SecaoDupla";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { CtaSection } from "@/components/ui/CtaSection";
 import { GoogleReviews } from "@/components/ui/GoogleReviews";
 import { Counter } from "@/components/ui/Counter";
-import { MagneticButton } from "@/components/ui/MagneticButton";
 import { BentoTech } from "@/components/sections/BentoTech";
 import { CartaoArtigo } from "@/components/blog/CartaoArtigo";
 import { OrigemDasFotos } from "@/components/blog/OrigemDasFotos";
@@ -70,36 +70,21 @@ const credentials = [
 ];
 
 /**
- * Os três artigos da home: os mais recentes, **um por assunto**.
+ * Os três artigos da home: os mais recentes, um por assunto.
  *
- * Antes era `slice(0, 3)` puro, e o resultado no HTML servido era dois dos
- * três cartões sobre cannabis medicinal — porque 22 dos 86 artigos são desse
- * assunto e os dois mais novos caíram juntos no topo. A página inteira foi
- * ajustada para não dar destaque ao tema, e a vitrine da home desfazia isso
- * sozinha, sem ninguém ter escrito nada.
- *
- * A regra não nomeia assunto nenhum: vale para qualquer categoria que venha a
- * ficar numerosa. É também o que uma vitrine de três cartões deveria fazer de
- * qualquer jeito — mostrar três coisas diferentes, não três variações da mesma.
- *
- * Se as categorias acabarem (não vai acontecer: são sete), ela completa com os
- * mais recentes que sobraram, para a home nunca ficar com menos de três.
+ * Com `slice(0, 3)` puro, três textos seguidos sobre o mesmo tema ocupavam a
+ * vitrine inteira. E os de cannabis medicinal não entram: o médico pediu para
+ * não dar destaque ao tema (ver item 4 do AGENTS.md). Eles continuam no blog.
  */
 function tresArtigosVariados() {
-  const todos = getAllArticles();
-  const vistas = new Set<string>();
-  const escolhidos = todos.filter((a) => {
-    if (vistas.has(a.category)) return false;
-    vistas.add(a.category);
-    return true;
-  });
-  if (escolhidos.length < 3) {
-    for (const a of todos) {
-      if (escolhidos.length >= 3) break;
-      if (!escolhidos.includes(a)) escolhidos.push(a);
-    }
-  }
-  return escolhidos.slice(0, 3);
+  const vistas = new Set(["Cannabis medicinal"]);
+  return getAllArticles()
+    .filter((a) => {
+      if (vistas.has(a.category)) return false;
+      vistas.add(a.category);
+      return true;
+    })
+    .slice(0, 3);
 }
 
 export default function HomePage() {
@@ -155,17 +140,15 @@ export default function HomePage() {
               Brasil. Você sai sabendo o que foi investigado, o que falta e qual
               é o próximo passo.
             </Reveal>
-            <Reveal imediato delay={260} className="mt-10 flex flex-wrap items-center gap-4">
-              <MagneticButton>
-                <a
-                  href={whatsappLink()}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn-primary"
-                >
-                  Agendar consulta
-                </a>
-              </MagneticButton>
+            <Reveal imediato delay={260} className="botoes mt-10">
+              <a
+                href={whatsappLink()}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-primary"
+              >
+                Agendar consulta
+              </a>
               <Link href="/sobre" className="btn-ghost">
                 Conhecer o Dr. José Victor
               </Link>
@@ -236,10 +219,8 @@ export default function HomePage() {
 
               Tentei primeiro com a foto ao fundo e véu escuro por cima. Duas
               coisas mataram a ideia. A primeira: as fotos da clínica são
-              instantâneos amadores (uma delas está torta, com cadeira de
-              plástico, extintor e ar-condicionado no enquadramento) — pôr
-              qualquer uma delas em destaque derruba mais a percepção do que
-              qualquer efeito levanta.
+              registros simples, com cadeira, extintor e ar-condicionado no
+              enquadramento, e não sustentam destaque sozinhas.
 
               A segunda: os retratos que prestam são de **estúdio, verticais e
               de fundo claro**. Escurecer um retrato desses com véu joga fora
@@ -314,53 +295,45 @@ export default function HomePage() {
       <BentoTech />
 
       {/* ---------- COMO FUNCIONA ---------- */}
-      <section className="mt-28 py-20" style={{ background: "var(--faixa)" }}>
-        <div className="mx-auto grid max-w-7xl gap-12 px-5 sm:px-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
-          <div className="fixa-lateral">
-            <SectionHeading
-              title="Do primeiro contato ao retorno"
-              lede="São quatro etapas. A primeira é uma mensagem no WhatsApp, respondida por gente do consultório."
-            />
-            <div className="mt-8 hidden lg:block">
-              <a
-                href={whatsappLink()}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn-primary"
-              >
-                Começar pelo WhatsApp
-              </a>
-            </div>
+      <SecaoDupla
+        faixa
+        titulo="Do primeiro contato ao retorno"
+        lede="São quatro etapas. A primeira é uma mensagem no WhatsApp, respondida por gente do consultório."
+        apoio={
+          <div className="mt-8 hidden lg:block">
+            <a href={whatsappLink()} target="_blank" rel="noopener noreferrer" className="btn-primary">
+              Começar pelo WhatsApp
+            </a>
           </div>
-          {/*
-            Lista numerada de verdade, separada por fios. Eram quatro cartões
-            de vidro com um algarismo gigante atrás de cada texto.
-          */}
-          <ol className="border-t hairline">
-            {steps.map((step, i) => (
-              <Reveal
-                as="li"
-                key={step.title}
-                className="grid grid-cols-[2.5rem_1fr] border-b hairline py-7 sm:grid-cols-[4rem_1fr]"
-              >
-                <span aria-hidden="true" className="font-display text-2xl text-[var(--accent)]">
-                  {i + 1}
-                </span>
-                <div>
-                  <h3 className="font-display text-2xl font-medium">{step.title}</h3>
-                  <p className="mt-2 max-w-xl leading-relaxed text-muted">{step.text}</p>
-                </div>
-              </Reveal>
-            ))}
-          </ol>
-        </div>
-      </section>
-
+        }
+      >
+        {/*
+          Lista numerada de verdade, separada por fios. Eram quatro cartões
+          de vidro com um algarismo gigante atrás de cada texto.
+        */}
+        <ol className="border-t hairline">
+          {steps.map((step, i) => (
+            <Reveal
+              as="li"
+              key={step.title}
+              className="grid grid-cols-[2.5rem_1fr] border-b hairline py-7 sm:grid-cols-[4rem_1fr]"
+            >
+              <span aria-hidden="true" className="font-display text-2xl text-[var(--accent)]">
+                {i + 1}
+              </span>
+              <div>
+                <h3 className="font-display text-2xl font-medium">{step.title}</h3>
+                <p className="mt-2 max-w-xl leading-relaxed text-muted">{step.text}</p>
+              </div>
+            </Reveal>
+          ))}
+        </ol>
+      </SecaoDupla>
 
       {/* ---------- AUTORIDADE ---------- */}
-      <section className="mx-auto mt-8 max-w-7xl px-5 sm:px-8">
-        <div className="grid items-center gap-14 lg:grid-cols-[0.9fr_1.1fr]">
-          <Reveal className="relative order-2 mx-auto w-full max-w-sm lg:order-1">
+      <section className="mx-auto mt-28 max-w-7xl px-5 sm:px-8">
+        <div className="grid items-center gap-14 lg:grid-cols-[26rem_1fr] lg:gap-20">
+          <Reveal className="order-2 w-full max-w-md lg:order-1">
             <Image
               src="/images/dr-jaleco-braco.jpg"
               alt="Dr. José Victor sorrindo, com o jaleco médico no braço"
@@ -397,13 +370,13 @@ export default function HomePage() {
       </section>
 
       {/* ---------- UNIDADE PRESENCIAL ---------- */}
-      <section className="mx-auto mt-32 max-w-7xl px-5 sm:px-8">
+      <section className="mx-auto mt-28 max-w-7xl px-5 sm:px-8">
         <div className="flex flex-wrap items-end justify-between gap-x-12 gap-y-7">
           <SectionHeading
             title="O consultório, no Setor Sul"
             lede="Atendimento na Clínica Fisiogyn, na Rua 94, em Goiânia, com recepção climatizada e apoio diagnóstico no mesmo endereço."
           />
-          <Reveal className="flex flex-wrap gap-4">
+          <Reveal className="botoes">
             <a href={whatsappLink()} target="_blank" rel="noopener noreferrer" className="btn-primary">
               Agendar presencial
             </a>
@@ -412,7 +385,7 @@ export default function HomePage() {
             </Link>
           </Reveal>
         </div>
-        <Triptico className="mt-12" fotos={[fotoDa("recepcao"), fotoDa("fachada"), fotoDa("sala-atendimento")]} />
+        <Triptico className="mt-12" fotos={[fotoDa("recepcao-clinica"), fotoDa("fachada"), fotoDa("sala-de-atendimento")]} />
       </section>
 
       {/* ---------- PROVA SOCIAL ---------- */}
@@ -420,7 +393,7 @@ export default function HomePage() {
 
       {/* ---------- ARTIGOS ---------- */}
       {articles.length > 0 && (
-        <section className="mx-auto mt-32 max-w-7xl px-5 sm:px-8">
+        <section className="mx-auto mt-28 max-w-7xl px-5 sm:px-8">
           <div className="flex flex-wrap items-end justify-between gap-6">
             <SectionHeading
               title="Do blog"

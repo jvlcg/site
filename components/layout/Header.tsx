@@ -106,7 +106,7 @@ export function Header() {
       style={{ background: scrolled ? "var(--header-bg)" : "transparent" }}
     >
       {/*
-        A faixa do cabeçalho passa de 1280 para 1440 px onde o menu horizontal
+        A faixa do cabeçalho passa de 1280 para 1500 px onde o menu horizontal
         aparece — o conteúdo das páginas continua em 1280.
 
         Não é capricho: com doze itens de menu, a marca e o botão de agendar, o
@@ -119,7 +119,7 @@ export function Header() {
         Margem lateral menor no celular (16 px em vez de 20 px). São 8 px de
         largura útil, e nesta barra 8 px decidem se o menu cabe.
       */}
-      <div className="mx-auto flex h-[72px] max-w-7xl items-center justify-between gap-3 px-4 sm:gap-4 sm:px-8 min-[1500px]:max-w-[1440px]">
+      <div className="mx-auto flex h-[72px] max-w-7xl items-center justify-between gap-3 px-4 sm:gap-4 sm:px-8 min-[1500px]:max-w-[1500px]">
         {/*
           Sem `aria-label` aqui, de propósito. O nome deste link vem do texto
           dentro dele — ver a explicação no `LogoLockup`. Um `aria-label`
@@ -132,7 +132,7 @@ export function Header() {
         </Link>
 
         {/*
-          O menu horizontal só aparece a partir de 1400px, e não de 1280.
+          O menu horizontal só aparece a partir de 1500px, e não de 1280.
 
           Com doze itens ele não cabe em 1280 junto com a marca e o botão de
           agendar: o excesso não quebra linha (os itens têm `whitespace-nowrap`)
@@ -140,9 +140,9 @@ export function Header() {
           Ou seja, o menu crescendo empurrava para fora justamente o botão que
           traz paciente.
 
-          Abaixo de 1400 o menu de toque assume, e ele comporta qualquer número
+          Abaixo de 1500 o menu de toque assume, e ele comporta qualquer número
           de itens porque rola. Trocar o ponto de corte custa o menu horizontal
-          em telas de 1280 a 1400 e devolve o botão de agendar em todas elas —
+          em telas de 1280 a 1500 e devolve o botão de agendar em todas elas —
           uma troca fácil de fazer.
         */}
         <nav
@@ -156,7 +156,7 @@ export function Header() {
                 key={link.href}
                 href={link.href}
                 aria-current={active ? "page" : undefined}
-                className={`whitespace-nowrap px-1.5 py-2 font-display text-[1.02rem] font-medium decoration-[1.5px] underline-offset-[7px] transition-colors hover:text-[var(--accent)] ${
+                className={`whitespace-nowrap px-2 py-2 font-display text-base font-medium decoration-[1.5px] underline-offset-[7px] transition-colors hover:text-[var(--accent)] ${
                   active ? "text-[var(--accent)] underline" : ""
                 }`}
               >
@@ -171,7 +171,7 @@ export function Header() {
           botão de agendar e o menu na mesma linha, cada 4 px de folga por
           intervalo decide se o último elemento cabe — e o último é o menu.
         */}
-        <div className="flex items-center gap-1 sm:gap-2">
+        <div className="flex items-center gap-1 sm:gap-2 min-[1500px]:gap-1">
           {/*
             Só a partir de 1500 px, que é onde o menu de toque some e a barra
             deixa de disputar espaço. Abaixo disso a busca está no menu — pôr

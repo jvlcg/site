@@ -30,8 +30,8 @@ export default function TermosDosCursosPage() {
         title="Termos de uso dos cursos"
         lede="O que você contrata, por quanto tempo tem acesso, como pedir reembolso e o que pode e não pode fazer com o conteúdo."
       />
-      <section className="mx-auto max-w-3xl px-5 pb-10 sm:px-8">
-        <div className="prose-medical">
+      <section className="mx-auto max-w-7xl px-5 sm:px-8">
+        <div className="prose-medical max-w-3xl">
           <h2>1. Quem oferece</h2>
           <p>
             Os cursos em vídeo publicados em {site.url}/cursos são oferecidos por{" "}
