@@ -68,11 +68,20 @@ export function ContaAluno({ variant = "topo" }: { variant?: "topo" | "linha" })
   if (variant === "linha") {
     /* Dentro do menu de toque, onde há espaço e o rótulo pode ser inteiro. */
     return (
-      <Link
-        href="/minha-conta"
-        className="border-b hairline py-4 font-display text-2xl font-medium"
-      >
-        {aluno ? `Minha conta · ${primeiroNome}` : "Entrar"}
+      <Link href="/minha-conta" className="inline-flex min-h-12 items-center gap-2">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.6"
+          strokeLinecap="round"
+          aria-hidden="true"
+          className="h-5 w-5"
+        >
+          <circle cx="12" cy="8" r="4" />
+          <path d="M4.5 20a7.5 7.5 0 0 1 15 0" />
+        </svg>
+        {aluno ? `Minha conta (${primeiroNome})` : "Entrar"}
       </Link>
     );
   }
@@ -84,17 +93,6 @@ export function ContaAluno({ variant = "topo" }: { variant?: "topo" | "linha" })
         `min-w` fixo reserva o espaço antes de saber quem é. Sem ele, o nome
         chegando depois da resposta empurraria os botões vizinhos.
       */
-      /*
-        O rótulo aparece **em toda tela**, inclusive no celular.
-
-        Já foi só um ícone no celular, e um bonequinho sozinho não diz que ali
-        se entra na conta — quem não conhece o site não clica. Escrito, o botão
-        se explica, e dispensa o desenho.
-
-        A largura mínima reserva o espaço antes de a resposta do servidor
-        chegar, para o nome não empurrar os vizinhos quando aparecer. No
-        celular ela é menor porque "Entrar" é curto e o nome vem truncado.
-      */
       className="inline-flex h-10 min-w-[4rem] items-center justify-center rounded-lg px-2 text-sm font-semibold text-muted transition-colors hover:bg-[var(--faixa)] hover:text-[var(--fg)]"
       title={aluno ? `Entrou como ${aluno.email}` : "Entrar na sua conta"}
     >
@@ -104,12 +102,10 @@ export function ContaAluno({ variant = "topo" }: { variant?: "topo" | "linha" })
         cara de quem já está logado.
       */}
       {/*
-        No celular o nome de quem entrou é cortado em 4,5rem: ali disputa
-        espaço com a marca, dois alternadores, o botão de agendar e o menu.
-        "Entrar" cabe inteiro, e é o rótulo que importa para quem ainda não
-        entrou — que é quem precisa do botão.
+        Nome comprido termina em reticências. Na barra de 1280 px não há folga:
+        cada letra a mais empurraria o botão de agendar.
       */}
-      <span className="max-w-[4.5rem] truncate md:max-w-[7rem]">
+      <span className="max-w-[4.75rem] truncate">
         {carregou ? (aluno ? primeiroNome : "Entrar") : ""}
       </span>
     </Link>
