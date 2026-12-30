@@ -1,5 +1,7 @@
 "use client";
 
+import { useId } from "react";
+
 /**
  * Estetô — o personagem do consultório.
  *
@@ -42,6 +44,12 @@ export function Estetoscopio({
   recorte?: Recorte;
   className?: string;
 }) {
+  /*
+    Um id por desenho na tela. Com o id fixo, o navegador usa a cor do primeiro
+    que encontra — e, quando esse primeiro está escondido, todos os outros
+    ficam sem cor: o rosto perdia o contorno no topo do chat aberto.
+  */
+  const id = useId().replace(/[^\w-]/g, "");
   const olhoAberto = humor !== "dormindo";
   const { vb, proporcao } = CAIXA[recorte];
 
@@ -55,11 +63,11 @@ export function Estetoscopio({
       aria-label="Estetô, o assistente do consultório"
     >
       <defs>
-        <linearGradient id="est-tubo" x1="0" y1="0" x2="1" y2="1">
+        <linearGradient id={`${id}-est-tubo`} x1="0" y1="0" x2="1" y2="1">
           <stop offset="0%" stopColor="var(--color-accent-400, #34d399)" />
           <stop offset="100%" stopColor="var(--color-teal-flow, #2dd4bf)" />
         </linearGradient>
-        <radialGradient id="est-disco" cx="35%" cy="30%">
+        <radialGradient id={`${id}-est-disco`} cx="35%" cy="30%">
           <stop offset="0%" stopColor="#ffffff" />
           <stop offset="55%" stopColor="#e8f2f0" />
           <stop offset="100%" stopColor="#c3d6d2" />
@@ -67,8 +75,8 @@ export function Estetoscopio({
       </defs>
 
       {/* olivas — as "orelhinhas" no alto */}
-      <circle cx="24" cy="12" r="7" fill="url(#est-tubo)" />
-      <circle cx="76" cy="12" r="7" fill="url(#est-tubo)" />
+      <circle cx="24" cy="12" r="7" fill={`url(#${id}-est-tubo)`} />
+      <circle cx="76" cy="12" r="7" fill={`url(#${id}-est-tubo)`} />
 
       {/*
         A haste em Y é o corpo. As duas curvas descem das olivas e se encontram,
@@ -78,7 +86,7 @@ export function Estetoscopio({
       <path
         d="M24 18 C 24 44, 40 52, 50 58 C 60 52, 76 44, 76 18"
         fill="none"
-        stroke="url(#est-tubo)"
+        stroke={`url(#${id}-est-tubo)`}
         strokeWidth="7"
         strokeLinecap="round"
       />
@@ -87,14 +95,14 @@ export function Estetoscopio({
       <path
         d="M50 58 C 50 70, 44 76, 44 84"
         fill="none"
-        stroke="url(#est-tubo)"
+        stroke={`url(#${id}-est-tubo)`}
         strokeWidth="7"
         strokeLinecap="round"
       />
 
       {/* diafragma: a cabeça */}
       <g className={humor === "aceno" ? "est-acena" : undefined} style={{ transformOrigin: "44px 96px" }}>
-        <circle cx="44" cy="96" r="21" fill="url(#est-disco)" stroke="url(#est-tubo)" strokeWidth="4" />
+        <circle cx="44" cy="96" r="21" fill={`url(#${id}-est-disco)`} stroke={`url(#${id}-est-tubo)`} strokeWidth="4" />
 
         {olhoAberto ? (
           <g className="est-pisca">

@@ -72,7 +72,7 @@ export function RedirecionaWhatsApp({ destino }: { destino: string }) {
 
   return (
     <>
-      <p className="font-display text-xl font-semibold" role="status">
+      <p className="font-display text-2xl font-medium" role="status">
         {demorou ? "Quase lá" : "Abrindo o WhatsApp…"}
       </p>
       <p className="mt-3 text-muted">

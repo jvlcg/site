@@ -112,7 +112,7 @@ export function ConsentimentoCookies() {
         Este site usa uma ferramenta de medição para saber quais páginas ajudam mais.
         Ela não recebe seu nome nem nada que você escreva aqui.
       </p>
-      <p className="mt-2 text-xs leading-relaxed text-faint">
+      <p className="mt-2 text-sm leading-relaxed text-faint">
         O que o site precisa para funcionar — tema, som e sua conta — não depende desta
         escolha.{" "}
         <Link href="/politica-de-privacidade" className="underline underline-offset-2">

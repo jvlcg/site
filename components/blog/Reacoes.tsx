@@ -303,7 +303,7 @@ function BotaoVoto({
       </svg>
       {rotulo}
       {contagem > 0 && (
-        <span className="font-mono-tech text-xs tabular-nums opacity-70">{contagem}</span>
+        <span className="font-mono-tech text-sm tabular-nums opacity-70">{contagem}</span>
       )}
     </button>
   );

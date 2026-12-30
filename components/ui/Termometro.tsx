@@ -1,5 +1,7 @@
 "use client";
 
+import { useId } from "react";
+
 import type { Humor } from "./Estetoscopio";
 
 /**
@@ -40,6 +42,12 @@ export function Termometro({
   tamanho?: number;
   className?: string;
 }) {
+  /*
+    Um id por desenho na tela. Com o id fixo, o navegador usa a cor do primeiro
+    que encontra — e, quando esse primeiro está escondido, todos os outros
+    ficam sem cor: o rosto perdia o contorno no topo do chat aberto.
+  */
+  const id = useId().replace(/[^\w-]/g, "");
   const olhoAberto = humor !== "dormindo";
   const topo = NIVEL[humor];
 
@@ -53,16 +61,16 @@ export function Termometro({
       aria-label="Termô, o assistente dos cursos"
     >
       <defs>
-        <linearGradient id="ter-vidro" x1="0" y1="0" x2="1" y2="1">
+        <linearGradient id={`${id}-ter-vidro`} x1="0" y1="0" x2="1" y2="1">
           <stop offset="0%" stopColor="var(--color-accent-400, #34d399)" />
           <stop offset="100%" stopColor="var(--color-teal-flow, #2dd4bf)" />
         </linearGradient>
-        <radialGradient id="ter-bulbo" cx="35%" cy="30%">
+        <radialGradient id={`${id}-ter-bulbo`} cx="35%" cy="30%">
           <stop offset="0%" stopColor="#ffffff" />
           <stop offset="55%" stopColor="#e8f2f0" />
           <stop offset="100%" stopColor="#c3d6d2" />
         </radialGradient>
-        <linearGradient id="ter-coluna" x1="0" y1="1" x2="0" y2="0">
+        <linearGradient id={`${id}-ter-coluna`} x1="0" y1="1" x2="0" y2="0">
           <stop offset="0%" stopColor="#f43f5e" />
           <stop offset="100%" stopColor="#fb7185" />
         </linearGradient>
@@ -77,7 +85,7 @@ export function Termometro({
         rx="9"
         fill="#ffffff"
         fillOpacity="0.55"
-        stroke="url(#ter-vidro)"
+        stroke={`url(#${id}-ter-vidro)`}
         strokeWidth="4"
       />
 
@@ -93,7 +101,7 @@ export function Termometro({
         width="8"
         height={86 - topo}
         rx="4"
-        fill="url(#ter-coluna)"
+        fill={`url(#${id}-ter-coluna)`}
       />
 
       {/* marcações da escala: três traços, o do meio mais longo */}
@@ -104,7 +112,7 @@ export function Termometro({
           y1={y}
           x2={i === 1 ? 64 : 60}
           y2={y}
-          stroke="url(#ter-vidro)"
+          stroke={`url(#${id}-ter-vidro)`}
           strokeWidth="2.5"
           strokeLinecap="round"
           opacity="0.65"
@@ -113,9 +121,9 @@ export function Termometro({
 
       {/* bulbo: a cabeça */}
       <g className={humor === "aceno" ? "est-acena" : undefined} style={{ transformOrigin: "44px 96px" }}>
-        <circle cx="44" cy="96" r="21" fill="url(#ter-bulbo)" stroke="url(#ter-vidro)" strokeWidth="4" />
+        <circle cx="44" cy="96" r="21" fill={`url(#${id}-ter-bulbo)`} stroke={`url(#${id}-ter-vidro)`} strokeWidth="4" />
         {/* o mercúrio do bulbo, atrás do rosto — é o que o liga à coluna */}
-        <circle cx="44" cy="96" r="15" fill="url(#ter-coluna)" opacity="0.16" />
+        <circle cx="44" cy="96" r="15" fill={`url(#${id}-ter-coluna)`} opacity="0.16" />
 
         {olhoAberto ? (
           <g className="est-pisca">

@@ -81,10 +81,10 @@ export function CadastroFab() {
           aria-hidden="true"
           className="h-6 w-6 text-[var(--accent)]"
         >
-          {/* ficha de cadastro com uma estrela: identificação + condição própria */}
+          {/* ficha de cadastro */}
           <path d="M15.5 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5z" />
           <path d="M15 3v4.5h5" />
-          <path d="m11 10.5 1.05 2.13 2.35.34-1.7 1.66.4 2.34-2.1-1.11-2.1 1.1.4-2.33-1.7-1.66 2.35-.34z" />
+          <path d="M8 12h8M8 16h5" />
         </svg>
       </Link>
     </div>

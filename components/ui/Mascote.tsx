@@ -498,7 +498,7 @@ export function Mascote({
         */}
         <p
           ref={textoRef}
-          className={`min-h-[2.6rem] pr-7 text-[0.84rem] leading-snug sm:min-h-[3.2rem] sm:text-[0.92rem] sm:leading-relaxed ${falando ? "est-cursor" : ""}`}
+          className={`min-h-[2.6rem] pr-7 text-[0.9rem] leading-snug sm:min-h-[3.2rem] sm:text-[0.95rem] sm:leading-relaxed ${falando ? "est-cursor" : ""}`}
           aria-live="polite"
           aria-atomic="true"
         />
@@ -520,7 +520,7 @@ export function Mascote({
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={encerrar}
-                className="btn-primary !px-3.5 !py-2 text-[0.78rem] sm:!px-4 sm:text-[0.82rem]"
+                className="btn-primary !px-3.5 !py-2 text-sm sm:!px-4"
               >
                 {acao.rotulo}
               </a>
@@ -528,7 +528,7 @@ export function Mascote({
               <Link
                 href={acao.href}
                 onClick={encerrar}
-                className="btn-primary !px-3.5 !py-2 text-[0.78rem] sm:!px-4 sm:text-[0.82rem]"
+                className="btn-primary !px-3.5 !py-2 text-sm sm:!px-4"
               >
                 {acao.rotulo}
               </Link>
@@ -536,7 +536,7 @@ export function Mascote({
             <button
               type="button"
               onClick={negar}
-              className="text-[0.76rem] text-faint underline underline-offset-4 transition-colors hover:text-[var(--fg)] sm:text-[0.8rem]"
+              className="text-sm text-faint underline underline-offset-4 transition-colors hover:text-[var(--fg)]"
             >
               Agora não
             </button>

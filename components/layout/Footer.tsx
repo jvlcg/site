@@ -43,7 +43,7 @@ export function Footer() {
             >
               Agendar consulta particular
             </a>
-            <p className="mt-3 text-xs text-faint">
+            <p className="mt-3 text-sm text-faint">
               Atende por convênio?{" "}
               <a
                 href={whatsappLink("planos")}
@@ -127,7 +127,7 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="mt-14 flex flex-col gap-4 border-t hairline pt-8 text-xs leading-relaxed text-faint md:flex-row md:items-start md:justify-between">
+        <div className="mt-14 flex flex-col gap-4 border-t hairline pt-8 text-[0.82rem] leading-relaxed text-faint md:flex-row md:items-start md:justify-between">
           <div className="max-w-2xl space-y-2">
             <p>
               {site.name} — {site.crm}. Graduado em Medicina pela Pontifícia Universidade

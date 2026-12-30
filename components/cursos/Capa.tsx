@@ -60,7 +60,7 @@ export function Capa({
       <div
         className={`flex items-center justify-center bg-[color-mix(in_srgb,var(--fg)_7%,var(--bg))] p-4 ${className}`}
       >
-        <span className="line-clamp-3 text-center text-[0.72rem] font-medium leading-snug text-faint">
+        <span className="line-clamp-3 text-center text-[0.8rem] font-medium leading-snug text-faint">
           {titulo}
         </span>
       </div>

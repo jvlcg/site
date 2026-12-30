@@ -75,11 +75,11 @@ export default function PoemasPage() {
                     Fonte um pouco maior e entrelinha mais aberta que o resto do
                     site: verso pede ar em volta.
                   */}
-                  <p className="mt-5 whitespace-pre-line text-[1.05rem] leading-[1.9] text-muted">
+                  <p className="mt-5 whitespace-pre-line text-lg leading-[1.85]">
                     {p.texto}
                   </p>
                   {p.dedicatoria && (
-                    <p className="mt-5 text-[0.9rem] italic leading-relaxed text-faint">
+                    <p className="mt-5 italic leading-relaxed text-faint">
                       {p.dedicatoria}
                     </p>
                   )}
