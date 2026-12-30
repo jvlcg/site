@@ -1,7 +1,6 @@
 import Image from "next/image";
 import { Reveal } from "./Reveal";
 import { SectionHeading } from "./SectionHeading";
-import { Parallax } from "./Parallax";
 
 type Props = {
   title: React.ReactNode;
@@ -13,10 +12,7 @@ type Props = {
   children?: React.ReactNode;
 };
 
-/**
- * Bloco editorial reutilizável: retrato com moldura glass + parallax ao lado
- * de um texto. Empilha no mobile, lado a lado a partir de lg.
- */
+/** Retrato inteiro ao lado de um texto. Empilha no celular. */
 export function PortraitSection({
   title,
   lede,
@@ -33,20 +29,14 @@ export function PortraitSection({
             reverse ? "order-1 lg:order-2" : "order-1"
           }`}
         >
-          <div>
-            <div className="overflow-hidden rounded-xl">
-              <Parallax speed={0.13}>
-                <Image
-                  src={image}
-                  alt={alt}
-                  width={650}
-                  height={975}
-                  sizes="(max-width: 1024px) 90vw, 420px"
-                  className="scale-[1.1] object-cover"
-                />
-              </Parallax>
-            </div>
-          </div>
+          <Image
+            src={image}
+            alt={alt}
+            width={650}
+            height={975}
+            sizes="(max-width: 1024px) 90vw, 420px"
+            className="h-auto w-full rounded-xl"
+          />
         </Reveal>
 
         <div className={reverse ? "order-2 lg:order-1" : "order-2"}>

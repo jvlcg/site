@@ -10,13 +10,13 @@ import { ContaAluno } from "@/components/ui/ContaAluno";
 import { whatsappLink } from "@/lib/site-config";
 
 /*
-  Cada item carrega a cor do assunto da própria página (`cor`), definida em
-  globals.css como um par de tons — um para o tema claro, outro para o escuro.
-  Ver o comentário do bloco `--nav-*` lá: os dois tons são o que mantém o texto
-  legível, não enfeite.
+  Uma cor só, e a letra dos títulos (Newsreader), a pedido do médico. Cada item
+  já teve a cor da sua página; virava uma faixa colorida que chamava mais
+  atenção que o conteúdo. A cor de destaque fica para "você está aqui" e para o
+  mouse por cima.
 */
 const headerLinks = [
-  { href: "/sobre", label: "Sobre", cor: "--nav-sobre" },
+  { href: "/sobre", label: "Sobre" },
   /*
     Não há item de cannabis medicinal aqui, e a ausência é deliberada.
 
@@ -28,12 +28,12 @@ const headerLinks = [
 
     Não repor sem o médico pedir.
   */
-  { href: "/clinica-medica", label: "Clínica Médica", cor: "--nav-clinica" },
-  { href: "/medicina-esportiva", label: "Esportiva", cor: "--nav-esportiva" },
-  { href: "/telemedicina", label: "Telemedicina", cor: "--nav-telemedicina" },
-  { href: "/consultorio", label: "Consultório", cor: "--nav-consultorio" },
-  { href: "/cursos", label: "Cursos", cor: "--nav-cursos" },
-  { href: "/blog", label: "Blog", cor: "--nav-blog" },
+  { href: "/clinica-medica", label: "Clínica médica" },
+  { href: "/medicina-esportiva", label: "Esportiva" },
+  { href: "/telemedicina", label: "Telemedicina" },
+  { href: "/consultorio", label: "Consultório" },
+  { href: "/cursos", label: "Cursos" },
+  { href: "/blog", label: "Blog" },
   /*
     "Artigos" (a produção científica) sai do topo e fica no rodapé, no mapa do
     site e no link dentro da página Sobre, que é de onde a maioria chega nela.
@@ -41,9 +41,9 @@ const headerLinks = [
     isso o botão de agendar passava da faixa do cabeçalho e desalinhava com o
     conteúdo da página.
   */
-  { href: "/perguntas-frequentes", label: "FAQ", cor: "--nav-faq" },
-  { href: "/poemas", label: "Poemas", cor: "--nav-poemas" },
-  { href: "/contato", label: "Contato", cor: "--nav-contato" },
+  { href: "/perguntas-frequentes", label: "FAQ" },
+  { href: "/poemas", label: "Poemas" },
+  { href: "/contato", label: "Contato" },
 ];
 
 export function Header() {
@@ -155,20 +155,9 @@ export function Header() {
               <Link
                 key={link.href}
                 href={link.href}
-                /*
-                  A cor da página vem do token; o "você está aqui" deixou de ser
-                  cor (agora todo item tem uma) e passou a ser **peso e fundo**,
-                  que continuam distinguindo o item ativo mesmo para quem não
-                  separa bem as cores — cerca de 8% dos homens.
-                */
-                style={{ color: `var(${link.cor})` }}
-                /*
-                  Sem `opacity` no estado de repouso, por mais discreto que
-                  ficasse: opacidade rebaixa o contraste medido, e a medição
-                  abaixo foi feita na cor cheia. 0,78 rem já é texto pequeno.
-                */
-                className={`whitespace-nowrap rounded-full px-1.5 py-2 text-[0.78rem] transition-all hover:bg-[color-mix(in_srgb,currentColor_10%,transparent)] ${
-                  active ? "bg-[color-mix(in_srgb,currentColor_14%,transparent)] font-semibold" : ""
+                aria-current={active ? "page" : undefined}
+                className={`whitespace-nowrap px-1.5 py-2 font-display text-[1.02rem] font-medium decoration-[1.5px] underline-offset-[7px] transition-colors hover:text-[var(--accent)] ${
+                  active ? "text-[var(--accent)] underline" : ""
                 }`}
               >
                 {link.label}
@@ -182,7 +171,7 @@ export function Header() {
           botão de agendar e o menu na mesma linha, cada 4 px de folga por
           intervalo decide se o último elemento cabe — e o último é o menu.
         */}
-        <div className="flex items-center gap-1 sm:gap-3">
+        <div className="flex items-center gap-1 sm:gap-2">
           {/*
             Só a partir de 1500 px, que é onde o menu de toque some e a barra
             deixa de disputar espaço. Abaixo disso a busca está no menu — pôr
@@ -192,7 +181,7 @@ export function Header() {
           <Link
             href="/busca"
             aria-label="Buscar no site"
-            className="glass hidden h-10 w-10 items-center justify-center rounded-full transition-colors hover:text-[var(--accent)] min-[1500px]:flex"
+            className="botao-icone hidden min-[1500px]:flex"
           >
             <svg
               viewBox="0 0 24 24"
@@ -249,7 +238,7 @@ export function Header() {
             aria-label={open ? "Fechar menu" : "Abrir menu"}
             aria-expanded={open}
             onClick={() => setOpen(!open)}
-            className="glass flex h-10 w-10 flex-col items-center justify-center gap-[5px] rounded-full min-[1500px]:hidden"
+            className="botao-icone flex-col gap-[5px] text-[var(--fg)] min-[1500px]:hidden"
           >
             <span
               className={`h-[1.5px] w-4 bg-current transition-transform duration-300 ${open ? "translate-y-[3.25px] rotate-45" : ""}`}
@@ -323,13 +312,9 @@ export function Header() {
               href={link.href}
               className={`border-b hairline py-4 font-display text-2xl font-medium transition-all duration-500 ${
                 open ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"
-              }`}
-              /* Mesma cor por página do menu do topo. Aqui o texto tem 1,5 rem,
-                 então a folga de contraste é ainda maior que a medida. */
-              style={{
-                color: `var(${link.cor})`,
-                transitionDelay: open ? `${80 + i * 45}ms` : "0ms",
-              }}
+              } ${pathname === link.href ? "text-[var(--accent)]" : ""}`}
+              aria-current={pathname === link.href ? "page" : undefined}
+              style={{ transitionDelay: open ? `${80 + i * 45}ms` : "0ms" }}
             >
               {link.label}
             </Link>

@@ -5,13 +5,12 @@ import { Reveal } from "@/components/ui/Reveal";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { PhotoGallery } from "@/components/ui/PhotoGallery";
 import { CtaSection } from "@/components/ui/CtaSection";
-import { EcgDivider } from "@/components/ui/EcgDivider";
 import { MagneticButton } from "@/components/ui/MagneticButton";
-import { Parallax } from "@/components/ui/Parallax";
-import { galleryPhotos, clinicPhotos, galleryImageUrls } from "@/lib/gallery";
+import { fotoDa, galeria, galleryImageUrls } from "@/lib/gallery";
 import { site, whatsappLink } from "@/lib/site-config";
 import { JsonLd, breadcrumbSchema, medicalWebPageSchema } from "@/lib/schema";
-import { FaixaFoto } from "@/components/ui/FaixaFoto";
+
+const fachada = fotoDa("fachada");
 
 export const metadata: Metadata = {
   title: "Consultório em Goiânia — Setor Sul",
@@ -22,7 +21,7 @@ export const metadata: Metadata = {
     title: "Consultório em Goiânia — Setor Sul | Dr. José Victor",
     description:
       "Fotos da estrutura, localização no mapa e como chegar ao consultório na Rua 94, Setor Sul, Goiânia.",
-    images: [{ url: "/images/clinica/fachada.jpg", width: 1600, height: 1067, alt: clinicPhotos[0].alt }],
+    images: [{ url: "/images/clinica/fachada.jpg", width: 1600, height: 1067, alt: fachada.alt }],
   },
 };
 
@@ -60,59 +59,42 @@ export default function ConsultorioPage() {
         </MagneticButton>
       </PageHero>
 
-      {/* Fachada em destaque — reconhecimento do local */}
-      <section className="mx-auto max-w-7xl px-5 sm:px-8">
-        <Reveal className="glass overflow-hidden rounded-3xl p-2">
-          <div className="relative overflow-hidden rounded-3xl">
-            <Parallax speed={0.1}>
-              <Image
-                src={clinicPhotos[0].src}
-                alt={clinicPhotos[0].alt}
-                width={clinicPhotos[0].width}
-                height={clinicPhotos[0].height}
-                priority
-                sizes="(max-width: 1280px) 100vw, 1200px"
-                className="w-full scale-[1.06] object-cover"
-              />
-            </Parallax>
-            <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent p-6 pt-16 sm:p-8">
-              <p className="font-mono-tech text-[0.88rem] text-[var(--color-accent-400)]">
-                Clínica Fisiogyn
-              </p>
-              <p className="font-display mt-1 text-lg font-semibold text-white sm:text-xl">
-                {site.address.street} · {site.address.city}-{site.address.state}
-              </p>
-            </div>
-          </div>
-        </Reveal>
-      </section>
-
-      {/* Comodidades */}
-      <section className="mx-auto mt-20 max-w-7xl px-5 sm:px-8">
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {comodidades.map((c, i) => (
-            <Reveal key={c.title} delay={(i % 4) * 70} className="glass card-hover rounded-2xl p-6">
-              <h2 className="font-display text-base font-semibold tracking-tight">{c.title}</h2>
-              <p className="mt-2 text-[0.9rem] leading-relaxed text-muted">{c.text}</p>
-            </Reveal>
-          ))}
+      {/* Fachada inteira, para reconhecer o lugar ao chegar */}
+      <section className="mx-auto grid max-w-7xl items-center gap-x-14 gap-y-10 px-5 sm:px-8 lg:grid-cols-[7fr_5fr]">
+        <figure>
+          <Image
+            src={fachada.src}
+            alt={fachada.alt}
+            width={fachada.width}
+            height={fachada.height}
+            priority
+            sizes="(min-width: 1280px) 680px, (min-width: 1024px) 55vw, 92vw"
+            className="h-auto w-full rounded-xl"
+          />
+          <figcaption className="mt-2.5 text-sm text-faint">
+            Clínica Fisiogyn · {site.address.street} · {site.address.city}
+          </figcaption>
+        </figure>
+        <div>
+          <h2 className="display-apple text-[1.9rem] sm:text-[2.3rem]">Como é a clínica</h2>
+          <dl className="mt-6 border-t hairline">
+            {comodidades.map((c) => (
+              <div key={c.title} className="border-b hairline py-4">
+                <dt className="font-semibold">{c.title}</dt>
+                <dd className="mt-1 leading-relaxed text-muted">{c.text}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
       </section>
 
-      <EcgDivider />
-
-      {/* Galeria intercalada */}
-      <section className="mx-auto mt-16 max-w-7xl px-5 sm:px-8">
+      <section className="mx-auto mt-24 max-w-7xl px-5 sm:px-8">
         <SectionHeading
-          title={
-            <>
-              Conheça o espaço antes de chegar
-            </>
-          }
-          lede="Fotos reais da estrutura onde você será atendido, intercaladas com o dia a dia do consultório. Toque em qualquer imagem para ampliar."
+          title="Conheça o espaço antes de chegar"
+          lede="Toque em uma foto para ver em tela cheia."
         />
-        <div className="mt-12">
-          <PhotoGallery photos={galleryPhotos} />
+        <div className="mt-10">
+          <PhotoGallery photos={galeria} />
         </div>
       </section>
 
@@ -162,13 +144,6 @@ export default function ConsultorioPage() {
           </Reveal>
         </div>
       </section>
-
-      <FaixaFoto
-        src="/images/dr-jose-victor-perfil.jpg"
-        alt="Dr. José Victor Lisboa Cardoso Gomes"
-        legenda="Clínica Fisiogyn, Setor Sul — estrutura de diagnóstico no mesmo endereço da consulta."
-        altura="media"
-      />
 
       <CtaSection
         title="Prefere ser atendido presencialmente?"

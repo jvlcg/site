@@ -5,6 +5,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { MDXRemote } from "next-mdx-remote/rsc";
 import { SoParaAlunos } from "@/components/blog/SoParaAlunos";
+import { CartaoArtigo } from "@/components/blog/CartaoArtigo";
+import { OrigemDasFotos } from "@/components/blog/OrigemDasFotos";
 import { Reacoes } from "@/components/blog/Reacoes";
 import { Reveal } from "@/components/ui/Reveal";
 import { ReadingProgress } from "@/components/ui/ReadingProgress";
@@ -12,6 +14,7 @@ import { FaqAccordion } from "@/components/ui/FaqAccordion";
 import { CtaSection } from "@/components/ui/CtaSection";
 import { Notificacoes } from "@/components/ui/Notificacoes";
 import { artigosRelacionados, getAllArticles, getArticle } from "@/lib/articles";
+import { creditoDa } from "@/lib/capas";
 import remarkGfm from "remark-gfm";
 import { rehypeLinksInternos } from "@/lib/rehype-auto-link";
 import { JsonLd, articleSchema, breadcrumbSchema, faqSchema } from "@/lib/schema";
@@ -126,6 +129,34 @@ export default async function ArtigoPage({ params }: Props) {
             <span>{article.readingMinutes} min de leitura</span>
           </Reveal>
 
+          {/* O crédito é exigência do CFM para foto de banco de imagem. Ver lib/capas.ts. */}
+          <figure className="mt-9">
+            <Image
+              src={article.capa.src}
+              alt={article.capa.alt}
+              width={1200}
+              height={800}
+              sizes="(min-width: 768px) 704px, 92vw"
+              priority
+              className="aspect-[3/2] w-full rounded-xl object-cover"
+            />
+            <figcaption className="mt-2.5 text-sm text-faint">
+              Foto:{" "}
+              {article.capa.url ? (
+                <a
+                  href={article.capa.url}
+                  target="_blank"
+                  rel="noopener noreferrer nofollow"
+                  className="underline underline-offset-2 transition-colors hover:text-[var(--fg)]"
+                >
+                  {creditoDa(article.capa)}
+                </a>
+              ) : (
+                creditoDa(article.capa)
+              )}
+            </figcaption>
+          </figure>
+
           <div className="prose-medical mt-10">
             {/*
               Os hiperlinks internos são inseridos aqui, na renderização — não
@@ -232,20 +263,17 @@ export default async function ArtigoPage({ params }: Props) {
       {related.length > 0 && (
         <section className="mx-auto mt-24 max-w-3xl px-5 sm:px-8">
           <h2 className="font-display text-xl font-semibold tracking-tight">Leia também</h2>
-          <div className="mt-6 grid gap-5 sm:grid-cols-2">
+          <div className="mt-6 grid gap-8 sm:grid-cols-2">
             {related.map((a) => (
-              <Link
+              <CartaoArtigo
                 key={a.slug}
-                href={`/blog/${a.slug}`}
-                className="glass card-hover rounded-2xl p-6"
-              >
-                <p className="text-[0.88rem] font-semibold text-[var(--accent)]">
-                  {a.category}
-                </p>
-                <p className="font-display mt-3 font-semibold leading-snug">{a.title}</p>
-              </Link>
+                artigo={a}
+                titulo="h3"
+                sizes="(min-width: 768px) 336px, (min-width: 640px) 44vw, 92vw"
+              />
             ))}
           </div>
+          <OrigemDasFotos capas={related.map((a) => a.capa)} />
         </section>
       )}
 
@@ -263,6 +291,7 @@ export default async function ArtigoPage({ params }: Props) {
             slug: article.slug,
             date: article.date,
             modified: article.updated,
+            imagem: article.capa.src,
             referencias: article.referencias,
             /**
              * Declara ao Google que parte do artigo é restrita.

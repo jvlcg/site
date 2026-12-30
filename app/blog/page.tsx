@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { PageHero } from "@/components/ui/PageHero";
 import { Reveal } from "@/components/ui/Reveal";
+import { CartaoArtigo } from "@/components/blog/CartaoArtigo";
+import { OrigemDasFotos } from "@/components/blog/OrigemDasFotos";
 import { Notificacoes } from "@/components/ui/Notificacoes";
 import { getAllArticles } from "@/lib/articles";
 import { JsonLd, breadcrumbSchema } from "@/lib/schema";
@@ -15,19 +16,17 @@ export const metadata: Metadata = {
 
 export default function ArtigosPage() {
   const articles = getAllArticles();
+  const [maisRecente, ...demais] = articles;
 
   return (
     <>
       <PageHero
+        compacto
         fundo="ondulacao"
         semente="/blog"
         eyebrow="Artigos"
-        title={
-          <>
-            Educação em saúde, sem atalhos
-          </>
-        }
-        lede="Conteúdo escrito com o mesmo rigor das publicações científicas: referências claras, linguagem acessível e zero promessas vazias."
+        title="Educação em saúde"
+        lede="Textos sobre clínica médica, check-up, sono, dor crônica e medicina esportiva, escritos para quem não é da área."
         breadcrumbs={[
           { name: "Início", path: "/" },
           { name: "Blog", path: "/blog" },
@@ -35,34 +34,24 @@ export default function ArtigosPage() {
       />
 
       <section className="mx-auto max-w-7xl px-5 sm:px-8">
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {articles.map((a, i) => (
-            <Reveal key={a.slug} delay={(i % 3) * 80}>
-              <Link
-                href={`/blog/${a.slug}`}
-                className="glass card-hover group flex h-full flex-col rounded-3xl p-7"
-              >
-                <p className="text-[0.88rem] font-semibold text-[var(--accent)]">
-                  {a.category}
-                </p>
-                <h2 className="font-display mt-4 text-xl font-semibold leading-snug tracking-tight">
-                  {a.title}
-                </h2>
-                <p className="mt-3 flex-1 text-[0.93rem] leading-relaxed text-muted">
-                  {a.description}
-                </p>
-                <p className="mt-6 text-xs text-faint">
-                  {new Date(a.date + "T12:00:00").toLocaleDateString("pt-BR", {
-                    day: "2-digit",
-                    month: "long",
-                    year: "numeric",
-                  })}{" "}
-                  · {a.readingMinutes} min de leitura
-                </p>
-              </Link>
-            </Reveal>
+        {maisRecente && (
+          <CartaoArtigo
+            artigo={maisRecente}
+            formato="destaque"
+            sizes="(min-width: 1280px) 680px, (min-width: 1024px) 55vw, 92vw"
+          />
+        )}
+        <div className="mt-14 grid gap-x-8 gap-y-7 sm:grid-cols-2 sm:gap-y-14 lg:grid-cols-3">
+          {demais.map((a) => (
+            <CartaoArtigo
+              key={a.slug}
+              artigo={a}
+              formato="linha"
+              sizes="(min-width: 1280px) 384px, (min-width: 1024px) 30vw, (min-width: 640px) 45vw, 120px"
+            />
           ))}
         </div>
+        <OrigemDasFotos capas={articles.map((a) => a.capa)} className="mt-14" />
       </section>
 
       {/* Aviso de conteúdo novo. Fica aqui, e não no carregamento da home,

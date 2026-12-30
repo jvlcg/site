@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import matter from "gray-matter";
+import { capaDe, type Capa } from "./capas";
 
 export type ArticleFaq = { question: string; answer: string };
 
@@ -18,6 +19,7 @@ export type ArticleMeta = {
   readingMinutes: number;
   faq: ArticleFaq[];
   referencias: ArticleReferencia[];
+  capa: Capa;
 };
 
 export type Article = ArticleMeta & { content: string };
@@ -44,6 +46,7 @@ function parseFile(filename: string): Article {
     tags: data.tags ?? [],
     faq: data.faq ?? [],
     referencias: data.referencias ?? [],
+    capa: capaDe(slug),
     readingMinutes: Math.max(2, Math.round(words / 200)),
     content,
   };

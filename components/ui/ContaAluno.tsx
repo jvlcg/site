@@ -87,28 +87,17 @@ export function ContaAluno({ variant = "topo" }: { variant?: "topo" | "linha" })
       /*
         O rótulo aparece **em toda tela**, inclusive no celular.
 
-        Era só o ícone abaixo de `md`, e um bonequinho sozinho não diz que ali
+        Já foi só um ícone no celular, e um bonequinho sozinho não diz que ali
         se entra na conta — quem não conhece o site não clica. Escrito, o botão
-        se explica.
+        se explica, e dispensa o desenho.
 
         A largura mínima reserva o espaço antes de a resposta do servidor
         chegar, para o nome não empurrar os vizinhos quando aparecer. No
         celular ela é menor porque "Entrar" é curto e o nome vem truncado.
       */
-      className="glass inline-flex h-10 min-w-[4.25rem] items-center justify-center gap-1.5 rounded-full px-2.5 text-[0.78rem] font-medium transition-colors hover:text-[var(--accent)] sm:gap-2 md:h-auto md:min-w-[104px] md:px-3.5 md:py-2"
+      className="inline-flex h-10 min-w-[4rem] items-center justify-center rounded-lg px-2 text-sm font-semibold text-muted transition-colors hover:bg-[var(--faixa)] hover:text-[var(--fg)]"
       title={aluno ? `Entrou como ${aluno.email}` : "Entrar na sua conta"}
     >
-      {/*
-        O bonequinho some no celular e o rótulo fica.
-
-        Trocar o ícone pela palavra é o melhor negócio possível na barra mais
-        disputada do site: "Entrar" diz o que o desenho só sugeria, e ainda
-        devolve 22 px — que é parte do que faltava para tudo caber.
-      */}
-      <svg viewBox="0 0 24 24" aria-hidden="true" className="hidden h-4 w-4 shrink-0 md:block" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
-        <circle cx="12" cy="8" r="3.4" />
-        <path d="M5 20c0-3.4 3.1-5.5 7-5.5s7 2.1 7 5.5" />
-      </svg>
       {/*
         Antes da resposta o rótulo fica vazio, e não "Entrar". Mostrar "Entrar"
         e trocar por um nome meio segundo depois pisca a informação errada na
@@ -120,7 +109,7 @@ export function ContaAluno({ variant = "topo" }: { variant?: "topo" | "linha" })
         "Entrar" cabe inteiro, e é o rótulo que importa para quem ainda não
         entrou — que é quem precisa do botão.
       */}
-      <span className="max-w-[4.5rem] truncate md:max-w-none">
+      <span className="max-w-[4.5rem] truncate md:max-w-[7rem]">
         {carregou ? (aluno ? primeiroNome : "Entrar") : ""}
       </span>
     </Link>

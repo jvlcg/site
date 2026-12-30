@@ -5,9 +5,15 @@ import { useCallback, useEffect, useState } from "react";
 import type { Photo } from "@/lib/gallery";
 
 /**
- * Galeria responsiva com lightbox. As fotos alternam entre a unidade e o
- * médico, para que o paciente conheça o espaço e quem o atende ao mesmo tempo.
- * Navegação por teclado (setas/Esc) e por toque (swipe).
+ * Fotos da clínica, inteiras, em fileiras simétricas (em pé, deitada, em pé),
+ * que abrem em tela cheia. Navegação por teclado (setas/Esc) e por toque.
+ *
+ * As larguras 4 : 9 : 4 são as do `Triptico`, com a conta explicada lá. No
+ * celular a deitada ocupa a linha toda e as em pé dividem a linha: o
+ * `grid-flow-dense` sobe a segunda em pé para o espaço ao lado da primeira.
+ *
+ * Já foi um mosaico de alturas alternadas, com corte em 4:3 e 3:4: cortava
+ * cabeça e deixava buraco entre as fotos.
  */
 export function PhotoGallery({ photos }: { photos: Photo[] }) {
   const [open, setOpen] = useState<number | null>(null);
@@ -42,38 +48,30 @@ export function PhotoGallery({ photos }: { photos: Photo[] }) {
 
   return (
     <>
-      <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+      <ul className="grid grid-flow-dense grid-cols-2 gap-x-3 gap-y-5 sm:grid-cols-[4fr_9fr_4fr] sm:gap-x-4 sm:gap-y-7">
         {photos.map((p, i) => {
-          // alterna alturas para dar ritmo visual (efeito editorial)
-          const tall = i % 5 === 0 || i % 7 === 3;
+          const deitada = p.width > p.height;
           return (
-            <li
-              key={p.src}
-              data-reveal
-              style={{ ["--reveal-delay" as string]: `${(i % 4) * 70}ms` }}
-              className={tall ? "row-span-2" : ""}
-            >
+            <li key={p.src} className={deitada ? "col-span-2 sm:col-span-1" : ""}>
               <button
                 type="button"
                 onClick={() => setOpen(i)}
                 aria-label={`Ampliar foto: ${p.caption}`}
-                className="glass group relative block h-full w-full overflow-hidden rounded-2xl p-0 text-left"
+                className="block w-full rounded-xl text-left"
               >
-                <span className={`block overflow-hidden rounded-2xl ${tall ? "aspect-[3/4]" : "aspect-[4/3]"}`}>
-                  <Image
-                    src={p.src}
-                    alt={p.alt}
-                    width={p.width}
-                    height={p.height}
-                    sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
-                    className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-                  />
-                </span>
-                <span className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 to-transparent p-4 pt-10">
-                  <span className="font-mono-tech block text-[0.88rem] text-white/90">
-                    {p.caption}
-                  </span>
-                </span>
+                <Image
+                  src={p.src}
+                  alt={p.alt}
+                  width={p.width}
+                  height={p.height}
+                  sizes={
+                    deitada
+                      ? "(min-width: 1280px) 630px, (min-width: 640px) 50vw, 92vw"
+                      : "(min-width: 1280px) 280px, (min-width: 640px) 22vw, 45vw"
+                  }
+                  className="h-auto w-full rounded-xl"
+                />
+                <span className="mt-2 block text-sm text-faint">{p.caption}</span>
               </button>
             </li>
           );
@@ -85,7 +83,7 @@ export function PhotoGallery({ photos }: { photos: Photo[] }) {
           role="dialog"
           aria-modal="true"
           aria-label={photos[open].alt}
-          className="fixed inset-0 z-[80] flex items-center justify-center bg-black/92 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-[80] flex items-center justify-center bg-black/95 p-4"
           onClick={close}
           onTouchStart={(e) => setTouchX(e.touches[0].clientX)}
           onTouchEnd={(e) => {
@@ -100,7 +98,7 @@ export function PhotoGallery({ photos }: { photos: Photo[] }) {
             type="button"
             onClick={close}
             aria-label="Fechar"
-            className="glass absolute right-5 top-5 flex h-11 w-11 items-center justify-center rounded-full text-xl text-white"
+            className="absolute right-5 top-5 z-10 flex h-11 w-11 items-center justify-center rounded-lg bg-black/60 text-2xl text-white transition-colors hover:bg-white/20"
           >
             ×
           </button>
@@ -111,7 +109,7 @@ export function PhotoGallery({ photos }: { photos: Photo[] }) {
               prev();
             }}
             aria-label="Foto anterior"
-            className="glass absolute left-4 flex h-12 w-12 items-center justify-center rounded-full text-xl text-white sm:left-8"
+            className="absolute left-3 z-10 flex h-12 w-12 items-center justify-center rounded-lg bg-black/60 text-2xl text-white transition-colors hover:bg-white/20 sm:left-8"
           >
             ‹
           </button>
@@ -139,7 +137,7 @@ export function PhotoGallery({ photos }: { photos: Photo[] }) {
               next();
             }}
             aria-label="Próxima foto"
-            className="glass absolute right-4 flex h-12 w-12 items-center justify-center rounded-full text-xl text-white sm:right-8"
+            className="absolute right-3 z-10 flex h-12 w-12 items-center justify-center rounded-lg bg-black/60 text-2xl text-white transition-colors hover:bg-white/20 sm:right-8"
           >
             ›
           </button>

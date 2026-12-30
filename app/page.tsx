@@ -3,14 +3,15 @@ import Link from "next/link";
 import { ThreeScene } from "@/components/three/ThreeScene";
 import { Reveal } from "@/components/ui/Reveal";
 import { SectionHeading } from "@/components/ui/SectionHeading";
-import { TiltCard } from "@/components/ui/TiltCard";
 import { CtaSection } from "@/components/ui/CtaSection";
 import { GoogleReviews } from "@/components/ui/GoogleReviews";
 import { Counter } from "@/components/ui/Counter";
 import { MagneticButton } from "@/components/ui/MagneticButton";
-import { Parallax } from "@/components/ui/Parallax";
 import { BentoTech } from "@/components/sections/BentoTech";
-import { clinicPhotos, doctorPhotos } from "@/lib/gallery";
+import { CartaoArtigo } from "@/components/blog/CartaoArtigo";
+import { OrigemDasFotos } from "@/components/blog/OrigemDasFotos";
+import { Triptico } from "@/components/ui/Triptico";
+import { fotoDa } from "@/lib/gallery";
 import { getAllArticles } from "@/lib/articles";
 import { faqForSchema } from "@/lib/chat-faq";
 import { site, whatsappLink } from "@/lib/site-config";
@@ -360,25 +361,14 @@ export default function HomePage() {
       <section className="mx-auto mt-8 max-w-7xl px-5 sm:px-8">
         <div className="grid items-center gap-14 lg:grid-cols-[0.9fr_1.1fr]">
           <Reveal className="relative order-2 mx-auto w-full max-w-sm lg:order-1">
-            <div>
-              {/*
-                `foto-revela`: a imagem chega 8% maior e assenta conforme sobe
-                na tela. Como o recorte não se move e quem cresce é a foto
-                dentro dele, a leitura é de câmera se aproximando.
-              */}
-              <div className="foto-revela rounded-xl">
-              <Parallax speed={0.16}>
-              <Image
-                src="/images/dr-jaleco-braco.jpg"
-                alt="Dr. José Victor sorrindo, com o jaleco médico no braço"
-                width={650}
-                height={975}
-                sizes="(max-width: 1024px) 90vw, 420px"
-                className="scale-[1.12] object-cover"
-              />
-              </Parallax>
-              </div>
-            </div>
+            <Image
+              src="/images/dr-jaleco-braco.jpg"
+              alt="Dr. José Victor sorrindo, com o jaleco médico no braço"
+              width={650}
+              height={975}
+              sizes="(max-width: 1024px) 90vw, 420px"
+              className="h-auto w-full rounded-xl"
+            />
           </Reveal>
           <div className="order-1 lg:order-2">
             <SectionHeading
@@ -408,47 +398,21 @@ export default function HomePage() {
 
       {/* ---------- UNIDADE PRESENCIAL ---------- */}
       <section className="mx-auto mt-32 max-w-7xl px-5 sm:px-8">
-        <div className="grid items-center gap-12 lg:grid-cols-[1.05fr_0.95fr]">
-          <div>
-            <SectionHeading
-              title="O consultório, no Setor Sul"
-              lede="Atendimento na Clínica Fisiogyn, na Rua 94, em Goiânia, com recepção climatizada e apoio diagnóstico no mesmo endereço."
-            />
-            <Reveal delay={160} className="mt-8 flex flex-wrap gap-4">
-              <MagneticButton>
-                <a href={whatsappLink()} target="_blank" rel="noopener noreferrer" className="btn-primary">
-                  Agendar presencial
-                </a>
-              </MagneticButton>
-              <Link href="/consultorio" className="btn-ghost">
-                Ver fotos e localização
-              </Link>
-            </Reveal>
-          </div>
-
-          <Reveal delay={120} className="grid grid-cols-2 gap-4">
-            {[clinicPhotos[0], doctorPhotos[1], clinicPhotos[2], clinicPhotos[3]].map((p, i) => (
-              <Link
-                key={p.src}
-                href="/consultorio"
-                className={`glass group relative block overflow-hidden rounded-2xl ${
-                  i === 0 ? "col-span-2" : ""
-                }`}
-              >
-                <span className={`block overflow-hidden ${i === 0 ? "aspect-[16/9]" : "aspect-[4/5]"}`}>
-                  <Image
-                    src={p.src}
-                    alt={p.alt}
-                    width={p.width}
-                    height={p.height}
-                    sizes="(max-width: 1024px) 45vw, 300px"
-                    className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
-                  />
-                </span>
-              </Link>
-            ))}
+        <div className="flex flex-wrap items-end justify-between gap-x-12 gap-y-7">
+          <SectionHeading
+            title="O consultório, no Setor Sul"
+            lede="Atendimento na Clínica Fisiogyn, na Rua 94, em Goiânia, com recepção climatizada e apoio diagnóstico no mesmo endereço."
+          />
+          <Reveal className="flex flex-wrap gap-4">
+            <a href={whatsappLink()} target="_blank" rel="noopener noreferrer" className="btn-primary">
+              Agendar presencial
+            </a>
+            <Link href="/consultorio" className="btn-ghost">
+              Ver fotos e localização
+            </Link>
           </Reveal>
         </div>
+        <Triptico className="mt-12" fotos={[fotoDa("recepcao"), fotoDa("fachada"), fotoDa("sala-atendimento")]} />
       </section>
 
       {/* ---------- PROVA SOCIAL ---------- */}
@@ -468,34 +432,17 @@ export default function HomePage() {
               </Link>
             </Reveal>
           </div>
-          <div className="mt-12 grid gap-6 md:grid-cols-3">
-            {articles.map((a, i) => (
-              <Reveal key={a.slug} delay={i * 90}>
-                <Link
-                  href={`/blog/${a.slug}`}
-                  className="glass card-hover group flex h-full flex-col rounded-3xl p-7"
-                >
-                  <p className="text-[0.88rem] font-semibold text-[var(--accent)]">
-                    {a.category}
-                  </p>
-                  <h3 className="font-display mt-4 text-lg font-semibold leading-snug tracking-tight">
-                    {a.title}
-                  </h3>
-                  <p className="mt-3 flex-1 text-sm leading-relaxed text-muted">
-                    {a.description}
-                  </p>
-                  <p className="mt-5 text-xs text-faint">
-                    {new Date(a.date + "T12:00:00").toLocaleDateString("pt-BR", {
-                      day: "2-digit",
-                      month: "short",
-                      year: "numeric",
-                    })}{" "}
-                    · {a.readingMinutes} min de leitura
-                  </p>
-                </Link>
-              </Reveal>
+          <div className="mt-12 grid gap-x-8 gap-y-12 md:grid-cols-3">
+            {articles.map((a) => (
+              <CartaoArtigo
+                key={a.slug}
+                artigo={a}
+                titulo="h3"
+                sizes="(min-width: 1280px) 384px, (min-width: 768px) 30vw, 92vw"
+              />
             ))}
           </div>
+          <OrigemDasFotos capas={articles.map((a) => a.capa)} />
         </section>
       )}
 

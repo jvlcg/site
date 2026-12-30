@@ -36,6 +36,8 @@ type Props = {
    */
   semente?: string;
   breadcrumbs?: Crumb[];
+  /** Topo mais baixo, para página cujo assunto é a lista logo abaixo (o blog). */
+  compacto?: boolean;
   children?: React.ReactNode;
 };
 
@@ -60,9 +62,11 @@ type Props = {
  * compõe sem passar pela thread principal — mesmo efeito percebido, sem a
  * conta.
  */
-export function PageHero({ eyebrow, title, lede, scene = "none", fundo, semente, breadcrumbs, children }: Props) {
+export function PageHero({ eyebrow, title, lede, scene = "none", fundo, semente, breadcrumbs, compacto = false, children }: Props) {
   return (
-    <section className="relative overflow-hidden pt-32 pb-24 sm:pt-36 sm:pb-32">
+    <section
+      className={`relative overflow-hidden pt-32 sm:pt-36 ${compacto ? "pb-10 sm:pb-14" : "pb-24 sm:pb-32"}`}
+    >
       <div className="camada-fundo absolute inset-0">
         <div
           className="aurora"

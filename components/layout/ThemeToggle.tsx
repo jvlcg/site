@@ -78,7 +78,7 @@ export function ThemeToggle({ variant = "icon" }: { variant?: "icon" | "row" }) 
       /* dica nativa ao passar o mouse — jeito mais barato de revelar o que o ícone faz */
       title={acao}
       onClick={alternar}
-      className="glass relative flex h-10 w-10 items-center justify-center rounded-full ring-1 ring-[color-mix(in_srgb,var(--fg)_20%,transparent)] transition-all hover:scale-105 hover:ring-[var(--accent)]"
+      className="botao-icone"
     >
       {icones}
     </button>
