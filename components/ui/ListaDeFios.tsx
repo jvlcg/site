@@ -18,7 +18,7 @@ const COLUNAS = {
 };
 
 /** O tamanho de todo título de item do site. */
-const TITULO = "font-display text-[1.45rem] font-medium leading-snug text-[var(--fg)]";
+export const TITULO_DE_ITEM = "font-display text-[1.45rem] font-medium leading-snug";
 
 /*
   `-mb-9` devolve o respiro de baixo da última linha. Sem isto, a seção
@@ -53,7 +53,7 @@ export function ListaDeFios({
     <ul className={`grid ${COLUNAS[colunas]} ${noTablet} ${FECHO} ${className}`}>
       {itens.map((item) => (
         <li key={item.title} id={item.id} className="scroll-mt-28 border-t hairline pt-5 pb-9">
-          <Titulo className={TITULO}>
+          <Titulo className={TITULO_DE_ITEM}>
             {item.href ? (
               <Link href={item.href} className="text-[var(--accent)] underline-offset-4 hover:underline">
                 {item.title}
@@ -117,7 +117,7 @@ export function ListaComMargem({
             <p className="font-mono-tech font-semibold text-[var(--accent)] sm:pt-1">{item.margem}</p>
           )}
           <div>
-            <Titulo className={TITULO}>{item.title}</Titulo>
+            <Titulo className={TITULO_DE_ITEM}>{item.title}</Titulo>
             {item.local && <p className="mt-1 text-sm text-faint">{item.local}</p>}
             {item.text && <p className="mt-2 leading-relaxed text-muted">{item.text}</p>}
           </div>

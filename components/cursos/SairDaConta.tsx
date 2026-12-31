@@ -32,7 +32,7 @@ export function SairDaConta() {
           setSaindo(false);
         }
       }}
-      className="btn-ghost btn-menor mt-5"
+      className="btn-ghost btn-menor"
     >
       {saindo ? "Saindo…" : "Sair desta conta"}
     </button>

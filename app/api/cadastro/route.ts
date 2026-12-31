@@ -107,7 +107,7 @@ export async function POST(req: Request) {
 
       const codigo = (await cookies()).get("indicacao")?.value;
       if (codigo) {
-        await creditarIndicacao(codigo, resultado.ficha.email, resultado.ficha.nome);
+        await creditarIndicacao(codigo, resultado.ficha.email);
       }
     } catch {
       /* placar quebrado nunca derruba cadastro */

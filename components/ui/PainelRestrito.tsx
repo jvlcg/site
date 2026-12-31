@@ -114,12 +114,17 @@ export function PainelRestrito() {
   }
 
   async function apagar(ficha: Ficha) {
-    if (!confirm(`Apagar definitivamente o cadastro de ${ficha.nome}?`)) return;
-    await fetch("/api/area-restrita", {
+    const pergunta = `Apagar definitivamente o cadastro de ${ficha.nome}? Saem junto os pontos, as aulas marcadas e a inscrição nos avisos por e-mail.`;
+    if (!confirm(pergunta)) return;
+    const resposta = await fetch("/api/area-restrita", {
       method: "DELETE",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ id: ficha.id }),
-    });
+    }).catch(() => null);
+    if (!resposta?.ok) {
+      alert("Não foi possível apagar agora. O cadastro continua gravado.");
+      return;
+    }
     setFichas((f) => f.filter((x) => x.id !== ficha.id));
   }
 

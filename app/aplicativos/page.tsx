@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { TITULO_DE_ITEM } from "@/components/ui/ListaDeFios";
 import { PageHero } from "@/components/ui/PageHero";
 import { SecaoDupla } from "@/components/ui/SecaoDupla";
 import {
@@ -29,7 +30,7 @@ function Cartao({ app }: { app: Aplicativo }) {
   return (
     <li className="border-t hairline pt-5 pb-8">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-        <h3 className="font-display text-[1.45rem] font-medium leading-snug">{app.nome}</h3>
+        <h3 className={TITULO_DE_ITEM}>{app.nome}</h3>
         {app.publico && (
           <span className="text-sm text-faint">{ROTULO_PUBLICO[app.publico]}</span>
         )}

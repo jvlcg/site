@@ -207,8 +207,8 @@ const secoes: SecaoLegal[] = [
         <p>
           Quem se cadastra também ganha pontos na <a href="#conta">conta dos cursos</a>. Para
           isso o site registra, fora da ficha, o seu nome, o seu e-mail e que o cadastro foi
-          feito. Se você chegou por um link de indicação, o seu primeiro nome aparece no extrato
-          de pontos de quem indicou.
+          feito. Se você chegou por um link de indicação, quem indicou ganha pontos, mas não fica
+          sabendo quem se cadastrou.
         </p>
         <h3>Avisos por e-mail</h3>
         <p>

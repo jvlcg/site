@@ -35,7 +35,7 @@ import { SecaoDupla } from "./SecaoDupla";
 const TOPICOS = [
   "A ordem de importância: o que pesa muito e o que quase não pesa",
   "Quanto treinar, e por que força deixa de ser opcional depois dos 30",
-  "Proteína, fibras e o que não precisa — incluindo suplementos",
+  "Proteína, fibras e o que não precisa, incluindo suplementos",
   "Quando procurar um médico antes de começar",
 ];
 
@@ -56,13 +56,14 @@ export function MaterialGratuito() {
   return (
     <SecaoDupla
       titulo="Material gratuito sobre treino e alimentação"
+      lede="Um guia de quatro páginas com o que vale para quase todo mundo: o que tem evidência e o que não tem. Traz as faixas de proteína por dia, que muita gente não alcança, e os sinais que pedem para parar o exercício e procurar atendimento."
       apoio={
         /*
-          Altura reservada com `min-h`. Sem ela, o botão trocando de rótulo
-          quando a resposta chega empurraria o que vem abaixo no celular —
-          salto de layout numa página que o Google mede.
+          Altura reservada com `min-h` no celular. Sem ela, o botão trocando de
+          rótulo quando a resposta chega empurraria o que vem abaixo — salto de
+          layout numa página que o Google mede.
         */
-        <div className="mt-7 min-h-[10rem]">
+        <div className="mt-7 min-h-[11rem] lg:min-h-0">
           {temConta ? (
             <a
               href="/api/material/treino-e-alimentacao"
@@ -82,30 +83,20 @@ export function MaterialGratuito() {
                 {temConta === null ? "Baixar o material" : "Criar conta e baixar"}
               </Link>
               <p className="mt-4 max-w-md text-sm leading-relaxed text-faint">
-                A conta é gratuita e leva um toque — entra com a sua conta do
-                Google, e o site guarda só nome e e-mail. Não dá acesso a nenhum
-                dado clínico e não é agendamento.
+                A conta é gratuita, com a sua conta do Google. O site guarda o seu nome, o seu
+                e-mail, as aulas que você marcar e os pontos. Não é agendamento e não dá acesso a
+                nenhum dado clínico.
               </p>
             </>
           )}
         </div>
       }
     >
-      <p className="text-lg leading-relaxed text-muted">
-        Um guia de quatro páginas com os princípios que valem para quase todo
-        mundo: o que a evidência sustenta e o que ela não sustenta. Sem dieta
-        pronta, sem plano de treino e sem promessa. Traz as faixas de referência
-        que costumam ser erradas para baixo e os sinais que pedem para parar o
-        exercício e procurar atendimento.
-      </p>
-      <div className="mt-7">
-        <ListaSimples itens={TOPICOS} />
-      </div>
+      <ListaSimples itens={TOPICOS} />
       <p className="mt-6 text-sm leading-relaxed text-faint">
-        Conteúdo educativo. Não é prescrição, não avalia caso individual e não
-        substitui consulta. Se você tem doença crônica, usa medicação contínua,
-        está grávida ou sente dor ao se exercitar, converse com um médico antes
-        de mudar rotina de treino ou de alimentação.
+        Conteúdo educativo. Não é prescrição, não avalia caso individual e não substitui consulta.
+        Se você tem doença crônica, usa medicação contínua, está grávida ou sente dor ao se
+        exercitar, converse com um médico antes de mudar a rotina de treino ou de alimentação.
       </p>
     </SecaoDupla>
   );

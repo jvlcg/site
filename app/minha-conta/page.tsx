@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ListaDeFios, TITULO_DE_ITEM } from "@/components/ui/ListaDeFios";
 import { PageHero } from "@/components/ui/PageHero";
-import { Reveal } from "@/components/ui/Reveal";
+import { SecaoDupla } from "@/components/ui/SecaoDupla";
 import { EntrarAluno } from "@/components/cursos/EntrarAluno";
 import { SairDaConta } from "@/components/cursos/SairDaConta";
 import { MeusPontos } from "@/components/cursos/MeusPontos";
@@ -31,13 +32,15 @@ export const metadata: Metadata = {
 
 export default async function MinhaContaPage() {
   const aluno = await alunoAtual();
+  const haAbertos = cursosPublicados().some((c) => acessoAgora(c) === "livre");
 
   if (!aluno) {
     return (
       <>
         <PageHero
+          compacto
           title="Entrar"
-          lede="A conta serve para os cursos: guarda seu nome e e-mail, e nada mais."
+          lede="A conta é gratuita. Serve para baixar os materiais de apoio e para os cursos que pedem conta."
           breadcrumbs={[
             { name: "Início", path: "/" },
             { name: "Minha conta", path: "/minha-conta" },
@@ -45,16 +48,16 @@ export default async function MinhaContaPage() {
         />
         <section className="mx-auto max-w-7xl px-5 sm:px-8">
           <div className="max-w-2xl">
-            <Reveal>
-              <EntrarAluno curso="" motivo="Entre com sua conta do Google" />
-            </Reveal>
-            <p className="mt-8 leading-relaxed text-faint">
-              Ainda não tem cursos para acessar?{" "}
-              <Link href="/cursos" className="text-[var(--accent)] underline underline-offset-4">
-                Veja o que já está disponível
-              </Link>
-              {" "}— parte do conteúdo é aberta e não exige conta nenhuma.
-            </p>
+            <EntrarAluno curso="" motivo="Entre com sua conta do Google" />
+            {haAbertos && (
+              <p className="mt-8 leading-relaxed text-muted">
+                Para assistir às{" "}
+                <Link href="/cursos" className="text-[var(--accent)] underline underline-offset-4">
+                  aulas abertas
+                </Link>{" "}
+                não é preciso entrar.
+              </p>
+            )}
           </div>
         </section>
       </>
@@ -109,9 +112,13 @@ export default async function MinhaContaPage() {
         .map((c) => ({ slug: c.slug, titulo: c.titulo }))
     : [];
 
+  /** Enquanto todo curso é aberto, não há o que liberar nem o que cobrar. */
+  const haFechados = cursos.length > abertos.length;
+
   return (
     <>
       <PageHero
+        compacto
         title={<>Olá, {aluno.nome.split(" ")[0] || "tudo bem"}</>}
         lede={`Você entrou como ${aluno.email}.`}
         breadcrumbs={[
@@ -120,117 +127,96 @@ export default async function MinhaContaPage() {
         ]}
       />
 
-      <section className="mx-auto max-w-7xl px-5 sm:px-8">
-        <div className="max-w-3xl">
-          {pontos && (
-            <div className="mb-12">
-              <MeusPontos conta={pontos} />
-              {elegivel?.pode && resgataveis.length > 0 && (
-                <Resgatar cursos={resgataveis} restantes={elegivel.restantes} />
-              )}
-            </div>
-          )}
-
-          <h2 className="font-display text-2xl font-medium">Seus cursos</h2>
-
+      {haFechados && (
+        <SecaoDupla titulo="Seus cursos" className="">
           {meus.length === 0 ? (
-            <Reveal>
-              <div className="mt-3">
-                <p className="leading-relaxed text-muted">
-                  Você ainda não tem nenhum curso liberado nesta conta. Se já
-                  pagou por algum, o acesso é liberado para o e-mail informado no
-                  pagamento — se foi outro, entre com ele.
-                </p>
-                <Link href="/cursos" className="btn-primary mt-6">
-                  Ver os cursos
-                </Link>
-              </div>
-            </Reveal>
+            <>
+              <p className="text-lg leading-relaxed text-muted">
+                Nenhum curso liberado nesta conta. Se você já pagou por algum, o acesso sai para o
+                e-mail informado no pagamento. Se foi outro, entre com ele.
+              </p>
+              <Link href="/cursos" className="btn-ghost mt-6">
+                Ver os cursos
+              </Link>
+            </>
           ) : (
-            <div className="mt-5 border-b hairline">
-              {meus.map(({ curso, matricula, fim, vencido }, i) => {
+            <ul className="border-b hairline">
+              {meus.map(({ curso, matricula, fim, vencido }) => {
                 const total = aulasDo(curso).length;
                 return (
-                  <Reveal key={curso.slug} delay={i * 60}>
-                    <Link
-                      href={`/cursos/${curso.slug}`}
-                      className="group block border-t hairline py-5"
-                    >
-                      <div className="flex flex-wrap items-baseline justify-between gap-3">
-                        <p className="font-display text-xl font-medium group-hover:text-[var(--accent)]">{curso.titulo}</p>
-                        <span
-                          className={`text-sm font-semibold ${
-                            vencido ? "text-red-400" : "text-[var(--accent)]"
-                          }`}
-                        >
-                          {vencido ? "acesso vencido" : "liberado"}
-                        </span>
-                      </div>
-                      <p className="mt-1.5 text-muted">{curso.resumo}</p>
-                      <p className="mt-2 text-sm text-faint">
-                        {total} aula{total === 1 ? "" : "s"} ·{" "}
-                        {fim
-                          ? `${vencido ? "venceu" : "vence"} em ${fim.toLocaleDateString("pt-BR")}`
-                          : textoDoAcesso(curso).toLowerCase()}
-                        {" · desde "}
-                        {new Date(matricula.criadoEm).toLocaleDateString("pt-BR")}
-                      </p>
-                    </Link>
-                  </Reveal>
+                  <li key={curso.slug} className="border-t hairline py-5">
+                    <h3 className={TITULO_DE_ITEM}>
+                      <Link
+                        href={`/cursos/${curso.slug}`}
+                        className="text-[var(--accent)] underline-offset-4 hover:underline"
+                      >
+                        {curso.titulo}
+                      </Link>
+                    </h3>
+                    <p className="mt-2 leading-relaxed text-muted">{curso.resumo}</p>
+                    <p className="mt-2 text-sm text-faint">
+                      {vencido && <strong className="texto-erro font-semibold">Acesso vencido. </strong>}
+                      {total} aula{total === 1 ? "" : "s"},{" "}
+                      {fim
+                        ? `${vencido ? "venceu" : "vence"} em ${fim.toLocaleDateString("pt-BR")}`
+                        : textoDoAcesso(curso).toLowerCase()}
+                      {", desde "}
+                      {new Date(matricula.criadoEm).toLocaleDateString("pt-BR")}
+                    </p>
+                  </li>
                 );
               })}
-            </div>
+            </ul>
           )}
+        </SecaoDupla>
+      )}
 
-          {abertos.length > 0 && (
-            <>
-              <h2 className="font-display mt-14 text-2xl font-medium">
-                Abertos a qualquer pessoa
-              </h2>
-              <p className="mt-2 text-muted">
-                Estes não precisam de conta — estão aqui só para você não perdê-los
-                de vista.
-              </p>
-              <div className="mt-5 border-b hairline">
-                {abertos.map((c) => (
-                  <Link
-                    key={c.slug}
-                    href={`/cursos/${c.slug}`}
-                    className="group block border-t hairline py-5"
-                  >
-                    <p className="font-display text-xl font-medium group-hover:text-[var(--accent)]">{c.titulo}</p>
-                    <p className="mt-1.5 text-muted">{c.resumo}</p>
-                  </Link>
-                ))}
-              </div>
-            </>
+      {abertos.length > 0 && (
+        <SecaoDupla
+          titulo="Aulas abertas"
+          lede="Qualquer pessoa assiste, com ou sem conta."
+          className={haFechados ? undefined : ""}
+        >
+          <ListaDeFios
+            colunas={1}
+            itens={abertos.map((c) => ({ title: c.titulo, text: c.resumo, href: `/cursos/${c.slug}` }))}
+          />
+        </SecaoDupla>
+      )}
+
+      {pontos && (
+        <MeusPontos conta={pontos}>
+          {elegivel?.pode && resgataveis.length > 0 && (
+            <Resgatar cursos={resgataveis} restantes={elegivel.restantes} />
           )}
+        </MeusPontos>
+      )}
 
-          <div className="mt-14">
-            <h2 className="font-display text-2xl font-medium">Sobre esta conta</h2>
-            <p className="mt-3 leading-relaxed text-muted">
-              Ela guarda apenas <strong className="text-[var(--fg)]">seu nome e
-              e-mail</strong>, e a data em que cada curso foi liberado. Não guarda
-              senha, não registra o que você assistiu e{" "}
-              <strong className="text-[var(--fg)]">não dá acesso a nenhum dado
-              clínico</strong> — conta de aluno e cadastro de paciente são coisas
-              separadas no site.
-            </p>
-            <p className="mt-3 leading-relaxed text-muted">
-              Para apagar sua conta, escreva para {site.email}. Detalhes na{" "}
-              <Link href="/politica-de-privacidade" className="underline underline-offset-4">
-                política de privacidade
-              </Link>{" "}
-              e nos{" "}
-              <Link href="/termos-dos-cursos" className="underline underline-offset-4">
-                termos dos cursos
-              </Link>
-              .
-            </p>
-            <SairDaConta />
-          </div>
-        </div>
-      </section>
+      <SecaoDupla titulo="Sobre esta conta" apoio={<div className="mt-7"><SairDaConta /></div>}>
+        <p className="leading-relaxed text-muted">
+          Ela guarda o seu nome, o seu e-mail, as aulas que você marcou como assistidas e o extrato
+          de pontos. Não guarda senha e não dá acesso a nenhum dado clínico: a conta dos cursos e o
+          cadastro de paciente ficam separados.
+        </p>
+        <p className="mt-4 leading-relaxed text-muted">
+          Para apagar a conta, escreva para{" "}
+          <a href={`mailto:${site.email}`} className="text-[var(--accent)] underline underline-offset-4">
+            {site.email}
+          </a>
+          . Os detalhes estão na{" "}
+          <Link
+            href="/politica-de-privacidade#conta"
+            className="text-[var(--accent)] underline underline-offset-4"
+          >
+            política de privacidade
+          </Link>{" "}
+          e nos{" "}
+          <Link href="/termos-dos-cursos" className="text-[var(--accent)] underline underline-offset-4">
+            termos dos cursos
+          </Link>
+          .
+        </p>
+      </SecaoDupla>
     </>
   );
 }

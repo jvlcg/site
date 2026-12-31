@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { TITULO_DE_ITEM } from "@/components/ui/ListaDeFios";
 import { PageHero } from "@/components/ui/PageHero";
 import { SecaoDupla } from "@/components/ui/SecaoDupla";
 import { artigosPorAssunto } from "@/lib/articles";
@@ -54,7 +55,7 @@ export default function MapaDoSitePage() {
         <div className="space-y-10">
           {artigosPorAssunto().map(({ assunto, artigos }) => (
             <div key={assunto}>
-              <h3 className="font-display text-[1.45rem] font-medium leading-snug">{assunto}</h3>
+              <h3 className={TITULO_DE_ITEM}>{assunto}</h3>
               <ul className="mt-3 border-b hairline">
                 {artigos.map((a) => (
                   <li key={a.slug} className="border-t hairline">

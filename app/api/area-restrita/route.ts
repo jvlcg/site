@@ -15,7 +15,9 @@ import {
   senhaConfere,
 } from "@/lib/area-restrita";
 import { sessaoConfigurada } from "@/lib/aluno";
+import { cancelarEmail } from "@/lib/avisos-email";
 import { apagarFicha, cadastroConfigurado, lerFichas } from "@/lib/cadastro";
+import { apagarConta } from "@/lib/pontos";
 import { bancoResponde, nomeDaVariavelEncontrada, redisConfigurado } from "@/lib/redis";
 
 /**
@@ -95,7 +97,13 @@ export async function GET(req: Request) {
   });
 }
 
-/** Apaga uma ficha — atende ao direito de exclusão previsto na LGPD. */
+/**
+ * Apaga uma ficha e o que o cadastro criou fora dela: a conta de pontos e a
+ * inscrição nos avisos. Atende ao direito de exclusão previsto na LGPD.
+ *
+ * Quando há duas fichas com o mesmo e-mail, os dois últimos ficam até sair a
+ * última: são da pessoa, não da ficha.
+ */
 export async function DELETE(req: Request) {
   if (!mesmaOrigem(req)) return naoEncontrado();
   if (!autenticado(req)) return responde({ erro: "nao autorizado" }, 401);
@@ -103,6 +111,14 @@ export async function DELETE(req: Request) {
   const corpo = (await corpoLimitado(req, 1_000)) as { id?: unknown } | null;
   if (typeof corpo?.id !== "string" || !corpo.id) return responde({ erro: "id ausente" }, 400);
 
-  await apagarFicha(corpo.id);
+  const fichas = await lerFichas();
+  const email = fichas.find((f) => f.id === corpo.id)?.email;
+
+  if (!(await apagarFicha(corpo.id))) return responde({ erro: "nao foi possivel apagar" }, 503);
+
+  if (email && !fichas.some((f) => f.id !== corpo.id && f.email === email)) {
+    await cancelarEmail(email);
+    await apagarConta(email);
+  }
   return responde({ apagada: true });
 }

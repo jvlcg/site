@@ -63,7 +63,13 @@ export type Evento = {
   tipo: TipoEvento;
   pontos: number;
   em: string;
-  /** Detalhe livre: nome do curso, primeiro nome de quem foi indicado. */
+  /**
+   * Detalhe livre: nome do curso, motivo do reconhecimento.
+   *
+   * **Nunca o nome de outra pessoa.** A indicação já gravou aqui o primeiro
+   * nome de quem se cadastrou, e o extrato contava a quem indicou que aquela
+   * pessoa tinha procurado um médico.
+   */
   nota?: string;
 };
 
@@ -253,11 +259,7 @@ export async function lancar(
  */
 const TETO_DIARIO = 5;
 
-export async function creditarIndicacao(
-  codigo: string,
-  emailIndicado: string,
-  nomeIndicado = ""
-): Promise<boolean> {
+export async function creditarIndicacao(codigo: string, emailIndicado: string): Promise<boolean> {
   if (!pontosConfigurados()) return false;
 
   const indicador = await donoDoCodigo(codigo);
@@ -288,8 +290,26 @@ export async function creditarIndicacao(
     cifrar({ de: indicador, em: new Date().toISOString() }) ?? ""
   );
 
-  const primeiro = nomeIndicado.trim().split(" ")[0];
-  return (await lancar(indicador, "indicacaoConfirmada", primeiro || undefined)) !== null;
+  return (await lancar(indicador, "indicacaoConfirmada")) !== null;
+}
+
+/**
+ * Apaga tudo o que este arquivo guarda sobre um e-mail: a conta de pontos, o
+ * código de indicação, a marca de indicação recebida e as aulas marcadas.
+ *
+ * Chamada quando a pessoa pede para sair. Apagar só a ficha deixava o nome e o
+ * e-mail dela aqui.
+ */
+export async function apagarConta(email: string): Promise<void> {
+  const id = resumo(email);
+  const conta = await lerConta(email);
+  await comandoRedis("HDEL", CHAVE_PONTOS, id);
+  if (conta?.codigo) await comandoRedis("HDEL", CHAVE_AFILIADOS, conta.codigo);
+  await comandoRedis("HDEL", CHAVE_INDICADOS, id);
+
+  const campos = (await comandoRedis<string[]>("HKEYS", CHAVE_PROGRESSO)) ?? [];
+  const aulas = campos.filter((c) => c.startsWith(`${id}:`));
+  if (aulas.length > 0) await comandoRedis("HDEL", CHAVE_PROGRESSO, ...aulas);
 }
 
 /** Todas as contas, da maior para a menor. Só para a área restrita. */

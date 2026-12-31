@@ -15,7 +15,7 @@ export const NIVEIS = [
   {
     nome: "Cadastrado",
     minimo: 0,
-    beneficio: "Trechos exclusivos nos artigos e cursos gratuitos com conta",
+    beneficio: "Material de apoio em PDF e cursos gratuitos que pedem conta",
   },
   { nome: "Bronze", minimo: 60, beneficio: "Material de apoio extra nos cursos" },
   { nome: "Prata", minimo: 150, beneficio: "Um curso pago à sua escolha" },
