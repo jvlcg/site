@@ -475,15 +475,23 @@ ligado, não há nada a fazer aqui.
 > **Atenção:** trocar `CADASTRO_CHAVE` torna **ilegíveis** todos os cadastros já
 > gravados. Não há recuperação: é essa a razão de a criptografia funcionar.
 
-Sem as variáveis, a página existe mas o envio responde "cadastro indisponível" —
-nada é perdido em silêncio.
+Sem as variáveis, a página existe, e quem tenta enviar lê que o cadastro está fora
+do ar e recebe o contato da secretaria. Nada é perdido em silêncio.
 
 ### Na área restrita
 
 `https://drjosevictor.com/area-restrita` → senha → lista das fichas, com busca,
 link direto para o WhatsApp e o e-mail de cada pessoa, **exportação em CSV**
 (abre no Excel com acentos certos) e exclusão definitiva, que atende ao direito
-de exclusão da LGPD.
+de exclusão da LGPD. Apagar uma ficha apaga junto a conta dos cursos e a inscrição
+nos avisos daquele e-mail.
+
+Atrás da mesma senha há mais três abas:
+
+- **Cursos:** matrículas de curso pago (hoje não há nenhum);
+- **Pontos:** as contas dos cursos, com a opção de apagar uma conta;
+- **Comentários:** a fila de aprovação do blog. Nada fica público antes de passar
+  por aqui, e um comentário publicado pode ser retirado depois.
 
 ### O que o texto da página pode e não pode dizer
 
@@ -612,7 +620,11 @@ Depois de mexer na geometria, rode:
 node scripts/gen-brand.mjs
 ```
 
-Ele regera `public/brand/`, os ícones do PWA e o `app/icon.svg` de uma vez.
+Ele regera de uma vez `public/brand/`, o logo dos dados estruturados
+(`public/logo-512.png`) e os ícones da aba e do celular (`app/icon.svg`,
+`app/favicon.ico`, `app/apple-icon.png` e os `public/icon-*.png`). Os ícones são a
+silhueta branca sobre o verde do site, sem o anel, que em tamanho de aba vira
+sujeira.
 
 `public/brand/` traz: SVG vetorial (escuro, claro, mono para carimbo/impressão em
 uma cor, e sem anel) e PNG 1024/512/192 — prontos para redes sociais, papelaria
@@ -701,8 +713,9 @@ Schema `BlogPosting` + `FAQPage`.
 
 - JSON-LD por página: `Physician`, `MedicalClinic`/`LocalBusiness`, `WebSite`,
   `BreadcrumbList`, `MedicalWebPage`, `FAQPage` e `BlogPosting`
-- `sitemap.xml`, `robots.txt`, OG image dinâmica e **`/llms.txt`** (resumo estruturado
-  para crawlers de IA)
+- `sitemap.xml`, `robots.txt` e **`/llms.txt`** (resumo estruturado para crawlers de IA)
+- Um cartão por página para quando o link é compartilhado (`lib/og.tsx`, gerado no
+  build): nome completo, CRM e retrato; no artigo, a foto de capa com o crédito
 - HTML semântico e conteúdo renderizado estaticamente (legível sem JavaScript)
 
 ### Ser citado por IAs — como isso foi construído

@@ -201,7 +201,38 @@ conectado e com a fonte reserva.
 
 **Os dois personagens ficam.** O médico quer os dois em toda página. Falam um de
 cada vez, calam com o menu ou o assistente aberto, saem da frente da galeria e
-não prometem o que o consultório não faz.
+não prometem o que o consultório não faz. Só aparecem depois da primeira tela
+(`data-topo` no `<html>`): antes disso cobriam o botão de agendar na home.
+
+**Nada flutua sobre o que a pessoa lê ou toca.** O que fica fixo na tela leva
+`data-flutuante`, some com o menu ou o assistente aberto e sobe junto com o aviso
+de medição (`--aviso`, no `<html>`, é a altura dele). Os botões redondos do
+assistente e do cadastro recolhem enquanto a pessoa desce (`useDescendo`). O
+convite do fundo 3D no iPhone mora abaixo da foto, só onde existe a cena.
+Elemento novo segue o mesmo caminho e é conferido em 390, 768, 1280 e 1440 px.
+
+**`localStorage` e `sessionStorage`, só por `lib/guardado.ts`.** Com os cookies
+bloqueados, tocar neles direto estoura uma exceção. Como isso acontecia em peças
+do layout, o site inteiro virava tela de erro para quem bloqueia cookies.
+
+**Painel de tela cheia desliga o que ficou atrás** com `desligarAtras`
+(`lib/atras-do-painel.ts`), senão o Tab e o leitor de tela passeiam pela página
+escondida.
+
+**Regra de campo do cadastro mora em `lib/cadastro-regras.ts`.** O formulário e o
+servidor usam a mesma. Duas cópias já aceitaram coisas diferentes.
+
+**A página também é impressa.** O fim de `app/globals.css` tem o `@media print`:
+cores claras, sem cabeçalho e sem o que flutua. Peça com fundo escuro ou altura
+de tela inteira precisa de uma linha ali.
+
+**O cartão do WhatsApp sai de `lib/og.tsx`.** Página fixa usa `cartaoDePagina`;
+artigo usa a própria capa, com o crédito. É JPEG porque o WhatsApp ignora imagem
+acima de uns 600 KB.
+
+**O PDF gratuito não se atualiza sozinho.** Mudou
+`content/materiais/treino-e-alimentacao.html`, rode `node scripts/gerar-material.mjs`
+e abra o PDF para conferir.
 
 **Política de privacidade e termos descrevem o código.** Mudou o que o site
 guarda, envia ou para quem, mude a página no mesmo commit. As duas já afirmaram
