@@ -18,7 +18,7 @@ import {
  * A silhueta é o perfil real do Dr. José Victor, vetorizado da foto em
  * contraluz, cortado logo abaixo do pescoço e centralizado no anel com folga.
  *
- * O monograma "JV" (Space Grotesk Bold, a fonte de display do site) é vazado
+ * O monograma "JV" (Space Grotesk Bold, gravado como desenho) é vazado
  * em espaço negativo: mostra o fundo da página através da cabeça. É isso que
  * faz a marca ler nos dois temas com um único arquivo — no escuro o "JV"
  * aparece escuro sobre o verde, no claro aparece claro sobre o verde.
