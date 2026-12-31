@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { PageHero } from "@/components/ui/PageHero";
-import { Reveal } from "@/components/ui/Reveal";
 import { CartaoArtigo } from "@/components/blog/CartaoArtigo";
 import { ListaDeArtigos } from "@/components/blog/ListaDeArtigos";
 import { OrigemDasFotos } from "@/components/blog/OrigemDasFotos";
@@ -71,9 +70,7 @@ export default function ArtigosPage() {
       {/* Aviso de conteúdo novo. Fica aqui, e não no carregamento da home,
           porque quem está no blog é justamente quem tem motivo para querer. */}
       <section className="mx-auto mt-28 max-w-7xl px-5 sm:px-8">
-        <Reveal>
-          <Notificacoes />
-        </Reveal>
+        <Notificacoes />
       </section>
 
       <JsonLd

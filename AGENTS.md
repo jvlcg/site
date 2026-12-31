@@ -166,6 +166,9 @@ o "ar de site feito por IA". Não reponha, por mais que pareça melhoria:
 - uma cor para cada item do menu
 - faixa com foto apagada no fundo
 - brilho que segue o mouse, botão que se mexe, palavra que acende ao rolar
+- texto ou foto que surge, encolhe ou desbota, ao abrir a página ou ao rolar.
+  Esconder o título até a fonte chegar custava de 0,6 a 0,9 s de LCP, e o topo
+  desbotado parecia defeito. A única entrada é a da troca de página
 
 Cores, cantos e fontes saem dos tokens no topo de `app/globals.css`. Títulos em
 Newsreader, texto em Source Sans 3 (`display: "optional"` no texto é medido).

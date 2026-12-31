@@ -1,6 +1,5 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Reveal } from "./Reveal";
 import { ThreeScene } from "@/components/three/ThreeScene";
 import { variacaoDoFundo, desenhoDoFundo, type Fundo } from "@/lib/fundos";
 
@@ -90,7 +89,6 @@ export function Trilha({ itens }: { itens: Crumb[] }) {
  *   camada-fundo  paralaxe por rolagem, em CSS puro, sem ouvinte de scroll
  *   cena 3D       só onde foi pedida (ver a nota sobre custo, abaixo)
  *   scrim         garante o contraste do texto sobre tudo isso
- *   heroi-recua   ao rolar, o topo encolhe e some, texto e foto juntos
  *
  * Não tem mais rótulo acima do título: ele repetia a trilha de navegação, que
  * está uma linha acima dele.
@@ -134,45 +132,34 @@ export function PageHero({
       )}
       <div className="relative mx-auto max-w-7xl px-5 sm:px-8">
         <Trilha itens={breadcrumbs} />
-        {/*
-          `heroi-recua` envolve texto e foto para que tudo recue junto, como
-          uma peça só. Separados, cada um sairia no seu tempo e o efeito
-          viraria bagunça em vez de movimento de câmera.
-        */}
         <div
-          className={`heroi-recua ${
+          className={`abertura ${
             foto
               ? `grid items-center gap-x-20 gap-y-12 ${deitada ? "lg:grid-cols-2" : "lg:grid-cols-[1.2fr_0.8fr]"}`
               : ""
           }`}
         >
           <div className="max-w-3xl">
-            <Reveal
-              imediato
-              as="h1"
-              delay={70}
+            <h1
               className={`display-apple ${
                 compacto ? "text-[2.2rem] sm:text-[2.8rem]" : "text-[2.4rem] sm:text-5xl lg:text-[3.9rem]"
               }`}
             >
               {title}
-            </Reveal>
-            <Reveal
-              imediato
-              as="p"
-              delay={150}
+            </h1>
+            <p
               className={`max-w-2xl leading-relaxed text-muted ${compacto ? "mt-5 text-lg" : "mt-7 text-lg sm:text-xl"}`}
             >
               {lede}
-            </Reveal>
+            </p>
             {children && (
-              <Reveal imediato delay={230} className="mt-9">
+              <div className="mt-9">
                 {children}
-              </Reveal>
+              </div>
             )}
           </div>
           {foto && (
-            <Reveal imediato as="figure" delay={150}>
+            <figure>
               {/*
                 O retrato é cortado em 9:10 (5:4 no celular) para caber ao lado
                 do título. Foto da clínica é deitada e aparece inteira.
@@ -195,7 +182,7 @@ export function PageHero({
                 }
               />
               {foto.legenda && <figcaption className="mt-2.5 text-sm text-faint">{foto.legenda}</figcaption>}
-            </Reveal>
+            </figure>
           )}
         </div>
       </div>

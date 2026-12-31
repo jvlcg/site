@@ -4,7 +4,6 @@ import { notFound } from "next/navigation";
 import { AnalisePoema } from "@/components/ui/AnalisePoema";
 import { TITULO_DE_ITEM } from "@/components/ui/ListaDeFios";
 import { PageHero } from "@/components/ui/PageHero";
-import { Reveal } from "@/components/ui/Reveal";
 import { Versos } from "@/components/ui/Versos";
 import { POEMAS } from "@/content/poemas";
 import { JsonLd, breadcrumbSchema } from "@/lib/schema";
@@ -56,27 +55,25 @@ export default function PoemasPage() {
 
         <div className="max-w-2xl space-y-16">
           {POEMAS.map((p) => (
-            <Reveal key={p.slug}>
-              <article id={p.slug}>
-                <h2 className={TITULO_DE_ITEM}>
-                  {p.analise ? (
-                    <Link href={`/poemas/${p.slug}`} className="underline-offset-4 hover:underline">
-                      {p.titulo}
-                    </Link>
-                  ) : (
-                    p.titulo
-                  )}
-                </h2>
-                {p.data && <p className="font-mono-tech mt-1 text-sm text-faint">{p.data}</p>}
-                <div className="mt-5">
-                  <Versos texto={p.texto} />
-                </div>
-                {p.dedicatoria && (
-                  <p className="mt-5 italic leading-relaxed text-faint">{p.dedicatoria}</p>
+            <article key={p.slug} id={p.slug}>
+              <h2 className={TITULO_DE_ITEM}>
+                {p.analise ? (
+                  <Link href={`/poemas/${p.slug}`} className="underline-offset-4 hover:underline">
+                    {p.titulo}
+                  </Link>
+                ) : (
+                  p.titulo
                 )}
-                {p.analise && <AnalisePoema slug={p.slug} titulo={p.titulo} paragrafos={p.analise} />}
-              </article>
-            </Reveal>
+              </h2>
+              {p.data && <p className="font-mono-tech mt-1 text-sm text-faint">{p.data}</p>}
+              <div className="mt-5">
+                <Versos texto={p.texto} />
+              </div>
+              {p.dedicatoria && (
+                <p className="mt-5 italic leading-relaxed text-faint">{p.dedicatoria}</p>
+              )}
+              {p.analise && <AnalisePoema slug={p.slug} titulo={p.titulo} paragrafos={p.analise} />}
+            </article>
           ))}
 
           <p className="border-t hairline pt-8 text-sm leading-relaxed text-faint">

@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { whatsappLink } from "@/lib/site-config";
-import { Reveal } from "./Reveal";
 
 type Props = {
   title?: string;
@@ -32,17 +31,16 @@ export function CtaSection({
         }`}
       >
         <div>
-          <Reveal
-            as="h2"
+          <h2
             className={`display-apple max-w-2xl text-[1.9rem] sm:text-[2.3rem] ${coluna ? "" : "lg:text-[2.6rem]"}`}
           >
             {title}
-          </Reveal>
-          <Reveal as="p" delay={100} className="mt-4 max-w-xl text-lg leading-relaxed">
+          </h2>
+          <p className="mt-4 max-w-xl text-lg leading-relaxed">
             {lede}
-          </Reveal>
+          </p>
         </div>
-        <Reveal delay={200} className={`botoes ${coluna ? "" : "lg:justify-end"}`}>
+        <div className={`botoes ${coluna ? "" : "lg:justify-end"}`}>
           <a
             href={whatsappLink("particular", message)}
             target="_blank"
@@ -54,7 +52,7 @@ export function CtaSection({
           <Link href="/contato" className="cta-secundario">
             Endereço e contato
           </Link>
-        </Reveal>
+        </div>
       </div>
     </section>
   );

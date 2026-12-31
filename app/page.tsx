@@ -1,7 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ThreeScene } from "@/components/three/ThreeScene";
-import { Reveal } from "@/components/ui/Reveal";
 import { SecaoDupla } from "@/components/ui/SecaoDupla";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { ListaComMargem, ListaDeFios, ListaSimples } from "@/components/ui/ListaDeFios";
@@ -108,30 +107,17 @@ export default function HomePage() {
           style={{ background: "linear-gradient(to top, var(--bg), transparent)" }}
         />
 
-        {/*
-          `heroi-recua` envolve a grade inteira — texto e foto juntos.
-
-          Testado só na coluna de texto: o texto desfocava e encolhia enquanto
-          a foto continuava nítida e imóvel ao lado, o que parece defeito de
-          renderização, não intenção. O gesto só lê como "a câmera se afastou"
-          quando a cena inteira se afasta.
-        */}
-        <div className="heroi-recua relative mx-auto grid w-full max-w-7xl items-center gap-14 px-5 sm:px-8 lg:grid-cols-[1.15fr_0.85fr] lg:gap-20">
+        <div className="abertura relative mx-auto grid w-full max-w-7xl items-center gap-14 px-5 sm:px-8 lg:grid-cols-[1.15fr_0.85fr] lg:gap-20">
           <div>
-            <Reveal
-              imediato
-              as="h1"
-              delay={80}
-              className="display-apple text-[2.4rem] sm:text-5xl lg:text-[3.9rem]"
-            >
+            <h1 className="display-apple text-[2.4rem] sm:text-5xl lg:text-[3.9rem]">
               Clínica médica e medicina esportiva, com tempo para ouvir você
-            </Reveal>
-            <Reveal imediato as="p" delay={170} className="mt-7 max-w-xl text-lg leading-relaxed text-muted sm:text-xl">
+            </h1>
+            <p className="mt-7 max-w-xl text-lg leading-relaxed text-muted sm:text-xl">
               Consultas em Goiânia, no Setor Sul, ou por vídeo para todo o
               Brasil. Você sai sabendo o que foi investigado, o que falta e qual
               é o próximo passo.
-            </Reveal>
-            <Reveal imediato delay={260} className="botoes mt-10">
+            </p>
+            <div className="botoes mt-10">
               <a
                 href={whatsappLink()}
                 target="_blank"
@@ -143,20 +129,20 @@ export default function HomePage() {
               <Link href="/sobre" className="btn-ghost">
                 Conhecer o Dr. José Victor
               </Link>
-            </Reveal>
+            </div>
             {/*
               CRM, formação e pesquisa: o que sustenta a confiança de quem
               chega pela primeira vez. No tamanho do texto, e não no das
               legendas.
             */}
-            <Reveal as="ul" delay={340} className="mt-11 flex flex-col gap-x-8 gap-y-1.5 text-muted sm:flex-row sm:flex-wrap">
+            <ul className="mt-11 flex flex-col gap-x-8 gap-y-1.5 text-muted sm:flex-row sm:flex-wrap">
               <li>{site.crm}</li>
               <li>Médico pela PUC Goiás</li>
               <li>Pesquisa publicada em dor</li>
-            </Reveal>
+            </ul>
           </div>
 
-          <Reveal delay={200} className="relative mx-auto w-full max-w-sm lg:max-w-none">
+          <div className="relative mx-auto w-full max-w-sm lg:max-w-none">
             {/*
               A foto sozinha. Já teve moldura de vidro, dois selos por cima e
               um balanço contínuo; os selos repetiam o CRM e a telemedicina que
@@ -174,7 +160,7 @@ export default function HomePage() {
               sizes="(max-width: 1024px) 90vw, 460px"
               className="max-h-[78svh] w-full rounded-xl object-cover object-top"
             />
-          </Reveal>
+          </div>
         </div>
       </section>
 

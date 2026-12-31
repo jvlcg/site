@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Script from "next/script";
 import { PageHero } from "@/components/ui/PageHero";
-import { Reveal } from "@/components/ui/Reveal";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { ListaDeFios } from "@/components/ui/ListaDeFios";
 import { CtaSection } from "@/components/ui/CtaSection";
@@ -56,10 +55,8 @@ export default function NovidadesPage() {
       />
 
       <section className="mx-auto max-w-7xl px-5 sm:px-8">
-        <Reveal>
-          {/* alvo onde o script da Soro injeta o conteúdo */}
-          <div id="soro-blog" className="min-h-[24rem]" />
-        </Reveal>
+        {/* alvo onde o script da Soro injeta o conteúdo */}
+        <div id="soro-blog" className="min-h-[24rem]" />
         <Script
           src={`https://app.trysoro.com/api/embed/${SORO_EMBED_ID}`}
           strategy="afterInteractive"

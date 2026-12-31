@@ -360,40 +360,13 @@ html:is([data-galeria="visivel"], [data-topo="visivel"]) .mascotes {
 
 /*
   ═══════════════════════════════════════════════════════════════════════
-  CAMADA "APPLE" — coreografia de rolagem, materiais e profundidade
+  FUNDO DAS PÁGINAS
   ═══════════════════════════════════════════════════════════════════════
 
-  ## Por que quase nada aqui é WebGL
-
-  O pedido foi "mais 3D, mais futurista, o mais Apple possível". A resposta
-  natural seria espalhar cenas WebGL — e seria a resposta errada, por dois
-  motivos que se somam.
-
-  O primeiro está medido neste repositório, no comentário do `ThreeScene`:
-  com a cena ligada, o bloqueio da thread principal vai de **163 ms para
-  12.518 ms**. A cena 3D é praticamente todo o custo de desempenho do site.
-  Ligá-la nas 21 páginas multiplicaria isso por 21.
-
-  O segundo é mais interessante: **a Apple não usa WebGL.** O visual que se
-  reconhece como "Apple" vem de tipografia grande com espacejamento apertado,
-  espaço em branco generoso, materiais translúcidos, e sobretudo coreografia
-  de rolagem — elemento que gruda, escala, desfoca e entrega a vez ao
-  seguinte. Nada disso precisa de GPU 3D.
-
-  Então o 3D aqui é feito com `transform` e `perspective`, que o navegador
-  compõe na GPU sem passar pela thread principal, e a coreografia é feita com
-  **linha do tempo de rolagem em CSS puro** (`animation-timeline`), que roda
-  fora da thread principal e não custa um byte de JavaScript.
-
-  ## `animation-timeline` e o degradê para quem não tem
-
-  `animation-timeline: view()` amarra o progresso de uma animação à posição do
-  elemento na tela. É o `ScrollTrigger` do GSAP sem GSAP: sem JavaScript, sem
-  ouvinte de rolagem, sem recalcular layout a cada quadro.
-
-  Onde não existe, o `@supports` simplesmente não aplica nada e o elemento
-  fica no estado final — visível e legível. O site não depende disto para
-  funcionar; depende para ficar bonito.
+  Quase nada aqui é WebGL. Medido no `ThreeScene`: com a cena 3D ligada, o
+  bloqueio da thread principal vai de 163 ms para 12.518 ms. Os fundos usam
+  `transform`, que a GPU compõe sozinha, e a paralaxe usa `animation-timeline`,
+  sem JavaScript. Onde o navegador não conhece, o fundo só fica parado.
 */
 
 /*
@@ -489,119 +462,21 @@ html:is([data-galeria="visivel"], [data-topo="visivel"]) .mascotes {
 }
 
 /*
-  ---------- Saída do herói: o gesto mais reconhecível da Apple ----------
+  ---------- Fundo em paralaxe ----------
 
-  O conteúdo do topo não some rolando para fora: ele **recua**. Encolhe um
-  pouco, desfoca e desaparece, como se a câmera se afastasse dele para dar
-  lugar ao que vem. É o que a Apple faz na abertura de toda página de produto.
+  O fundo desliza mais devagar que a página, sem JavaScript: a linha do tempo
+  da animação é a rolagem do documento. `root` é explícito porque `scroll()`
+  sozinho depende de qual pai tem barra de rolagem.
 
-  `view()` mede o elemento contra a tela; o intervalo `exit` cobre só o trecho
-  em que ele está saindo por cima. Assim o efeito não toca nele na entrada.
+  Só o fundo se mexe. O topo inteiro também encolhia e desbotava ao rolar: com
+  200 px de rolagem, a foto e o botão de agendar pareciam apagados no meio da
+  tela, e o texto saía do alinhamento com o título de baixo.
 */
-@supports (animation-timeline: view()) {
+@supports (animation-timeline: scroll()) {
   @media (prefers-reduced-motion: no-preference) {
-    /*
-      Amarrado a `scroll()` (a rolagem da página) e não a `view()` (a posição
-      do elemento na tela).
-
-      Testado das duas formas: com `view()` e o intervalo `exit`, o herói não
-      se mexia. O motivo é que ele **já nasce no topo da página** — nunca
-      passa pela fase de "entrada" e, num herói de altura de tela inteira, a
-      fase de "saída" só começa tarde demais para o efeito ser percebido.
-
-      Com `scroll()` o progresso vem da barra de rolagem, e o intervalo em
-      `vh` diz exatamente o que se quer: o herói recua ao longo dos primeiros
-      70% de uma tela de rolagem, terminando pouco antes de a próxima seção
-      ocupar o espaço.
-    */
-    /*
-      ---------- O recuo só vale onde o herói CABE numa tela ----------
-
-      Em 390 px isto escondia a foto do médico e ninguém conseguia vê-la.
-      Medido na home, em tela de 780 px:
-
-        altura do herói           1319 px  (não cabe na tela)
-        a foto começa em          y = 980  (abaixo da dobra)
-        o sumiço termina em       rolagem 600
-        onde a foto estaria ali   meio da tela — e já invisível
-
-      Ou seja: no celular a foto só entrava em cena **depois** de o herói ter
-      desaparecido. O gesto que no computador lê como "a câmera se afastou"
-      virava, no celular, conteúdo apagado antes de ser visto.
-
-      A causa é de layout, não de animação: no computador o herói é uma grade
-      de duas colunas que cabe numa tela, e recuar a peça inteira faz sentido
-      porque a pessoa já viu tudo. No celular ele vira uma coluna empilhada
-      mais alta que a tela, e recuá-la apaga justamente o que ainda não foi
-      lido.
-
-      Por isso o corte é por **largura** e não por tipo de ponteiro: o que
-      decide é a grade virar duas colunas, e é em 1024 px que isso acontece.
-
-      As animações de fundo continuam rodando no celular — elas não escondem
-      nada.
-    */
-    @media (min-width: 1024px) {
-    .heroi-recua {
-      animation: heroi-recuo linear both;
-      /*
-        `scroll(root)`: a linha do tempo é a rolagem do documento.
-
-        Explícito de propósito. `scroll()` sozinho significa `scroll(nearest)`,
-        que depende de qual ancestral é contêiner de rolagem — e isso pode
-        mudar com uma alteração de `overflow` em qualquer pai, longe daqui,
-        sem que ninguém relacione uma coisa à outra. `root` não tem essa
-        dependência.
-
-        ## Aviso a quem for testar isto
-
-        **`getComputedStyle` NÃO serve para verificar animação de rolagem.**
-        Perdi várias rodadas por isso: o `transform` vinha
-        `matrix(1,0,0,1,0,0)` — identidade — em qualquer posição de rolagem, e
-        a conclusão óbvia era "não funciona".
-
-        Funcionava o tempo todo. Animação dirigida por rolagem roda no
-        **compositor**, e o estilo computado devolve o valor base, não o que
-        está na tela. O que revela a verdade é o progresso da própria animação:
-
-          el.getAnimations()[0].effect.getComputedTiming().progress
-
-        Medido assim, com a página em 500 px: progresso 0,79. E a comparação
-        de capturas de tela nas posições 0, 200 e 400 px devolveu três imagens
-        diferentes — que é a prova final, porque é o que o visitante vê.
-      */
-      animation-timeline: scroll(root);
-      animation-range: 0 70vh;
-      /*
-        `will-change` sem `filter`, e o keyframe sem `blur`.
-
-        Desfoque animado é repintura por quadro: o navegador não consegue
-        compor, tem de rasterizar o borrão de novo a cada passo da rolagem.
-        Era parte dos 270 ms de bloqueio que esta camada adicionou.
-
-        Encolher e desaparecer já entrega o gesto inteiro — o borrão era
-        enfeite em cima de enfeite.
-      */
-      will-change: transform, opacity;
-    }
-    @keyframes heroi-recuo {
-      to {
-        transform: scale(0.94) translateY(-14px);
-        opacity: 0;
-      }
-    }
-    }
-
-    /*
-      Paralaxe por rolagem, sem JavaScript.
-
-      `scroll()` usa a barra de rolagem da página como linha do tempo, então o
-      deslocamento acompanha a rolagem inteira em vez da posição do elemento.
-      É o que dá a sensação de camadas a distâncias diferentes.
-    */
     .camada-fundo {
       animation: deriva-fundo linear both;
-      animation-timeline: scroll(root); /* mesmo motivo do herói, acima */
+      animation-timeline: scroll(root);
       will-change: transform;
     }
     @keyframes deriva-fundo {
@@ -628,61 +503,11 @@ html:is([data-galeria="visivel"], [data-topo="visivel"]) .mascotes {
 }
 
 /*
-  ═══════════════════════════════════════════════════════════════════════
-  CAMADA "APPLE" II — foto e seção fixada
-  ═══════════════════════════════════════════════════════════════════════
+  ---------- Coluna que acompanha a rolagem ----------
 
-  Continuação da camada anterior. Nenhum dos gestos abaixo precisa de
-  JavaScript: `animation-timeline: view()` amarra o progresso da animação à
-  posição do elemento na tela.
-
-  A regra de custo aprendida na rodada passada vale aqui inteira: **anima-se
-  `transform` e `opacity`, nunca `filter`**. Foi o desfoque que derrubou o
-  Lighthouse de 97 para 81 antes.
-*/
-
-/*
-  ---------- Foto que entra crescendo ----------
-
-  A imagem chega 8% maior e assenta no tamanho certo conforme sobe. Como o
-  recorte é fixo e quem se move é a foto dentro dele, a leitura é de câmera se
-  aproximando — não de elemento inflando.
-
-  `overflow: hidden` no recipiente é obrigatório: sem ele a imagem ampliada
-  vaza por cima do texto vizinho durante a animação.
-*/
-.foto-revela {
-  overflow: hidden;
-}
-.foto-revela > * {
-  will-change: transform;
-}
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .foto-revela > * {
-      animation: foto-assenta linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 85%;
-    }
-    @keyframes foto-assenta {
-      from { transform: scale(1.08); }
-      to   { transform: scale(1); }
-    }
-  }
-}
-
-/*
-  ---------- Seção fixada: a sequência de passos ----------
-
-  O bloco gruda na tela enquanto o conteúdo ao lado corre. É o recurso mais
-  característico da Apple e o mais fácil de errar: feito com JavaScript exige
-  medir alturas, travar a rolagem e desfazer tudo no redimensionamento.
-
-  Com `position: sticky` ele é uma linha de CSS e o navegador cuida do resto,
-  inclusive de girar o aparelho.
-
-  Só a partir de 1024 px. Em tela estreita não há coluna ao lado para correr,
-  e um bloco grudado ali só rouba a altura útil de quem já tem pouca.
+  O título ou o índice fica parado enquanto o conteúdo ao lado corre. Só a
+  partir de 1024 px: em tela estreita não há coluna ao lado, e um bloco grudado
+  rouba a altura de quem já tem pouca.
 */
 @media (min-width: 1024px) {
   .fixa-lateral {
@@ -690,10 +515,6 @@ html:is([data-galeria="visivel"], [data-topo="visivel"]) .mascotes {
     top: 8rem;
     align-self: start;
   }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .foto-revela > * { transform: none !important; animation: none !important; }
 }
 
 /*
@@ -985,80 +806,15 @@ html:is([data-galeria="visivel"], [data-topo="visivel"]) .mascotes {
   animation: route-in 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-/*
-  ---------- Scroll reveal (activated by .reveal-ready on <html>) ----------
-
-  A entrada ganhou uma terceira dimensão: além de subir, o bloco chega
-  **tombado para trás** e se endireita. É a diferença entre "texto deslizando"
-  e "placa girando em direção a quem lê".
-
-  `perspective` vai no próprio elemento, e não num pai comum. Com um pai só,
-  todos os blocos dividiriam o mesmo ponto de fuga e os de baixo da tela
-  inclinariam para o lado — a página inteira pareceria torta. Com a
-  perspectiva em cada um, cada bloco gira em torno do próprio eixo.
-
-  Continua animando apenas `transform` e `opacity`, que a GPU compõe sem
-  repintar. `rotateX` não custa mais que `translateY`: é a mesma matriz.
-
-  `transform-origin` na base é o que faz parecer que o bloco está apoiado e
-  levantando, em vez de girando no ar pelo meio.
-*/
-.reveal-ready [data-reveal] {
-  opacity: 0;
-  transform: perspective(1200px) rotateX(7deg) translateY(30px) scale(0.985);
-  transform-origin: 50% 100%;
-  transition:
-    opacity 1s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 1s cubic-bezier(0.22, 1, 0.36, 1);
-  transition-delay: var(--reveal-delay, 0s);
-}
-.reveal-ready [data-reveal].is-visible {
-  opacity: 1;
-  transform: perspective(1200px) rotateX(0) translateY(0) scale(1);
-}
-
-/*
-  Entrada do conteúdo que já está na tela quando a página abre.
-
-  Mesma animação do reveal acima, com uma diferença que vale o índice inteiro
-  de desempenho: esta roda em CSS puro, sem esperar JavaScript. O reveal comum
-  depende de `.reveal-ready` (posto na hidratação) e do IntersectionObserver —
-  até lá o elemento fica invisível, e o Chrome só marca o LCP quando ele
-  aparece. Era o `<h1>` do topo segurando 730 ms de LCP escondido atrás disso.
-
-  `backwards` no `animation-fill-mode` é o que garante que o estado inicial
-  valha antes do atraso começar: sem ele, um elemento com `--reveal-delay`
-  apareceria inteiro, sumiria e voltaria.
-*/
-.reveal-imediato {
-  animation: reveal-entrada 0.9s cubic-bezier(0.22, 1, 0.36, 1) backwards;
-  animation-delay: var(--reveal-delay, 0s);
-}
-/* Mesma inclinação da entrada por rolagem, para o topo não destoar do resto. */
-@keyframes reveal-entrada {
-  from { opacity: 0; transform: perspective(1200px) rotateX(7deg) translateY(30px) scale(0.985); }
-  to   { opacity: 1; transform: perspective(1200px) rotateX(0) translateY(0) scale(1); }
-}
-
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .reveal-ready [data-reveal] {
-    opacity: 1;
-    transform: none;
-    transition: none;
-  }
   /*
-    A camada Apple inteira sai para quem pediu menos movimento. Não basta o
-    `animation-duration: 0.01ms` do coringa abaixo: as animações amarradas à
-    rolagem não têm duração — o progresso delas vem da posição na tela, então
-    encurtar a duração não as afeta. Precisam ser desligadas pelo nome.
+    Animação amarrada à rolagem não tem duração, e por isso o coringa abaixo
+    não a desliga. Sai pelo nome.
   */
-  .heroi-recua,
   .camada-fundo {
     animation: none !important;
     transform: none !important;
-    opacity: 1 !important;
-    filter: none !important;
   }
   .aurora::before { animation: none; }
   *, *::before, *::after {
@@ -1303,21 +1059,16 @@ html:is([data-galeria="visivel"], [data-topo="visivel"]) .mascotes {
   ---------- Impressão ----------
 
   Quem imprime um artigo leva o texto. O cabeçalho é fixo e saía em todas as
-  folhas, por cima das primeiras linhas; o que só aparece ao rolar saía em
-  branco; e as respostas fechadas não saíam. O rodapé fica, com o nome e o CRM.
+  folhas, por cima das primeiras linhas, e as respostas fechadas não saíam. O
+  rodapé fica, com o nome e o CRM.
 */
 @media print {
   #topo, .pular-conteudo, [data-flutuante], [data-painel], .aurora, iframe { display: none !important; }
   html { scroll-padding: 0; }
   body { padding-bottom: 0; }
-  [data-reveal], .foto-revela > * {
-    opacity: 1 !important;
-    transform: none !important;
-    animation: none !important;
-  }
   /* título e foto um abaixo do outro: em grade, os dois pulavam para a folha 2 */
-  .heroi-recua { display: block !important; animation: none !important; }
-  .heroi-recua figure, .heroi-recua > div:not(:first-child) { max-width: 9cm; margin: 1.5rem 0 0; }
+  .abertura { display: block !important; }
+  .abertura figure, .abertura > div:not(:first-child) { max-width: 9cm; margin: 1.5rem 0 0; }
   /* a impressora não pinta fundo: letra branca sairia apagada */
   .cta-campo, .btn-primary, .cta-principal, .cta-secundario { color: var(--fg); background: none; }
   .btn-primary, .cta-campo { border: 1px solid var(--fg-faint); }

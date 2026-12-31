@@ -19,7 +19,7 @@ export function useDescendo() {
       const y = window.scrollY;
       if (Math.abs(y - anterior) < 8) return;
       const noFim = y + window.innerHeight > document.documentElement.scrollHeight - 200;
-      setDescendo(y > anterior && y > 420 && !noFim);
+      setDescendo(y > anterior && y > 120 && !noFim);
       anterior = y;
     };
     window.addEventListener("scroll", aoRolar, { passive: true });

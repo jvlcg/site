@@ -1,5 +1,4 @@
 import Image from "next/image";
-import { Reveal } from "./Reveal";
 import type { Photo } from "@/lib/gallery";
 
 /**
@@ -21,7 +20,7 @@ export function Triptico({
   className?: string;
 }) {
   return (
-    <Reveal className={`grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-[4fr_9fr_4fr] sm:gap-4 ${className}`}>
+    <div className={`grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-[4fr_9fr_4fr] sm:gap-4 ${className}`}>
       {fotos.map((f, i) => (
         <figure key={f.src} className={i === 1 ? "order-first col-span-2 sm:order-none sm:col-span-1" : ""}>
           <Image
@@ -39,6 +38,6 @@ export function Triptico({
           <figcaption className="mt-2 text-sm text-faint">{f.caption}</figcaption>
         </figure>
       ))}
-    </Reveal>
+    </div>
   );
 }

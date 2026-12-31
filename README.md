@@ -20,7 +20,7 @@ de CRM e CFM sobre a publicidade do tema. Ver `AGENTS.md`, item 4.
 - **Three.js + React Three Fiber** para as cenas 3D (partículas fluidas, rede de nós,
   onda) — shaders próprios, carregados sob demanda e desativados quando o usuário
   prefere movimento reduzido
-- **Lenis** (smooth scroll) + reveals por IntersectionObserver
+- **Lenis** (rolagem suave, só no computador)
 - **Blog em MDX** (`content/artigos/*.mdx`) com `gray-matter` + `next-mdx-remote`
 
 ## Rodando localmente

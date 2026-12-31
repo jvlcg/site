@@ -3,7 +3,6 @@ import { FundoDaPagina } from "@/components/ui/FundoDaPagina";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Trilha } from "@/components/ui/PageHero";
-import { Reveal } from "@/components/ui/Reveal";
 import { Versos } from "@/components/ui/Versos";
 import { POEMAS_COM_ANALISE, getPoema, vizinhos } from "@/content/poemas";
 import { JsonLd, breadcrumbSchema } from "@/lib/schema";
@@ -72,14 +71,14 @@ export default async function PoemaPage({ params }: Props) {
         <div className="relative mx-auto max-w-3xl px-5 sm:px-8">
           <Trilha itens={trilha} />
 
-          <Reveal imediato as="h1" delay={70} className="display-apple text-[2.2rem] sm:text-[2.8rem]">
+          <h1 className="display-apple text-[2.2rem] sm:text-[2.8rem]">
             {poema.titulo}
-          </Reveal>
+          </h1>
           {poema.data && <p className="font-mono-tech mt-3 text-sm text-faint">{poema.data}</p>}
 
-          <Reveal imediato delay={150} className="mt-9">
+          <div className="mt-9">
             <Versos texto={poema.texto} />
-          </Reveal>
+          </div>
 
           {poema.dedicatoria && (
             <p className="mt-6 italic leading-relaxed text-faint">{poema.dedicatoria}</p>
