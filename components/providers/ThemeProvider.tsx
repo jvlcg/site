@@ -1,6 +1,20 @@
 "use client";
 
-import { ThemeProvider as NextThemesProvider } from "next-themes";
+import { ThemeProvider as NextThemesProvider, useTheme } from "next-themes";
+import { useEffect, useState } from "react";
+
+/**
+ * A barra do navegador no celular, da cor da página.
+ *
+ * Seguia o tema do aparelho, e o site não segue: quem usa o celular no modo
+ * escuro via uma barra preta em cima da página branca.
+ */
+function CorDaBarra() {
+  const { resolvedTheme } = useTheme();
+  const [montou, setMontou] = useState(false);
+  useEffect(() => setMontou(true), []);
+  return <meta name="theme-color" content={montou && resolvedTheme === "dark" ? "#101714" : "#ffffff"} />;
+}
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   return (
@@ -14,6 +28,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
      * no modo escuro cairia direto no tema escuro, o oposto do pedido.
      */
     <NextThemesProvider attribute="class" defaultTheme="light" enableSystem={false}>
+      <CorDaBarra />
       {children}
     </NextThemesProvider>
   );

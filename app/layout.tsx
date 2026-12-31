@@ -1,4 +1,4 @@
-import type { Metadata, Viewport } from "next";
+import type { Metadata } from "next";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Newsreader, Source_Sans_3 } from "next/font/google";
@@ -87,13 +87,6 @@ export const metadata: Metadata = {
     "geo.position": `${site.geo.lat};${site.geo.lng}`,
     ICBM: `${site.geo.lat}, ${site.geo.lng}`,
   },
-};
-
-export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: dark)", color: "#0a0e12" },
-    { media: "(prefers-color-scheme: light)", color: "#f8faf9" },
-  ],
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
