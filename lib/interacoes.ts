@@ -10,9 +10,10 @@ import { comandoRedis, paresDeHash, redisConfigurado } from "./redis";
  * pedir mais do que o gesto vale — e o gesto é justamente o sinal barato de
  * que o texto serviu.
  *
- * A diferença entre os dois está no nome que aparece, não no direito de
- * participar: quem entrou pela conta assina com o nome do cadastro; quem está
- * de passagem escolhe como quer assinar, ou fica anônimo.
+ * Os dois escolhem como querem assinar, ou ficam anônimos. O nome da conta do
+ * Google já foi publicado sozinho em comentário de quem estava com a conta
+ * aberta: a pessoa deixava o campo em branco e o nome completo saía no site de
+ * um médico. Contra quem assina com o nome de outro, existe a aprovação.
  *
  * ## Por que o comentário passa por aprovação
  *
@@ -65,6 +66,9 @@ export type Comentario = {
    */
   suspeito?: boolean;
 };
+
+/** O que vai para a página. Se havia conta aberta é informação só de quem modera. */
+export type ComentarioPublico = Pick<Comentario, "id" | "nome" | "texto" | "criadoEm">;
 
 export type Contagem = { positivos: number; negativos: number };
 
@@ -123,12 +127,13 @@ export async function votar(slug: string, quem: string, voto: Voto): Promise<Con
 }
 
 /** Os comentários já aprovados, do mais recente para o mais antigo. */
-export async function listarComentarios(slug: string): Promise<Comentario[]> {
+export async function listarComentarios(slug: string): Promise<ComentarioPublico[]> {
   const bruto = await comandoRedis<string[]>("LRANGE", chaveComentarios(slug), 0, 199);
   if (!Array.isArray(bruto)) return [];
   return bruto.flatMap((linha) => {
     try {
-      return [JSON.parse(linha) as Comentario];
+      const { id, nome, texto, criadoEm } = JSON.parse(linha) as Comentario;
+      return [{ id, nome, texto, criadoEm }];
     } catch {
       // uma entrada corrompida não pode derrubar a lista inteira
       return [];

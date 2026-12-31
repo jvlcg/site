@@ -266,9 +266,10 @@ const secoes: SecaoLegal[] = [
     texto: (
       <p>
         Reagir ou comentar em um artigo funciona com conta ou sem conta. O comentário guarda o
-        texto e o nome que você escolher usar, ou o nome da conta, se você tiver entrado, e só é
-        publicado depois de aprovado pelo consultório. Como ele é público, não conte o seu caso
-        de saúde ali. Para apagar um comentário, escreva para <Email />.
+        texto, o nome que você escolher escrever e se havia uma conta aberta. Na página aparecem
+        só o texto, o nome escrito e a data, depois de aprovados pelo consultório. Como ele é
+        público, não conte o seu caso de saúde ali. Para apagar um comentário, escreva para{" "}
+        <Email />.
       </p>
     ),
   },

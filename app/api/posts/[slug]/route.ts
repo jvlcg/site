@@ -35,15 +35,15 @@ import {
 const COOKIE_VISITANTE = "visita";
 const ANO = 365 * 86_400;
 
-async function quemE(req: NextRequest): Promise<{ id: string; aluno: boolean; nome: string; novo?: string }> {
+async function quemE(req: NextRequest): Promise<{ id: string; aluno: boolean; novo?: string }> {
   const aluno = await alunoAtual();
-  if (aluno) return { id: identidade(aluno.email), aluno: true, nome: aluno.nome };
+  if (aluno) return { id: identidade(aluno.email), aluno: true };
 
   const existente = req.cookies.get(COOKIE_VISITANTE)?.value;
-  if (existente) return { id: identidade(existente), aluno: false, nome: "" };
+  if (existente) return { id: identidade(existente), aluno: false };
 
   const novo = crypto.randomUUID();
-  return { id: identidade(novo), aluno: false, nome: "", novo };
+  return { id: identidade(novo), aluno: false, novo };
 }
 
 /** Põe o cookie do visitante na resposta, quando ele acabou de ser criado. */
@@ -115,11 +115,6 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ slug: stri
       return NextResponse.json({ erro: "texto longo" }, { status: 413 });
     }
     /*
-      O nome de quem tem conta vem da sessão, e nunca do corpo da requisição.
-      Aceitar o nome enviado pelo cliente deixaria qualquer pessoa assinar como
-      qualquer outra — inclusive como o próprio médico.
-    */
-    /*
       O filtro roda no SERVIDOR, e não só no navegador.
 
       Validação de cliente é conforto para quem escreveu — mostra o aviso na
@@ -131,9 +126,9 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ slug: stri
       return NextResponse.json({ erro: "conteudo", motivo: veredito.motivo }, { status: 422 });
     }
 
-    const nome = quem.aluno ? quem.nome : typeof dados.nome === "string" ? dados.nome : "";
     const salvo = await comentar(slug, {
-      nome,
+      /* O nome que a pessoa escreveu, com conta ou sem. Ver `lib/interacoes.ts`. */
+      nome: typeof dados.nome === "string" ? dados.nome : "",
       texto: dados.texto,
       aluno: quem.aluno,
       suspeito: veredito.suspeito,

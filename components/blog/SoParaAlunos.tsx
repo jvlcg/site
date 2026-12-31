@@ -59,16 +59,16 @@ export async function SoParaAlunos({ children }: { children: React.ReactNode }) 
         Esta parte é um aprofundamento, para quem tem conta
       </p>
       <p className="mt-2 leading-relaxed text-muted">
-        O restante do artigo — inclusive tudo o que você precisa saber sobre
-        quando procurar ajuda — está aberto e continua abaixo. Este trecho traz
-        o detalhe extra, e abre com a conta gratuita.
+        O resto do artigo, inclusive quando procurar atendimento, está aberto e
+        continua abaixo.
       </p>
       <Link href="/minha-conta" className="btn-primary mt-5">
         Entrar ou criar conta
       </Link>
       <p className="mt-3 text-sm leading-relaxed text-faint">
-        A conta é gratuita, usa sua conta do Google e guarda apenas nome e
-        e-mail. Não dá acesso a nenhum dado clínico.
+        A conta é gratuita e entra pelo Google. Guarda seu nome, seu e-mail, as
+        aulas que você marcar e os seus pontos. Não dá acesso a dado de
+        atendimento.
       </p>
     </div>
   );
