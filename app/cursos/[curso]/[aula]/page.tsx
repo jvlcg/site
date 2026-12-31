@@ -266,7 +266,7 @@ export default async function AulaPage({ params }: Props) {
 
       <div className="relative mx-auto mt-16 max-w-7xl px-5 sm:px-8">
         <p className="max-w-3xl text-sm leading-relaxed text-faint">
-          Conteúdo educativo de {site.name} ({site.crm}). Não substitui consulta médica, não
+          Conteúdo educativo do {site.name} ({site.crm}). Não substitui consulta médica, não
           estabelece relação médico-paciente e não avalia caso individual. Em emergência, procure
           atendimento imediato ou ligue 192 (SAMU).
         </p>

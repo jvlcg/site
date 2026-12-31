@@ -101,7 +101,7 @@ O que cada mensagem consome, medido na base real deste site:
 Dá cerca de **US$ 0,003 por mensagem** — uma conversa de 6 mensagens sai por
 volta de **US$ 0,02**. Mil conversas por mês ficariam em torno de US$ 20.
 
-E isso é o teto: as 26 perguntas clicáveis do FAQ são respondidas na hora, do
+E isso é o teto: as perguntas clicáveis do FAQ são respondidas na hora, do
 próprio código, **sem chamar a IA**. Só a pergunta digitada em texto livre gera
 custo.
 
@@ -416,7 +416,7 @@ contar com os avisos como um canal a mais, não como o principal.
 Só o **endereço de entrega do aparelho** (gerado pelo Google, pela Apple ou pela
 Mozilla, conforme o navegador) e as chaves de criptografia. Sem nome, e-mail,
 telefone ou IP, e sem ligação com prontuário ou atendimento. Está declarado na
-Política de Privacidade, seção 4, com a base legal (consentimento) e a forma de
+Política de Privacidade, seção 6, com a base legal (consentimento) e a forma de
 cancelar. O conteúdo enviado é criptografado ponta a ponta: nem o serviço de push
 lê o texto do aviso.
 
@@ -427,8 +427,8 @@ o atendimento de ninguém** — isso é exigência ética, não preferência de 
 
 A página `/cadastro` recebe nome completo, e-mail, telefone, CPF, data de
 nascimento, cidade e como a pessoa conheceu o consultório. Fica **fora do menu
-do topo** de propósito: aparece no rodapé e num atalho flutuante acima do
-assistente de IA.
+do topo** de propósito: aparece no rodapé e, em tela larga, num atalho flutuante
+acima do assistente de IA.
 
 | Arquivo | Papel |
 | --- | --- |
@@ -487,8 +487,10 @@ de exclusão da LGPD.
 
 ### O que o texto da página pode e não pode dizer
 
-O cadastro é apresentado como **organização do atendimento** — canal digital
-direto, acompanhamento entre consultas, prioridade no retorno, avisos de agenda.
+O cadastro é apresentado como **o que ele é**: os dados prontos para a consulta
+e, para quem marcar a caixa, aviso de conteúdo novo. Ele não marca horário, e
+ninguém é avisado quando uma ficha chega. Por isso a página não promete contato,
+acompanhamento entre consultas nem prioridade no retorno.
 
 **Não** anuncia desconto, promoção, "condição especial" ou qualquer vantagem de
 preço. A Resolução CFM nº 2.336/2023 e o art. 58 do Código de Ética Médica vedam
@@ -500,8 +502,8 @@ publicitária no site.
 
 ## Som do site
 
-Retorno sonoro dos cliques, ligado pelo alto-falante no cabeçalho. **Não há
-música de fundo** — foi retirada a pedido; o site só emite som em resposta a uma
+Retorno sonoro dos cliques. Liga e desliga em "Som dos botões", no rodapé e no
+menu do celular. **Não há música de fundo** — foi retirada a pedido; o site só emite som em resposta a uma
 ação do visitante.
 
 | Momento | Som |
@@ -528,10 +530,9 @@ Cada som é uma nota de sino: além da fundamental, dois harmônicos discretos q
 decaem mais rápido, passando por um reverb curto. É esse conjunto que faz o
 ouvido reconhecer "sino" em vez de "bipe".
 
-**Começa desligado**, de propósito: som inesperado num site médico incomoda quem
-abre o link no trabalho, na sala de espera ou de madrugada. Quem liga uma vez tem
-a preferência guardada (`localStorage`) para as próximas visitas. Como todo som
-nasce de um clique, não há esbarrão com a trava de autoplay dos navegadores.
+**Começa ligado.** Como todo som nasce de um clique, não há esbarrão com a trava
+de autoplay dos navegadores. Quem desliga tem a escolha guardada (`localStorage`)
+e não ouve mais nada nas próximas visitas.
 
 ## Duas seções de conteúdo — não confundir
 
@@ -621,14 +622,14 @@ e WhatsApp Business.
 
 | Arquivo | Onde é usada |
 | --- | --- |
-| `dr-jaleco-classico.jpg` | Topo da home e Clínica Médica |
-| `dr-jaleco-braco.jpg` | Home, formação e pesquisa |
-| `dr-poltrona-pensativo.jpg` | Home, telemedicina |
-| `dr-casual-camisa.jpg` | Medicina Esportiva |
-| `dr-terno-punho.jpg` | Telemedicina |
-| `dr-jose-victor-jaleco-2.jpg` | Sobre, biografia |
-| `dr-jose-victor-perfil-sorriso.jpg` | Sobre, fim da página |
-| `dr-jose-victor-jaleco.jpg` | Autor dos artigos e Schema |
+| `dr-jaleco-de-lado.jpg` | Topo da home |
+| `dr-jaleco-no-braco.jpg` | Home, formação e pesquisa |
+| `dr-na-poltrona.jpg` | Topo de Sobre |
+| `dr-jaleco-de-frente.jpg` | Topo de Clínica Médica |
+| `dr-camisa-azul.jpg` | Topo de Medicina Esportiva |
+| `dr-bracos-cruzados.jpg` | Topo de Telemedicina |
+| `dr-assinatura.jpg` | Assinatura dos artigos |
+| `dr-jose-victor-jaleco.jpg` | Schema |
 | `clinica/` | Home e `/consultorio`, por `lib/gallery.ts` |
 | `artigos/` | Capas do blog, por `npm run capa` |
 

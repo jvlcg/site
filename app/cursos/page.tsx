@@ -134,7 +134,7 @@ export default function CursosPage() {
         <p className="mt-10 max-w-3xl text-sm leading-relaxed text-faint">
           Os vídeos não substituem consulta médica, não prescrevem tratamento e não avaliam caso
           individual. Em emergência, procure atendimento imediato ou ligue 192 (SAMU). Conteúdo de
-          responsabilidade de {site.name}, {site.crm}. Leia os{" "}
+          responsabilidade do {site.name}, {site.crm}. Leia os{" "}
           <Link href="/termos-dos-cursos" className="underline underline-offset-4">
             termos de uso dos cursos
           </Link>

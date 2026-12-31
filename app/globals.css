@@ -263,6 +263,10 @@ input[type="search"]::-webkit-search-cancel-button { filter: grayscale(1); }
 }
 .texto-erro { color: var(--erro); }
 
+/* O mapa do Google só existe claro. No tema escuro as cores são invertidas, e
+   o giro de matiz devolve o verde às praças e o vermelho ao marcador. */
+.dark .mapa { filter: invert(0.9) hue-rotate(180deg) brightness(0.95) contrast(0.9); }
+
 /* Bloco de convite no fim das páginas: verde da marca, igual nos dois temas. */
 .cta-campo { background: #0b5d47; color: #ffffff; }
 .cta-principal, .cta-secundario {

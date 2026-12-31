@@ -73,7 +73,7 @@ export const publications: Publication[] = [
   {
     title:
       "Estudo retrospectivo dos últimos 100 casos de bloqueio ecoguiado lombar para facetas e ramos mediais em uma clínica de referência na cidade de Goiânia-GO",
-    venue: "Revista Brasileira de Ultrassonografia (RBUS)",
+    venue: "Revista Brasileira de Ultrassonografia",
     year: 2021,
     details: "v. 29, p. 30",
     authors:

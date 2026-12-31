@@ -12,8 +12,15 @@ import { site } from "./site-config";
  * pessoa que perguntava o preço recebia o convite para marcar.
  */
 
-const EMERGENCIA =
-  /dor no peito|falta de ar|desmai|\bavc\b|derrame|sangrament|convuls|suicid|me matar|nao aguento mais viver|infarto|emergenc|socorro/;
+const EMERGENCIA = new RegExp(
+  [
+    "dor no peito|falta de ar|nao consigo respirar|infarto|desmai|convuls|sangrament|engasg",
+    "\\bavc\\b|derrame|boca torta|fala enrolada|perd(i|eu) a (forca|fala)|lado do corpo",
+    "suicid|me matar|(quero|vontade de|pensando em) morrer|(tirar|acabar com) (a )?minha vida",
+    "nao (aguento|quero) mais viver|me machucar|overdose|envenen|tomei (muit|vari|tod)",
+    "emergenc|socorro",
+  ].join("|")
+);
 
 const REGRAS: { quando: RegExp; resposta: string }[] = [
   {
@@ -31,6 +38,10 @@ const REGRAS: { quando: RegExp; resposta: string }[] = [
   {
     quando: /onde (fica|ele atende|atende|e o)|enderec|localiza|como chegar|\bmapa\b|estacionament|\bcidade\b/,
     resposta: `O consultório fica na ${site.address.clinic}, ${site.address.street}, ${site.address.cityLine}. A página do [consultório](/consultorio) tem fotos e mapa.`,
+  },
+  {
+    quando: /urgencia|urgente|plantao|pronto.?atendimento/,
+    resposta: `O consultório atende com hora marcada e não faz pronto atendimento. Se for urgente, procure o pronto-socorro mais próximo ou ligue **192 (SAMU)**.`,
   },
   {
     quando: /\blaudos?\b|relatorio|atestado/,

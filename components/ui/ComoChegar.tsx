@@ -26,13 +26,15 @@ export function ComoChegar({ titulo, children }: { titulo: string; children?: Re
         </>
       }
     >
-      <iframe
-        title={`Mapa da localização do consultório na ${clinic}, ${street}, ${city}`}
-        src={`https://www.google.com/maps?q=${site.geo.lat},${site.geo.lng}&z=17&output=embed`}
-        className="h-[360px] w-full rounded-xl border hairline lg:h-[420px]"
-        loading="lazy"
-        referrerPolicy="no-referrer-when-downgrade"
-      />
+      <div className="overflow-hidden rounded-xl border hairline">
+        <iframe
+          title={`Mapa da localização do consultório na ${clinic}, ${street}, ${city}`}
+          src={`https://www.google.com/maps?q=${site.geo.lat},${site.geo.lng}&z=17&output=embed`}
+          className="mapa block h-[360px] w-full lg:h-[420px]"
+          loading="lazy"
+          referrerPolicy="no-referrer-when-downgrade"
+        />
+      </div>
     </SecaoDupla>
   );
 }

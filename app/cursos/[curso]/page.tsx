@@ -173,7 +173,7 @@ export default async function CursoPage({ params }: Props) {
       <div className="mx-auto mt-16 max-w-7xl px-5 sm:px-8">
         <p className="max-w-3xl text-sm leading-relaxed text-faint">
           Conteúdo educativo, sem relação médico-paciente. Não substitui consulta, não prescreve
-          tratamento e não avalia caso individual. Responsabilidade de {site.name}, {site.crm}.
+          tratamento e não avalia caso individual. Responsabilidade do {site.name}, {site.crm}.
         </p>
       </div>
 

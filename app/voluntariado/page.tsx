@@ -65,7 +65,7 @@ export default function VoluntariadoPage() {
             .
           </p>
           <p>
-            Esta página registra atividades sociais e educativas de {site.name} (
+            Esta página registra atividades sociais e educativas do {site.name} (
             <span className="whitespace-nowrap">{site.crm}</span>). Ela não descreve tratamento nem
             resultado, e não substitui consulta. A formação e as publicações estão em{" "}
             <Link href="/sobre" className={LINK}>

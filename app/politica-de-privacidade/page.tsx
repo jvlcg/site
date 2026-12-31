@@ -30,7 +30,7 @@ const secoes: SecaoLegal[] = [
     titulo: "Quem somos",
     texto: (
       <p>
-        Este site pertence a {site.name}, médico, {site.crm}, com atendimento na{" "}
+        Este site pertence ao {site.name}, médico, {site.crm}, com atendimento na{" "}
         {site.address.clinic}, {site.address.street}, {site.address.cityLine}, e por
         telemedicina. Dúvidas e pedidos sobre dados pessoais podem ser enviados para{" "}
         <Email />.

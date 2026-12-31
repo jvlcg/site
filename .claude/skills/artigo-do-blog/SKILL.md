@@ -32,7 +32,7 @@ para acrescentar uma frase própria.
 
 ## Frontmatter
 
-`title`, `description` (até 160 caracteres), `date` ou, em artigo revisto,
+`title`, `description` (até 155 caracteres), `date` ou, em artigo revisto,
 `updated`; `category` (uma das de `scripts/categorias.mjs`), `tags`, `faq` com 4
 ou 5 perguntas e `referencias` com `texto` e `url`. Não use `image`: a capa fica
 em `content/capas.json`, e a imagem de compartilhamento é gerada no build.
@@ -49,8 +49,12 @@ resultado do Google.
 - **Artigo sobre doença não leva rosto reconhecível.** Use pessoa de costas ou
   de longe, mãos, objeto, comida: a foto não pode sugerir que alguém ali tem
   aquela doença.
-- Sem antes e depois, sem marca de remédio e sem folha de cannabis.
-- Não repita foto de outro artigo.
+- Sem antes e depois, sem marca de remédio e sem folha ou frasco de cannabis.
+  Artigo desse tema também não leva foto do consultório.
+- Não repita foto nem modelo de outro artigo.
+- Olhe os detalhes: crachá com nome, formulário em outro idioma, tela legível.
+  O Pixnio publica boa parte das fotos espelhada. Confira letreiro, relógio e
+  botão de camisa; se estiver virada, acrescente `--espelhar` ao comando.
 - Bancos que servem: Nappy (nappy.co), Pixnio (pixnio.com, que mistura imagem
   gerada por computador: descarte essas) e o do CDC (phil.cdc.gov). Os outros
   conhecidos recusam consulta automática. A lista fica em
@@ -101,7 +105,11 @@ fictício, o texto diz que é. A voz pessoal quem acrescenta é ele, na revisão
   Os que já existem na categoria "Cannabis medicinal" não devem ser mexidos até
   o médico decidir. Nos de outras categorias, tire a menção ao revisá-los.
 
-Todo artigo sobre sintoma diz quando procurar pronto-socorro ou o SAMU (192).
+Todo artigo sobre sintoma diz quando procurar pronto-socorro ou o SAMU (192),
+com essas palavras. "Procure um médico" não serve para sinal de emergência.
+
+Regra de receita, atestado e documento médico muda: confira na lei, na Anvisa ou
+no CFM antes de repetir um prazo.
 
 ## Rever artigo antigo
 

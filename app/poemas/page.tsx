@@ -80,7 +80,7 @@ export default function PoemasPage() {
           ))}
 
           <p className="border-t hairline pt-8 text-sm leading-relaxed text-faint">
-            Textos de {site.name}. Publicação pessoal, sem conteúdo médico. As análises foram
+            Textos do {site.name}. Publicação pessoal, sem conteúdo médico. As análises foram
             escritas para esta página.
           </p>
         </div>

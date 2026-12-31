@@ -108,7 +108,7 @@ export default async function PoemaPage({ params }: Props) {
           </nav>
 
           <p className="mt-10 border-t hairline pt-6 text-sm leading-relaxed text-faint">
-            Texto de {site.name}. Publicação pessoal, sem conteúdo médico e sem relação com a
+            Texto do {site.name}. Publicação pessoal, sem conteúdo médico e sem relação com a
             atividade clínica.
           </p>
         </div>

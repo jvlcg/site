@@ -110,7 +110,7 @@ Rode depois de mudanças visuais ou de conteúdo. Cada uma existe por causa de u
 defeito que passou:
 
 ```
-npm run verificar-links            links internos (3.700+)
+npm run verificar-links            links internos (7.500+)
 npm run verificar-fundos           um fundo próprio por página, desktop e 390px
 npm run verificar-categorias       classificação dos artigos
 npm run verificar-artigos          capa com crédito, fontes, regras do CFM e frase pronta
@@ -136,8 +136,8 @@ hierarquia, estados de foco, contraste, microcópia, ordem dos blocos na página
 Animar `width`, `height`, `top`, `box-shadow` ou `filter` força layout ou pintura
 a cada quadro — é o mesmo erro do `blur` do item 4, em outra roupa.
 
-**Movimento reduzido é honrado em treze arquivos.** `prefers-reduced-motion` não
-é enfeite de acessibilidade aqui, é parte do contrato. Animação nova respeita.
+**Movimento reduzido é honrado em tudo o que se mexe.** `prefers-reduced-motion`
+não é enfeite de acessibilidade aqui, é parte do contrato. Animação nova respeita.
 
 **O CLS está em 0,000 em todas as páginas.** Qualquer coisa que entre depois do
 primeiro quadro precisa de espaço reservado antes.
@@ -148,16 +148,17 @@ no desktop, e entre 0,66 s e 1,63 s no celular com CPU 4× mais lenta. Essa folg
 gastando.
 
 **`lib/fundos.ts` é o chão de todo mundo.** Decide o fundo de cada página: 21
-variações e 6 desenhos, distribuídos por ângulo áureo (137,5°) para que páginas
-vizinhas no menu não fiquem parecidas. É também o que aparece enquanto a cena 3D
-não montou. Estender é bem-vindo; qualquer mudança aqui passa no
-`npm run verificar-fundos`.
+variações e 6 desenhos, um lugar reservado para cada item do menu, para que
+páginas vizinhas não fiquem parecidas. É também o que aparece enquanto a cena 3D
+não montou. A mancha principal fica sempre do lado oposto ao texto, entre o topo
+e a direita: atrás do parágrafo de abertura ela parecia sujeira. Estender é
+bem-vindo; qualquer mudança aqui passa no `npm run verificar-fundos`.
 
 **O visual foi simplificado de propósito (dez/2026).** O médico pediu para tirar
 o "ar de site feito por IA". Não reponha, por mais que pareça melhoria:
 
-- rótulo pequeno em caixa-alta espaçada acima de cada título (só o `PageHero`
-  tem rótulo, em texto comum)
+- rótulo pequeno acima do título, em qualquer lugar
+- frase de efeito no lugar do título: o `h1` diz o que a página é
 - palavra do título em degradê ou em outra cor
 - vidro fosco, brilho, inclinação no mouse, canto muito redondo, seta em botão
 - número gigante atrás do texto, selo flutuando sobre foto, ícone em todo cartão
@@ -172,14 +173,39 @@ As classes das fontes ficam no `<html>`: no `<body>`, elas não funcionam.
 
 **Uma grade só.** O médico pediu o site organizado e simétrico. Toda seção usa
 a margem do topo da página (`mx-auto max-w-7xl px-5 sm:px-8`), alinhada à
-esquerda; texto corrido ganha `max-w-3xl` lá dentro, sem recentralizar. O resto
-sai destas peças, e não de uma nova por página:
+esquerda; texto corrido ganha `max-w-3xl` lá dentro, sem recentralizar. A única
+exceção é a leitura: artigo e poema têm coluna própria, centrada. O resto sai
+destas peças, e não de uma nova por página:
 
+- `PageHero`: topo da página, com a trilha e a foto
 - `SecaoDupla`: título à esquerda, conteúdo à direita
-- `ListaDeFios`: itens do mesmo peso, separados por fios
-- `.botoes`: dois botões juntos, da mesma largura no celular
-- `mt-28` entre seções, e no máximo uma faixa de cor (`--faixa`) por página
+- `SectionHeading`: título de seção de largura inteira
+- `ListaDeFios.tsx`: itens do mesmo peso separados por fios, com margem de ano
+  (`ListaComMargem`) ou sem texto (`ListaSimples`); `TITULO_DE_ITEM` é o tamanho
+  de todo título dentro de seção
+- `CtaSection`, `ComoChegar`, `TextoLegal`, `Versos`: agendar, endereço com
+  mapa, política e termos, poema
+- `SemPartir`: título com "check-up" não quebra no hífen
+- `.btn-primary`, `.btn-ghost`, `.btn-menor`, `.botoes` e `.campo`: botão,
+  botão pequeno, dois botões juntos e campo de formulário
+- `mt-28` entre seções (`className=""` na primeira depois do `PageHero`), e no
+  máximo uma faixa de cor (`--faixa`) por página
 - título em `font-medium`; nenhum texto abaixo de 0,8 rem
+
+O botão de marcar consulta tem um nome só, "Agendar consulta" (no topo,
+"Agendar"), e leva à secretaria.
+
+**O menu do topo cabe por pouco.** Aparece inteiro de 1280 px para cima. Item
+novo, ou rótulo maior, pede medida em 1280 e em 1536 com alguém de nome comprido
+conectado e com a fonte reserva.
+
+**Os dois personagens ficam.** O médico quer os dois em toda página. Falam um de
+cada vez, calam com o menu ou o assistente aberto, saem da frente da galeria e
+não prometem o que o consultório não faz.
+
+**Política de privacidade e termos descrevem o código.** Mudou o que o site
+guarda, envia ou para quem, mude a página no mesmo commit. As duas já afirmaram
+coisas que o site não fazia.
 
 **Fotos da clínica não são cortadas.** Medidas reais em `lib/gallery.ts`, e
 `Triptico` ou `PhotoGallery` para mostrar. Três delas passaram meses gravadas de
