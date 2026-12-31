@@ -398,6 +398,11 @@ html[data-galeria="visivel"] .mascotes {
   transform: scaleX(var(--fundo-espelho, 1));
   /* Presente, mas em segundo plano: a cor vem da foto e do texto. */
   opacity: 0.5;
+  /*
+    O verde da mancha é o da marca clareado com o turquesa. O verde puro, que é
+    escuro, dissolvido no branco ficava cinza e parecia sujeira na tela.
+  */
+  --mancha: color-mix(in oklab, var(--accent), var(--color-teal-flow) 45%);
 }
 /*
   UMA camada, e sem `filter: blur()`.
@@ -441,7 +446,7 @@ html[data-galeria="visivel"] .mascotes {
     sendo o `transform`.
   */
   background:
-    radial-gradient(var(--fundo-r1, 38%) var(--fundo-r1v, 42%) at var(--fundo-g1x, 18%) var(--fundo-g1y, 30%), color-mix(in oklab, var(--accent) var(--fundo-f1, 34%), transparent), transparent 72%),
+    radial-gradient(var(--fundo-r1, 38%) var(--fundo-r1v, 42%) at var(--fundo-g1x, 18%) var(--fundo-g1y, 30%), color-mix(in oklab, var(--mancha) var(--fundo-f1, 34%), transparent), transparent 72%),
     radial-gradient(var(--fundo-r2, 34%) var(--fundo-r2v, 38%) at var(--fundo-g2x, 76%) var(--fundo-g2y, 22%), color-mix(in oklab, var(--color-teal-flow) var(--fundo-f2, 30%), transparent), transparent 70%),
     radial-gradient(var(--fundo-r3, 40%) var(--fundo-r3v, 36%) at var(--fundo-g3x, 62%) var(--fundo-g3y, 78%), color-mix(in oklab, var(--color-gold) var(--fundo-f3, 22%), transparent), transparent 74%);
   will-change: transform;
@@ -1222,33 +1227,32 @@ html[data-galeria="visivel"] .mascotes {
 }
 
 /*
-  leque: varredura cônica girando, como um radar muito lento.
+  leque: faixas largas de luz que entram pelo canto de cima e balançam devagar.
 
-  A primeira e a última parada são transparentes de propósito. Com cor no
-  início, o degradê terminava em nada e recomeçava em cor no mesmo raio, e o
-  topo do blog mostrava uma linha vertical dura no meio da tela.
+  As faixas nascem no canto da camada, que é maior que a tela, e o balanço é
+  curto: o ponto de onde elas saem nunca aparece. Ele já ficou à vista, no meio
+  do topo do blog, e parecia um defeito de impressão. Toda cor começa e termina
+  em transparente, para não haver linha dura entre uma faixa e outra.
 */
 .aurora[data-desenho="leque"]::before {
   background:
-    conic-gradient(
-      from 0deg at var(--fundo-g1x, 50%) var(--fundo-g1y, 40%),
-      transparent,
-      color-mix(in oklab, var(--accent) 16%, transparent) 13%,
-      transparent 29%,
-      color-mix(in oklab, var(--color-teal-flow) 13%, transparent) 50%,
-      transparent 70%,
-      color-mix(in oklab, var(--color-gold) 12%, transparent) 86%,
-      transparent
+    repeating-conic-gradient(
+      from var(--fundo-giro, 0deg) at 100% 0%,
+      transparent 0deg,
+      color-mix(in oklab, var(--mancha) 20%, transparent) 9deg,
+      transparent 18deg,
+      color-mix(in oklab, var(--color-gold) 18%, transparent) 27deg,
+      transparent 36deg
     );
 }
 @keyframes desenho-leque {
-  from { transform: rotate(0deg) scale(1.5); }
-  to   { transform: rotate(360deg) scale(1.5); }
+  from { transform: rotate(-9deg) scale(1.5); }
+  to   { transform: rotate(9deg) scale(1.5); }
 }
 .aurora[data-desenho="leque"]::before {
   animation-name: desenho-leque !important;
-  animation-timing-function: linear !important;
-  animation-direction: normal !important;
+  animation-timing-function: ease-in-out !important;
+  animation-direction: alternate !important;
 }
 
 /* ondas: bandas horizontais que sobem, como respiração registrada em papel */
@@ -1260,7 +1264,7 @@ html[data-galeria="visivel"] .mascotes {
       transparent 1px 64px
     ),
     radial-gradient(70% 50% at var(--fundo-g1x, 40%) var(--fundo-g1y, 30%),
-      color-mix(in oklab, var(--accent) var(--fundo-f1, 26%), transparent), transparent 74%);
+      color-mix(in oklab, var(--mancha) var(--fundo-f1, 26%), transparent), transparent 74%);
 }
 @keyframes desenho-ondas {
   from { transform: translate3d(0, 4%, 0) scaleY(1); }

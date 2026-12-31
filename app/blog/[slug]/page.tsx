@@ -11,6 +11,7 @@ import { Reacoes } from "@/components/blog/Reacoes";
 import { Trilha } from "@/components/ui/PageHero";
 import { Reveal } from "@/components/ui/Reveal";
 import { ReadingProgress } from "@/components/ui/ReadingProgress";
+import { SemPartir } from "@/components/ui/SemPartir";
 import { FaqAccordion } from "@/components/ui/FaqAccordion";
 import { CtaSection } from "@/components/ui/CtaSection";
 import { Notificacoes } from "@/components/ui/Notificacoes";
@@ -69,6 +70,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
+/** Separa os dados da assinatura. No celular cada um tem a sua linha, e o ponto sobraria no começo dela. */
+const Ponto = () => <span className="hidden sm:inline"> · </span>;
+
 export default async function ArtigoPage({ params }: Props) {
   const { slug } = await params;
   const article = getArticle(slug);
@@ -90,23 +94,27 @@ export default async function ArtigoPage({ params }: Props) {
             ]}
           />
           <Reveal imediato as="h1" delay={70} className="display-apple text-[2.2rem] sm:text-[2.8rem]">
-            {article.title}
+            <SemPartir>{article.title}</SemPartir>
           </Reveal>
           <Reveal imediato as="p" delay={150} className="mt-5 text-lg leading-relaxed text-muted">
             {article.description}
           </Reveal>
           <Reveal imediato delay={200} className="mt-7 space-y-1 border-y hairline py-4 text-sm text-faint">
             <p>
-              Por <strong className="font-semibold text-[var(--fg)]">{site.name}</strong> ·{" "}
-              <span className="whitespace-nowrap">{site.crm}</span>
+              Por <strong className="font-semibold text-[var(--fg)]">{site.name}</strong>
+              <Ponto />
+              <span className="block sm:inline">{site.crm}</span>
             </p>
             <p>
               Publicado em {dataPorExtenso(article.date)}
               {article.updated && article.updated !== article.date && (
-                <> · Atualizado em {dataPorExtenso(article.updated)}</>
+                <>
+                  <Ponto />
+                  <span className="block sm:inline">Atualizado em {dataPorExtenso(article.updated)}</span>
+                </>
               )}
-              {" · "}
-              <span className="whitespace-nowrap">{article.readingMinutes} min de leitura</span>
+              <Ponto />
+              <span className="block sm:inline">{article.readingMinutes} min de leitura</span>
             </p>
           </Reveal>
 

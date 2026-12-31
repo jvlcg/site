@@ -102,9 +102,8 @@ function embaralhar(semente: string) {
  * queixa que originou este trabalho. Com dezessete páginas e três cores, a
  * chance de duas caírem perto é alta.
  *
- * Estar nesta lista faz a página receber um lugar **reservado** no círculo: a
- * mancha principal nasce num ângulo próprio e a cor dominante gira a cada
- * página.
+ * Estar nesta lista faz a página receber um lugar **reservado**: a mancha
+ * principal nasce num ângulo próprio e a cor dominante gira a cada página.
  *
  * Artigo, poema e aula continuam no sorteio: são dezenas, ninguém os compara
  * lado a lado, e o que importa ali é não repetir o vizinho de leitura.
@@ -193,62 +192,58 @@ export function variacaoDoFundo(semente: string): VariacaoDeFundo {
 /**
  * A variação de uma página de menu — repartida, não sorteada.
  *
- * ## Ângulo áureo, e não fatias iguais
+ * ## Longe do texto
  *
- * A primeira versão punha a página `i` no ângulo `i/total` de uma volta, e eu
- * escrevi no comentário que assim "páginas vizinhas no menu ficam em lados
- * opostos". Era falso: índices consecutivos recebem ângulos consecutivos, que
- * são os mais **parecidos**. E os onze itens do menu são justamente índices
- * seguidos — "Sobre" e "Cannabis" saíam com a mancha a seis pontos de
- * distância, o que ninguém distingue.
+ * O texto de abertura fica sempre à esquerda. A mancha principal, então, nasce
+ * num arco que vai do alto ao lado direito, e nunca atrás do parágrafo: ela já
+ * deu a volta inteira, e em `/contato` caía bem em cima dele, com cara de
+ * sujeira na tela.
  *
- * O ângulo áureo (137,5°) resolve os dois lados de uma vez: cada passo dá
- * quase três oitavos de volta, então vizinhos caem longe, e mesmo assim o
- * conjunto todo se espalha sem deixar buracos. É o mesmo arranjo das sementes
- * de um girassol, pelo mesmo motivo.
+ * ## Razão áurea, e não fatias iguais
  *
- * Medido depois: o par mais parecido entre os onze do menu ficou a oito pontos
- * de distância, e não são vizinhos na navegação.
+ * Dividir o arco em fatias iguais daria posições vizinhas a páginas vizinhas no
+ * menu, que são justamente as que se comparam. Com o passo de 0,618 cada página
+ * cai longe da anterior e o conjunto se espalha sem deixar buraco.
  *
- * O raio também varia, para as manchas não ficarem todas no mesmo anel. A cor
- * dominante gira de três em três — as três continuam sendo as da marca, muda a
- * proporção.
+ * ## A mancha principal é a que o desenho mostra
+ *
+ * Só a névoa mostra as três manchas; os outros desenhos mostram uma. É essa que
+ * recebe o lugar no arco, o tamanho maior e a força. Antes a força girava de
+ * três em três sem olhar o desenho, e metade das páginas ficava com o fundo
+ * quase invisível enquanto a vizinha ficava carregada.
  */
 function distribuida(
   i: number,
   entre: (min: number, max: number) => number
 ): VariacaoDeFundo {
-  const AUREO = 2.399963; /* 137,5° em radianos */
-  const volta = i * AUREO;
+  const principal = MANCHA_DO_DESENHO[desenhoDaPagina(i)];
+
+  /* de -100° (alto) a 40° (direita, um pouco abaixo); a home fica em 0°, à direita */
+  const passo = (100 / 140 + i * 0.618034) % 1;
+  const volta = ((-100 + passo * 140) * Math.PI) / 180;
+
+  /* nas páginas espelhadas a camada é virada, e a posição vira junto para dar no mesmo lado */
+  const espelhada = i % 2 === 1;
 
   /* o raio passeia entre 24% e 36%: mais que isso e a mancha sai pela borda */
   const raio = 24 + ((i * 7) % 13);
 
-  const x = Math.round(50 + Math.cos(volta) * raio);
-  const y = Math.round(40 + Math.sin(volta) * raio * 0.8);
+  /** Centro, largura, altura e força da mancha `n`; as outras duas seguem a principal, defasadas. */
+  const mancha = (n: number) => {
+    const depois = (n - principal + 3) % 3;
+    const angulo = volta + depois * 2.1;
+    const x = 50 + Math.cos(angulo) * (raio - depois * 2);
+    const y = [40, 34, 60][depois] + Math.sin(angulo) * (raio - depois * 2) * 0.8;
+    const forca = depois === 0 ? 32 : depois === 1 ? 18 : 12;
 
-  /* as outras duas seguem a principal, defasadas — a composição gira junto */
-  const x2 = Math.round(50 + Math.cos(volta + 2.1) * (raio - 2));
-  const y2 = Math.round(34 + Math.sin(volta + 2.1) * (raio - 6));
-  const x3 = Math.round(50 + Math.cos(volta + 4.2) * (raio - 4));
-  const y3 = Math.round(60 + Math.sin(volta + 4.2) * (raio - 4));
-
-  /*
-    Qual das três cores manda nesta página.
-
-    O dourado precisa de mais força que as outras duas. Não é capricho: sobre
-    o branco do tema claro ele rende muito menos que o esmeralda — capturei
-    a antiga página de cannabis medicinal (removida depois), que caiu com
-    dourado dominante, e ela saía lavada ao lado das vizinhas. Mesma
-    porcentagem, metade da presença.
-
-    As três já foram um quarto mais fortes (46 e 64 na dominante). Em telas
-    grandes a mancha caía atrás do parágrafo de abertura e brigava com ele.
-  */
-  const dominante = i % 3;
-  const forca = (n: number) => {
-    if (n !== dominante) return n === (dominante + 1) % 3 ? 20 : 12;
-    return n === 2 ? 50 : 36;
+    return {
+      [`--fundo-g${n + 1}x`]: `${Math.round(espelhada ? 100 - x : x)}%`,
+      [`--fundo-g${n + 1}y`]: `${Math.round(y)}%`,
+      [`--fundo-r${n + 1}`]: `${depois === 0 ? 52 : 32}%`,
+      [`--fundo-r${n + 1}v`]: `${depois === 0 ? 50 : 32}%`,
+      /* o dourado rende metade do que rendem os verdes sobre o branco */
+      [`--fundo-f${n + 1}`]: `${n === 2 ? Math.round(forca * 1.4) : forca}%`,
+    };
   };
 
   const duracao = Math.round(entre(11, 22));
@@ -256,26 +251,12 @@ function distribuida(
   return {
     "--fundo-dur": `${duracao}s`,
     "--fundo-fase": `-${Math.round(entre(0, duracao))}s`,
-    "--fundo-espelho": i % 2 === 0 ? "1" : "-1",
-
-    "--fundo-g1x": `${x}%`,
-    "--fundo-g1y": `${y}%`,
-    "--fundo-g2x": `${x2}%`,
-    "--fundo-g2y": `${y2}%`,
-    "--fundo-g3x": `${x3}%`,
-    "--fundo-g3y": `${y3}%`,
-
-    /* a dominante também é a maior: cor e tamanho apontam para o mesmo lado */
-    "--fundo-r1": `${dominante === 0 ? 52 : 32}%`,
-    "--fundo-r1v": `${dominante === 0 ? 50 : 34}%`,
-    "--fundo-r2": `${dominante === 1 ? 50 : 30}%`,
-    "--fundo-r2v": `${dominante === 1 ? 48 : 32}%`,
-    "--fundo-r3": `${dominante === 2 ? 54 : 34}%`,
-    "--fundo-r3v": `${dominante === 2 ? 46 : 30}%`,
-
-    "--fundo-f1": `${forca(0)}%`,
-    "--fundo-f2": `${forca(1)}%`,
-    "--fundo-f3": `${forca(2)}%`,
+    "--fundo-espelho": espelhada ? "-1" : "1",
+    /* de que ângulo saem as faixas de luz do `leque` */
+    "--fundo-giro": `${(i * 17) % 36}deg`,
+    ...mancha(0),
+    ...mancha(1),
+    ...mancha(2),
   };
 }
 
@@ -308,9 +289,21 @@ const DESENHOS = ["nevoa", "aneis", "pontos", "faixas", "leque", "ondas"] as con
 
 export type DesenhoDeFundo = (typeof DESENHOS)[number];
 
+/** Qual das três manchas (verde, turquesa, dourada) cada desenho põe na tela. Ver `globals.css`. */
+const MANCHA_DO_DESENHO: Record<DesenhoDeFundo, 0 | 1 | 2> = {
+  nevoa: 0,
+  ondas: 0,
+  leque: 0,
+  aneis: 1,
+  pontos: 1,
+  faixas: 2,
+};
+
+const desenhoDaPagina = (ordem: number): DesenhoDeFundo => DESENHOS[(ordem * 5) % DESENHOS.length];
+
 export function desenhoDoFundo(semente: string): DesenhoDeFundo {
   const ordem = PAGINAS_DISTRIBUIDAS.indexOf(semente);
-  if (ordem >= 0) return DESENHOS[(ordem * 5) % DESENHOS.length];
+  if (ordem >= 0) return desenhoDaPagina(ordem);
 
   /*
     Artigo, poema e aula ficam na névoa, sempre.

@@ -235,7 +235,14 @@ export default function HomePage() {
             </Link>
           </div>
         </div>
-        <Triptico className="mt-10" fotos={[fotoDa("recepcao-clinica"), fotoDa("fachada"), fotoDa("sala-de-atendimento")]} />
+        <Triptico
+          className="mt-10"
+          fotos={[
+            { ...fotoDa("recepcao-clinica"), caption: "Sala de espera" },
+            fotoDa("fachada"),
+            fotoDa("sala-de-atendimento"),
+          ]}
+        />
       </section>
 
       {/* ---------- PROVA SOCIAL ---------- */}

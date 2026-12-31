@@ -3,6 +3,7 @@ import Link from "next/link";
 import { TITULO_DE_ITEM } from "@/components/ui/ListaDeFios";
 import { PageHero } from "@/components/ui/PageHero";
 import { SecaoDupla } from "@/components/ui/SecaoDupla";
+import { SemPartir } from "@/components/ui/SemPartir";
 import { artigosPorAssunto } from "@/lib/articles";
 import { JsonLd, breadcrumbSchema } from "@/lib/schema";
 import { GRUPOS_DE_PAGINAS } from "@/content/paginas";
@@ -60,7 +61,7 @@ export default function MapaDoSitePage() {
                 {artigos.map((a) => (
                   <li key={a.slug} className="border-t hairline">
                     <Link href={`/blog/${a.slug}`} className={`block py-2.5 leading-snug ${LINK}`}>
-                      {a.title}
+                      <SemPartir>{a.title}</SemPartir>
                     </Link>
                   </li>
                 ))}

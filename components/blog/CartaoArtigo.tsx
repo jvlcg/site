@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { Article } from "@/lib/articles";
+import { SemPartir } from "@/components/ui/SemPartir";
 import { dataPorExtenso } from "@/lib/datas";
 
 type Props = {
@@ -65,7 +66,7 @@ export function CartaoArtigo({ artigo, sizes, titulo: Titulo = "h2", formato = "
             href={`/blog/${artigo.slug}`}
             className="underline-offset-4 after:absolute after:inset-0 group-hover:underline"
           >
-            {artigo.title}
+            <SemPartir>{artigo.title}</SemPartir>
           </Link>
         </Titulo>
         <p
