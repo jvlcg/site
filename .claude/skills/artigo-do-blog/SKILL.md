@@ -15,7 +15,8 @@ pior do que não publicar. Leia também o item 1 do `AGENTS.md`.
    aquele em vez de criar outro.
 2. Procure as fontes **antes** de escrever: diretriz brasileira da sociedade da
    área, Ministério da Saúde ou CFM; depois revisões e ensaios grandes no
-   PubMed. De 3 a 6 por artigo.
+   PubMed. De 3 a 6 por artigo; mais do que isso, só se cada uma sustenta um
+   trecho próprio.
 3. Abra cada fonte e confirme título, autores, ano, DOI e **cada número** que
    vai para o texto. O que não deu para confirmar não entra. Nunca cite de
    memória e nunca invente referência.
