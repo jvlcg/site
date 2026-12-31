@@ -18,6 +18,10 @@
  * - **Teto de 3 avisos por rodada**, mesmo que tenham entrado mais artigos.
  * - **Aparelho que não existe mais é removido da lista** (o serviço de push
  *   responde 404 ou 410 quando a pessoa desinstalou ou limpou o navegador).
+ * - **O aviso só sai depois que a página existe.** Este robô e a montagem do
+ *   site na Vercel começam no mesmo push, e o robô terminava primeiro: em
+ *   31/12/2026, 75 segundos antes. Quem tocasse no aviso nesse intervalo caía
+ *   em "Esta página não existe".
  *
  * Nada aqui menciona paciente, atendimento ou dado clínico: os avisos são
  * sobre conteúdo publicado, e só.
@@ -37,6 +41,13 @@ const ESTADO = path.join(RAIZ, "content/notificados.json");
 
 /** Teto de avisos por execução. */
 const MAX_POR_RODADA = 3;
+
+/**
+ * Quanto esperar as páginas entrarem no ar, somando todos os artigos da rodada.
+ * Tem de caber, com folga para o envio, nos dez minutos do fluxo no GitHub.
+ */
+const ESPERA_MAXIMA = 6 * 60 * 1000;
+const INTERVALO = 10 * 1000;
 
 function argumento(nome) {
   const i = process.argv.indexOf(`--${nome}`);
@@ -89,6 +100,20 @@ async function lerArtigos() {
 }
 
 const SITE = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://drjosevictor.com").replace(/\/+$/, "");
+
+/** Devolve `true` quando o endereço responde, ou `false` se o prazo acabar antes. */
+async function esperarNoAr(endereco, limite) {
+  for (;;) {
+    try {
+      const r = await fetch(endereco, { method: "HEAD", signal: AbortSignal.timeout(10_000) });
+      if (r.ok) return true;
+    } catch {
+      // rede instável ou site ocupado: tenta de novo até o prazo
+    }
+    if (Date.now() + INTERVALO > limite) return false;
+    await new Promise((pronto) => setTimeout(pronto, INTERVALO));
+  }
+}
 
 /**
  * Manda o aviso por e-mail para quem pediu no cadastro.
@@ -212,6 +237,7 @@ if (tituloAvulso) {
     process.exit(0);
   }
 
+  const limite = Date.now() + ESPERA_MAXIMA;
   for (const artigo of novos) {
     const aviso = {
       titulo: "Novo artigo no blog",
@@ -219,6 +245,11 @@ if (tituloAvulso) {
       url: `/blog/${artigo.slug}`,
       tag: `artigo-${artigo.slug}`,
     };
+    if (!(await esperarNoAr(`${SITE}${aviso.url}`, limite))) {
+      // sem marcar como avisado: a próxima rodada tenta de novo
+      console.log(`"${artigo.title}" ainda não está no ar. O aviso fica para a próxima rodada.`);
+      continue;
+    }
     await enviar(aviso);
     await enviarPorEmail(aviso);
     avisados.add(artigo.slug);
