@@ -21,7 +21,7 @@ import { dataPorExtenso } from "@/lib/datas";
 import remarkGfm from "remark-gfm";
 import { rehypeLinksInternos } from "@/lib/rehype-auto-link";
 import { JsonLd, articleSchema, breadcrumbSchema, faqSchema } from "@/lib/schema";
-import { site } from "@/lib/site-config";
+import { site, ogBase } from "@/lib/site-config";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -41,6 +41,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     description: article.description,
     alternates: { canonical: `/blog/${slug}` },
     openGraph: {
+      ...ogBase,
       type: "article",
       title: article.title,
       description: article.description,

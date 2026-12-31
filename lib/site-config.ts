@@ -199,3 +199,6 @@ export const navLinks = [
   { href: "/perguntas-frequentes", label: "Perguntas frequentes" },
   { href: "/contato", label: "Contato" },
 ] as const;
+
+/** O que todo link compartilhado leva, além do título e da imagem da página. */
+export const ogBase = { siteName: site.shortName, locale: "pt_BR" };

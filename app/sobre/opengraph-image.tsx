@@ -1,14 +1,13 @@
-import { imagemOg, TAMANHO_OG } from "@/lib/og";
+import { cartaoDePagina, TAMANHO_OG, TIPO_OG } from "@/lib/og";
 
-export const alt = "Formação, pesquisa e método — Dr. José Victor";
+export const alt = "Quem é o Dr. José Victor Lisboa Cardoso Gomes, CRM-GO 38508";
 export const size = TAMANHO_OG;
-export const contentType = "image/png";
+export const contentType = TIPO_OG;
 
-/* Ver `lib/og.tsx`: uma imagem por página, gerada do mesmo dado do site. */
 export default function Og() {
-  return imagemOg({
-    eyebrow: "Sobre o médico",
-    titulo: "Formação, pesquisa e método",
-    linha: "PUC-GO Magna Cum Laude · publicações em dor e intervenção guiada por imagem",
+  return cartaoDePagina({
+    titulo: "Quem é o Dr. José Victor",
+    linha: "Médico pela PUC Goiás, com pesquisa publicada em dor, intervenção guiada por imagem e trauma.",
+    retrato: "/images/dr-na-poltrona.jpg",
   });
 }

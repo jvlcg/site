@@ -21,7 +21,7 @@ import {
   textoDoAcesso,
 } from "@/lib/cursos";
 import { JsonLd, breadcrumbSchema } from "@/lib/schema";
-import { site, whatsappDireto } from "@/lib/site-config";
+import { site, whatsappDireto, ogBase } from "@/lib/site-config";
 
 type Props = { params: Promise<{ curso: string; aula: string }> };
 
@@ -52,6 +52,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       ser mandada no WhatsApp, mais que a página do curso.
     */
     openGraph: {
+      ...ogBase,
       title: aula.titulo,
       description: descricao,
       ...(capaLocal

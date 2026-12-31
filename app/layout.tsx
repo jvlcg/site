@@ -13,7 +13,7 @@ import { ExtrasAdiados } from "@/components/layout/ExtrasAdiados";
 import { GoogleAnalytics } from "@/components/analytics/GoogleAnalytics";
 import { ConsentimentoCookies } from "@/components/ui/ConsentimentoCookies";
 import { JsonLd, physicianSchema, websiteSchema, medicalClinicSchema } from "@/lib/schema";
-import { site } from "@/lib/site-config";
+import { site, ogBase } from "@/lib/site-config";
 import "./globals.css";
 
 /*
@@ -59,19 +59,13 @@ export const metadata: Metadata = {
   authors: [{ name: site.name, url: site.url }],
   creator: site.name,
   alternates: { canonical: "/" },
-  openGraph: {
-    type: "website",
-    locale: "pt_BR",
-    url: site.url,
-    siteName: site.shortName,
-    title: `${site.shortName} — Clínica Médica e Medicina Esportiva`,
-    description: site.description,
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: `${site.shortName} — Clínica Médica e Medicina Esportiva`,
-    description: site.description,
-  },
+  /*
+    Sem título, descrição nem endereço: o Next preenche com os de cada página.
+    Escritos aqui, eles valiam para todas, e o link de Telemedicina chegava ao
+    WhatsApp com o título da home.
+  */
+  openGraph: { type: "website", ...ogBase },
+  twitter: { card: "summary_large_image" },
   robots: {
     index: true,
     follow: true,

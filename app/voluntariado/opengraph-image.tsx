@@ -1,14 +1,12 @@
-import { imagemOg, TAMANHO_OG } from "@/lib/og";
+import { cartaoDePagina, TAMANHO_OG, TIPO_OG } from "@/lib/og";
 
-export const alt = "Medicina fora do consultório — Dr. José Victor";
+export const alt = "Projetos voluntários do Dr. José Victor, CRM-GO 38508";
 export const size = TAMANHO_OG;
-export const contentType = "image/png";
+export const contentType = TIPO_OG;
 
-/* Ver `lib/og.tsx`: uma imagem por página, gerada do mesmo dado do site. */
 export default function Og() {
-  return imagemOg({
-    eyebrow: "Projetos voluntários",
-    titulo: "Medicina fora do consultório",
-    linha: "Ações e projetos sociais de que o Dr. José Victor participa",
+  return cartaoDePagina({
+    titulo: "Projetos voluntários",
+    linha: "O trabalho comunitário já realizado e as iniciativas que ainda vão começar.",
   });
 }

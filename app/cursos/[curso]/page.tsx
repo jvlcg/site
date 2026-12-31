@@ -22,7 +22,7 @@ import {
 /** Mesma razão do catálogo: a janela de lançamento precisa fechar sozinha. */
 export const revalidate = 3600;
 import { JsonLd, breadcrumbSchema } from "@/lib/schema";
-import { site, whatsappDireto } from "@/lib/site-config";
+import { site, whatsappDireto, ogBase } from "@/lib/site-config";
 
 type Props = { params: Promise<{ curso: string }> };
 
@@ -60,6 +60,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       relativo não significa nada fora do nosso domínio.
     */
     openGraph: {
+      ...ogBase,
       title: curso.titulo,
       description: curso.resumo,
       ...(capaLocal ? { images: [{ url: `${site.url}${capaLocal}`, width: 960, height: 540, alt: curso.titulo }] } : {}),

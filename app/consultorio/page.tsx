@@ -16,12 +16,6 @@ export const metadata: Metadata = {
   description:
     "O consultório na Clínica Fisiogyn, Rua 94, Setor Sul, Goiânia: fotos da estrutura, localização no mapa e como chegar. Particular e por telemedicina.",
   alternates: { canonical: "/consultorio" },
-  openGraph: {
-    title: "Consultório em Goiânia — Setor Sul | Dr. José Victor",
-    description:
-      "Fotos da estrutura, localização no mapa e como chegar ao consultório na Rua 94, Setor Sul, Goiânia.",
-    images: [{ url: "/images/clinica/fachada.jpg", width: 1600, height: 1067, alt: fachada.alt }],
-  },
 };
 
 const clinica = [

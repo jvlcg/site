@@ -1,14 +1,13 @@
-import { imagemOg, TAMANHO_OG } from "@/lib/og";
+import { cartaoDePagina, TAMANHO_OG, TIPO_OG } from "@/lib/og";
 
-export const alt = "Dúvidas respondidas — Dr. José Victor";
+export const alt = "Perguntas frequentes ao consultório do Dr. José Victor, CRM-GO 38508";
 export const size = TAMANHO_OG;
-export const contentType = "image/png";
+export const contentType = TIPO_OG;
 
-/* Ver `lib/og.tsx`: uma imagem por página, gerada do mesmo dado do site. */
 export default function Og() {
-  return imagemOg({
-    eyebrow: "Perguntas frequentes",
-    titulo: "Dúvidas respondidas",
-    linha: "O que costuma ser perguntado antes da primeira consulta",
+  return cartaoDePagina({
+    titulo: "Perguntas frequentes",
+    linha: "Agendamento, consultório, telemedicina e o que é atendido na consulta.",
+    retrato: "/images/clinica/recepcao-clinica.jpg",
   });
 }

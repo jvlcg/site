@@ -7,7 +7,7 @@ import { Reveal } from "@/components/ui/Reveal";
 import { Versos } from "@/components/ui/Versos";
 import { POEMAS_COM_ANALISE, getPoema, vizinhos } from "@/content/poemas";
 import { JsonLd, breadcrumbSchema } from "@/lib/schema";
-import { site } from "@/lib/site-config";
+import { site, ogBase } from "@/lib/site-config";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -41,6 +41,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     description: descricao,
     alternates: { canonical: `/poemas/${slug}` },
     openGraph: {
+      ...ogBase,
       type: "article",
       title: `${poema.titulo} — poema e análise`,
       description: descricao,

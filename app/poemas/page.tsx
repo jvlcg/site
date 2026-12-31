@@ -8,7 +8,7 @@ import { Reveal } from "@/components/ui/Reveal";
 import { Versos } from "@/components/ui/Versos";
 import { POEMAS } from "@/content/poemas";
 import { JsonLd, breadcrumbSchema } from "@/lib/schema";
-import { site } from "@/lib/site-config";
+import { site, ogBase } from "@/lib/site-config";
 
 export const metadata: Metadata = {
   title: "Poemas",
@@ -20,7 +20,7 @@ export const metadata: Metadata = {
    * local: esta página não disputa nada com o resto do site, e não deve
    * confundir quem procura consultório.
    */
-  openGraph: { title: "Poemas", description: "Escrita pessoal de José Victor." },
+  openGraph: { ...ogBase, title: "Poemas", description: "Escrita pessoal de José Victor." },
 };
 
 export default function PoemasPage() {
