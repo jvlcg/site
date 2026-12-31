@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { PageHero } from "@/components/ui/PageHero";
 import { SecaoDupla } from "@/components/ui/SecaoDupla";
-import { ListaComMargem } from "@/components/ui/ListaDeFios";
+import { ListaDeFios } from "@/components/ui/ListaDeFios";
 import { FormularioCadastro } from "@/components/ui/FormularioCadastro";
 import { Estetoscopio } from "@/components/ui/Estetoscopio";
 import { JsonLd, breadcrumbSchema } from "@/lib/schema";
@@ -15,17 +15,14 @@ export const metadata: Metadata = {
 
 /*
   Só o que o cadastro faz de fato. Já esteve escrito aqui que ele dava
-  "acompanhamento entre consultas" e que "quem responde é quem te atende": o
-  formulário não abre conversa nenhuma, e quem responde é a secretaria.
+  "acompanhamento entre consultas", "prioridade na agenda" e que "quem responde
+  é quem te atende": o formulário não abre conversa nenhuma, ninguém é avisado
+  quando ele chega, e quem responde é a secretaria.
 */
 const PARA_QUE_SERVE = [
   {
     title: "Dados conferidos",
     text: "Nome, contato e CPF ficam prontos para o prontuário e para o recibo. Na consulta, não é preciso repetir.",
-  },
-  {
-    title: "Prioridade na agenda",
-    text: "O pedido de horário de quem já tem cadastro é visto primeiro, porque os dados estão conferidos.",
   },
   {
     title: "Avisos do consultório",
@@ -86,7 +83,7 @@ export default function CadastroPage() {
       </section>
 
       <SecaoDupla titulo="Para que serve o cadastro">
-        <ListaComMargem numerada itens={PARA_QUE_SERVE} />
+        <ListaDeFios colunas={2} itens={PARA_QUE_SERVE} />
       </SecaoDupla>
 
       <JsonLd

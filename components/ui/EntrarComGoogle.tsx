@@ -134,6 +134,7 @@ export function EntrarComGoogle({ aoIdentificar, escuro, uso }: Props) {
     setFase("erro");
   }, []);
   const caixa = useRef<HTMLDivElement>(null);
+  const escolha = useRef<HTMLParagraphElement>(null);
   // guardado em ref, e não em state: o callback do Google é registrado uma vez
   // e não deve ser recriado a cada render do formulário
   const avisar = useRef(aoIdentificar);
@@ -249,6 +250,11 @@ export function EntrarComGoogle({ aoIdentificar, escuro, uso }: Props) {
     desenhar();
   }, [fase, scriptPronto, desenhar]);
 
+  // o botão que a pessoa apertou some; quem usa teclado continua daqui
+  useEffect(() => {
+    if (fase === "carregando") escolha.current?.focus({ preventScroll: true });
+  }, [fase]);
+
   /**
    * Desiste depois de 10 segundos.
    *
@@ -285,7 +291,7 @@ export function EntrarComGoogle({ aoIdentificar, escuro, uso }: Props) {
 
   if (fase === "erro") {
     return (
-      <div className="leading-relaxed text-muted">
+      <div role="alert" className="leading-relaxed text-muted">
         <p>
           {uso === "cadastro" ? (
             "O botão do Google não carregou. Preencha os campos abaixo: o cadastro é o mesmo."
@@ -349,9 +355,13 @@ export function EntrarComGoogle({ aoIdentificar, escuro, uso }: Props) {
     </div>
   ) : (
     <div>
-      <p className="font-display text-xl font-medium">Escolha a conta</p>
+      <p ref={escolha} tabIndex={-1} className="font-display text-xl font-medium outline-none">
+        Escolha a conta
+      </p>
       <div ref={caixa} className="mt-3 min-h-[44px]" />
-      {fase === "carregando" && <p className="text-sm text-faint">Carregando…</p>}
+      <p role="status" className="text-sm text-faint">
+        {fase === "carregando" ? "Carregando…" : ""}
+      </p>
     </div>
   );
 }

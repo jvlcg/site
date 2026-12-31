@@ -99,9 +99,9 @@ const secoes: SecaoLegal[] = [
       <>
         <p>
           O pagamento dá direito a <strong>assistir</strong> às aulas do curso
-          contratado, pela internet, pelo prazo informado na página do curso.
-          Não havendo prazo informado, o acesso é por{" "}
-          <strong>12 meses</strong> contados da liberação.
+          contratado, pela internet, pelo <strong>prazo informado na página
+          do curso</strong>, contado da liberação. Quando a página diz “acesso
+          vitalício”, ele não tem data para acabar.
         </p>
         <p>
           Alguns cursos liberam as aulas <strong>gradualmente</strong>, em

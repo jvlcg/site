@@ -43,6 +43,9 @@ import { Capa } from "./Capa";
 
 const CAPA_PADRAO = (id: string) => `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
 
+/** A capa some no clique, e quem usa teclado continua de dentro do vídeo. */
+const focar = (quadro: HTMLIFrameElement | null) => quadro?.focus({ preventScroll: true });
+
 type Props = {
   video: Video;
   titulo: string;
@@ -121,6 +124,7 @@ export function Player({ video, titulo, capa }: Props) {
       <>
       <div className="aspect-video w-full overflow-hidden rounded-xl border hairline bg-black">
         <iframe
+          ref={focar}
           /*
             `youtube-nocookie.com`: o YouTube só grava cookie de rastreamento
             depois do play, em vez de no carregamento. Combinado com a capa, o

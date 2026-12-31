@@ -6,8 +6,9 @@ import { NIVEIS } from "@/lib/niveis";
 /**
  * Painel de pontos, dentro da área restrita.
  *
- * Faz duas coisas: mostra quem tem quantos pontos, e permite lançar
- * **reconhecimento** — que é o evento que só uma pessoa pode confirmar.
+ * Mostra quem tem quantos pontos, apaga a conta de quem pedir para sair e
+ * permite lançar **reconhecimento** — que é o evento que só uma pessoa pode
+ * confirmar.
  *
  * Use-o quando alguém compartilhar seu conteúdo de verdade, quando um paciente
  * voltar para o retorno combinado, ou em qualquer situação que mereça o gesto e
@@ -78,6 +79,21 @@ export function PainelPontos() {
     } finally {
       setSalvando(false);
     }
+  }
+
+  async function apagar(conta: Conta) {
+    const pergunta = `Apagar definitivamente a conta de ${conta.email}? Saem os pontos, as aulas marcadas e o acesso aos cursos. A ficha de paciente, se houver, fica.`;
+    if (!confirm(pergunta)) return;
+    const r = await fetch("/api/pontos", {
+      method: "DELETE",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ email: conta.email }),
+    }).catch(() => null);
+    if (!r?.ok) {
+      alert("Não foi possível apagar tudo agora. Atualize a lista e tente de novo.");
+      return;
+    }
+    setContas((l) => l.filter((c) => c.email !== conta.email));
   }
 
   const filtradas = busca
@@ -158,8 +174,8 @@ export function PainelPontos() {
                 </div>
               </div>
               <p className="font-mono-tech mt-3 text-[0.88rem] text-faint">
-                código {c.codigo} · {indicacoes} indicação{indicacoes === 1 ? "" : "ões"} ·{" "}
-                {c.eventos.length} lançamento{c.eventos.length === 1 ? "" : "s"}
+                código {c.codigo} · {indicacoes} {indicacoes === 1 ? "indicação" : "indicações"} ·{" "}
+                {c.eventos.length} {c.eventos.length === 1 ? "lançamento" : "lançamentos"}
               </p>
               {c.eventos.length > 0 && (
                 <p className="mt-2 text-[0.78rem] text-faint">
@@ -168,6 +184,13 @@ export function PainelPontos() {
                   {dataBonita(c.eventos[0].em)}
                 </p>
               )}
+              <button
+                type="button"
+                onClick={() => apagar(c)}
+                className="mt-3 text-[0.84rem] text-faint underline underline-offset-2 transition-colors hover:text-[var(--erro)]"
+              >
+                Apagar conta
+              </button>
             </div>
           );
         })}

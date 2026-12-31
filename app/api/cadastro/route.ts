@@ -17,7 +17,7 @@ import { verificarIdentidade } from "@/lib/google-identidade";
 import { contaDe, creditarIndicacao, lancar, pontosConfigurados } from "@/lib/pontos";
 import { cookies } from "next/headers";
 import { emailConfigurado, enviarEmail, modeloCadastro } from "@/lib/enviar-email";
-import { whatsappLink } from "@/lib/site-config";
+import { site, whatsappLink } from "@/lib/site-config";
 
 /**
  * Recebe o cadastro de paciente.
@@ -137,7 +137,8 @@ export async function POST(req: Request) {
     try {
       const { html, texto } = modeloCadastro({
         nome: resultado.ficha.nome,
-        whatsapp: whatsappLink(),
+        // endereço completo: no e-mail, o caminho sozinho não abre
+        whatsapp: `${site.url}${whatsappLink()}`,
       });
       await enviarEmail({
         para: resultado.ficha.email,

@@ -25,10 +25,7 @@ export function AnalisePoema({ slug, titulo, paragrafos }: Props) {
 
   return (
     <details className="group mt-6">
-      <summary
-        className="inline-flex min-h-11 cursor-pointer list-none items-center gap-2 font-semibold text-[var(--accent)] underline-offset-4 marker:content-none hover:underline [&::-webkit-details-marker]:hidden"
-        aria-label={`Análise de ${titulo}`}
-      >
+      <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-2 font-semibold text-[var(--accent)] underline-offset-4 marker:content-none hover:underline [&::-webkit-details-marker]:hidden">
         {/*
           Uma seta só, girando. Dois ícones trocados por CSS piscariam no
           instante da troca; um único glifo com `rotate` transiciona limpo.
@@ -47,8 +44,12 @@ export function AnalisePoema({ slug, titulo, paragrafos }: Props) {
             strokeLinejoin="round"
           />
         </svg>
-        <span className="group-open:hidden">Ler a análise</span>
-        <span className="hidden group-open:inline">Fechar a análise</span>
+        <span>
+          <span className="group-open:hidden">Ler a análise</span>
+          <span className="hidden group-open:inline">Fechar a análise</span>
+          {/* o que está escrito no botão faz parte do nome dele: quem usa a voz diz o que vê */}
+          <span className="sr-only"> de {titulo}</span>
+        </span>
       </summary>
 
       <div className="mt-3 border-t hairline pt-5">

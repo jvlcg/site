@@ -46,12 +46,26 @@ const VAZIAS = new Set(
 );
 
 /**
+ * Onde o termo cai no texto: 0 fora, 1 no meio de uma palavra, 2 no começo de
+ * uma, 3 a palavra inteira ou o plural dela.
+ */
+function encaixe(texto: string, termo: string): 0 | 1 | 2 | 3 {
+  if (!texto.includes(termo)) return 0;
+  const comeco = `(^|[^a-z0-9])${escapar(termo)}`;
+  if (new RegExp(`${comeco}(e?s)?(?![a-z0-9])`).test(texto)) return 3;
+  return new RegExp(comeco).test(texto) ? 2 : 1;
+}
+
+/**
  * Ordena por relevância, não por posição no índice.
  *
  * Sem isto, quem digita "insônia" recebe primeiro a página fixa que apenas
  * cita a palavra, e só depois o artigo que trata dela — porque as páginas
- * fixas entram antes no índice. Título vale mais que resumo, e começo de
- * palavra vale mais que meio.
+ * fixas entram antes no índice. Título vale mais que resumo.
+ *
+ * A palavra inteira vale mais que um pedaço dela: "preço" trazia primeiro
+ * "Check-up detecta doenças precocemente?", e só depois a página que fala de
+ * valores. O começo ainda conta, porque a lista muda a cada letra digitada.
  *
  * Exige **todos** os termos: quem escreve "canabidiol dor" quer os dois
  * assuntos juntos, não a união de tudo que fala de dor com tudo que fala de
@@ -77,8 +91,7 @@ export function buscar(itens: ItemBusca[], consulta: string): ItemBusca[] {
     let serve = true;
 
     for (const termo of termos) {
-      const noTitulo = titulo.includes(termo);
-      const naIdentidade = identidade.includes(termo);
+      const naIdentidade = encaixe(identidade, termo);
       const noCorpo = corpo.includes(termo);
 
       if (!naIdentidade && !noCorpo) {
@@ -86,21 +99,18 @@ export function buscar(itens: ItemBusca[], consulta: string): ItemBusca[] {
         break;
       }
 
-      const comecoDePalavra = new RegExp(`(^|[^a-z0-9])${escapar(termo)}`);
-      if (noTitulo) pontos += 10;
-      if (comecoDePalavra.test(titulo)) pontos += 6;
+      pontos += [0, 2, 5, 16][encaixe(titulo, termo)] + [0, 1, 2, 8][naIdentidade];
       /*
         Desempata os quinze títulos que têm "dor": primeiro os do assunto Dor
         crônica e os que começam pela palavra. Empatados, valia a data, e o
         primeiro resultado era sobre canabidiol e opioides.
       */
-      if (comecoDePalavra.test(assunto)) pontos += 4;
+      if (encaixe(assunto, termo) > 1) pontos += 4;
       if (titulo.startsWith(termo)) pontos += 3;
-      if (naIdentidade) pontos += 3;
       /*
-        O corpo vale um ponto, contra os três da identidade. É o suficiente
-        para o poema aparecer quando alguém lembra de um verso, e insuficiente
-        para ele passar à frente da página que trata do assunto.
+        O corpo vale um ponto só. É o suficiente para o poema aparecer quando
+        alguém lembra de um verso, e insuficiente para ele passar à frente da
+        página que trata do assunto.
       */
       if (noCorpo) pontos += 1;
     }

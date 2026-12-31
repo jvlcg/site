@@ -112,7 +112,7 @@ export default async function MinhaContaPage() {
         .map((c) => ({ slug: c.slug, titulo: c.titulo }))
     : [];
 
-  /** Enquanto todo curso é aberto, não há o que liberar nem o que cobrar. */
+  /** Enquanto todo curso é aberto, não há o que liberar, nem aula para marcar. */
   const haFechados = cursos.length > abertos.length;
 
   return (
@@ -127,8 +127,23 @@ export default async function MinhaContaPage() {
         ]}
       />
 
+      {/*
+        Primeiro, porque é por ele que quase todo mundo cria a conta: o botão
+        fica em /medicina-esportiva, e quem voltava logado não achava o PDF.
+      */}
+      <SecaoDupla titulo="Material de apoio" className="">
+        <h3 className={TITULO_DE_ITEM}>Treino e alimentação</h3>
+        <p className="mt-2 leading-relaxed text-muted">
+          O guia de quatro páginas com o que vale para quase todo mundo.
+        </p>
+        {/* `download`: no celular, abrir o PDF numa aba costuma dar em tela branca */}
+        <a href="/api/material/treino-e-alimentacao" download className="btn-primary mt-6">
+          Baixar o PDF
+        </a>
+      </SecaoDupla>
+
       {haFechados && (
-        <SecaoDupla titulo="Seus cursos" className="">
+        <SecaoDupla titulo="Seus cursos">
           {meus.length === 0 ? (
             <>
               <p className="text-lg leading-relaxed text-muted">
@@ -172,11 +187,7 @@ export default async function MinhaContaPage() {
       )}
 
       {abertos.length > 0 && (
-        <SecaoDupla
-          titulo="Aulas abertas"
-          lede="Qualquer pessoa assiste, com ou sem conta."
-          className={haFechados ? undefined : ""}
-        >
+        <SecaoDupla titulo="Aulas abertas" lede="Qualquer pessoa assiste, com ou sem conta.">
           <ListaDeFios
             colunas={1}
             itens={abertos.map((c) => ({ title: c.titulo, text: c.resumo, href: `/cursos/${c.slug}` }))}
@@ -194,9 +205,10 @@ export default async function MinhaContaPage() {
 
       <SecaoDupla titulo="Sobre esta conta" apoio={<div className="mt-7"><SairDaConta /></div>}>
         <p className="leading-relaxed text-muted">
-          Ela guarda o seu nome, o seu e-mail, as aulas que você marcou como assistidas e o extrato
-          de pontos. Não guarda senha e não dá acesso a nenhum dado clínico: a conta dos cursos e o
-          cadastro de paciente ficam separados.
+          Ela guarda o seu nome, o seu e-mail
+          {haFechados ? ", as aulas que você marcou como assistidas" : ""} e o extrato de pontos. Não
+          guarda senha e não dá acesso a nenhum dado clínico: a conta dos cursos e o cadastro de
+          paciente ficam separados.
         </p>
         <p className="mt-4 leading-relaxed text-muted">
           Para apagar a conta, escreva para{" "}

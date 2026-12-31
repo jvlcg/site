@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useTheme } from "next-themes";
+import { CONTA_MUDOU } from "@/components/ui/ContaAluno";
 import { EntrarComGoogle } from "@/components/ui/EntrarComGoogle";
 
 /**
@@ -26,8 +27,8 @@ export function EntrarAluno({ curso, motivo }: { curso: string; motivo: string }
     <div>
       <h2 className="font-display text-2xl font-medium">{motivo}</h2>
       <p className="mt-3 leading-relaxed text-muted">
-        A conta guarda seu nome, seu e-mail, as aulas que você marcar como assistidas e os seus
-        pontos. Ela é separada do cadastro de pacientes e não dá acesso a nenhum dado de
+        A conta guarda seu nome, seu e-mail{curso ? ", as aulas que você marcar como assistidas" : ""}{" "}
+        e os seus pontos. Ela é separada do cadastro de pacientes e não dá acesso a nenhum dado de
         atendimento.
       </p>
 
@@ -44,6 +45,7 @@ export function EntrarAluno({ curso, motivo }: { curso: string; motivo: string }
                 body: JSON.stringify({ credencial, curso }),
               });
               if (!r.ok) return setEstado("erro");
+              window.dispatchEvent(new Event(CONTA_MUDOU));
               router.refresh();
             } catch {
               setEstado("erro");

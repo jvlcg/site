@@ -106,7 +106,7 @@ async function enviarPorEmail({ titulo, corpo, url }) {
   let entregues = 0;
   const falhas = [];
 
-  for (const a of assinantes) {
+  for (const [i, a] of assinantes.entries()) {
     const cancelar = linkDeCancelamento(a.email, SITE);
     const { html, texto } = modeloAviso({
       nome: a.nome || "tudo bem",
@@ -127,7 +127,8 @@ async function enviarPorEmail({ titulo, corpo, url }) {
     });
 
     if (r.ok) entregues++;
-    else falhas.push(`${a.email}: ${r.erro}`);
+    // o registro desta execução é público: nada de endereço, nem na resposta do serviço
+    else falhas.push(`destinatário ${i + 1}: ${r.erro.split(":")[0]}`);
   }
 
   console.log(`  e-mail → ${entregues} de ${assinantes.length} entregue(s)`);

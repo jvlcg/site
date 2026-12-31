@@ -64,30 +64,41 @@
   color-scheme: light;
 }
 
-.dark {
-  --bg: #101714;
-  --bg-elevated: #17201c;
-  --fg: #eef2ef;
-  --fg-muted: #c3cdc7; /* AA sobre --bg (>7:1) — legibilidade prioritária */
-  --fg-faint: #93a19a;
-  --line: rgba(238, 242, 239, 0.16);
-  --faixa: #17201c;
-  --glass-bg: #17201c;
-  --glass-line: rgba(238, 242, 239, 0.14);
-  --accent: #8fd0b5;
-  --accent-strong: #b3e2cd;
-  --accent-soft: rgba(45, 212, 191, 0.12);
-  --gold-soft: rgba(201, 169, 106, 0.9);
-  --erro: #ffb4ab;
-  --header-bg: rgba(16, 23, 20, 0.9);
-  color-scheme: dark;
+/* No papel a página é sempre clara: letra clara em folha branca não se lê. */
+@media not print {
+  .dark {
+    --bg: #101714;
+    --bg-elevated: #17201c;
+    --fg: #eef2ef;
+    --fg-muted: #c3cdc7; /* AA sobre --bg (>7:1) — legibilidade prioritária */
+    --fg-faint: #93a19a;
+    --line: rgba(238, 242, 239, 0.16);
+    --faixa: #17201c;
+    --glass-bg: #17201c;
+    --glass-line: rgba(238, 242, 239, 0.14);
+    --accent: #8fd0b5;
+    --accent-strong: #b3e2cd;
+    --accent-soft: rgba(45, 212, 191, 0.12);
+    --gold-soft: rgba(201, 169, 106, 0.9);
+    --erro: #ffb4ab;
+    --header-bg: rgba(16, 23, 20, 0.9);
+    color-scheme: dark;
+  }
 }
 
 html {
   scroll-behavior: smooth;
+  /*
+    O que o navegador traz para a tela, por âncora ou por Tab, para abaixo do
+    cabeçalho fixo e acima do aviso de medição. Sem isto o foco parava atrás
+    deles. Vale para o site todo: nenhum título precisa de `scroll-mt`.
+  */
+  scroll-padding: 7rem 0 var(--aviso, 0px);
 }
 
 body {
+  /* com o aviso aberto, o fim da página ainda rola até ficar acima dele */
+  padding-bottom: var(--aviso, 0px);
   background: var(--bg);
   color: var(--fg);
   font-family: var(--font-body);
@@ -186,8 +197,8 @@ input[type="search"]::-webkit-search-cancel-button { filter: grayscale(1); }
   transition: background 0.2s;
 }
 .btn-primary:hover { background: var(--accent-strong); }
-.btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
-.btn-primary:disabled:hover { background: var(--accent); }
+.btn-primary:is(:disabled, [aria-disabled="true"]) { opacity: 0.45; cursor: not-allowed; }
+.btn-primary:is(:disabled, [aria-disabled="true"]):hover { background: var(--accent); }
 
 .btn-ghost {
   display: inline-flex;
@@ -300,6 +311,10 @@ input[type="search"]::-webkit-search-cancel-button { filter: grayscale(1); }
   novo entra na regra só marcando `data-flutuante`. `data-painel` é a janela
   do assistente, que cede a vez ao menu e não a si mesma.
 
+  No celular, o aviso de medição ocupa a largura toda. O botão do WhatsApp sobe
+  para ficar acima dele (`--aviso`), e o do assistente (`data-assistente`) sai:
+  os dois empilhados cobriam o texto.
+
   `visibility` junto com `opacity` porque só a opacidade deixaria o elemento
   ainda alcançável pelo leitor de tela e pelo Tab.
 */
@@ -310,6 +325,13 @@ html[data-galeria="visivel"] .mascotes {
   visibility: hidden;
   pointer-events: none;
   transition: opacity 0.25s ease, visibility 0.25s;
+}
+@media (max-width: 639px) {
+  html[data-aviso="aberto"] [data-assistente] {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
 }
 
 /*
@@ -1059,7 +1081,6 @@ html[data-galeria="visivel"] .mascotes {
   line-height: 1.25;
   letter-spacing: -0.01em;
   margin: 2.6rem 0 1rem;
-  scroll-margin-top: 7rem;
 }
 .prose-medical h3 {
   font-family: var(--font-display);
@@ -1068,7 +1089,6 @@ html[data-galeria="visivel"] .mascotes {
   font-weight: 500;
   line-height: 1.3;
   margin: 2rem 0 0.8rem;
-  scroll-margin-top: 7rem;
 }
 .prose-medical p { margin: 1.1rem 0; }
 .prose-medical strong { color: var(--fg); font-weight: 600; }
@@ -1276,4 +1296,25 @@ html[data-galeria="visivel"] .mascotes {
 }
 .aurora[data-desenho="ondas"]::before {
   animation-name: desenho-ondas !important;
+}
+
+/*
+  ---------- Impressão ----------
+
+  Quem imprime um artigo leva o texto. O cabeçalho é fixo e saía em todas as
+  folhas, por cima das primeiras linhas; o que só aparece ao rolar saía em
+  branco; e as respostas fechadas não saíam. O rodapé fica, com o nome e o CRM.
+*/
+@media print {
+  #topo, .pular-conteudo, [data-flutuante], [data-painel], .aurora, iframe { display: none !important; }
+  html { scroll-padding: 0; }
+  body { padding-bottom: 0; }
+  [data-reveal], .foto-revela > * {
+    opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
+  }
+  details::details-content { content-visibility: visible; block-size: auto; opacity: 1; }
+  h2, h3, figure, blockquote, li { break-inside: avoid; }
+  h2, h3 { break-after: avoid; }
 }

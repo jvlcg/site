@@ -37,6 +37,9 @@ import { useEffect, useState } from "react";
 
 type Aluno = { nome: string; email: string };
 
+/** Avisado por quem entra e por quem sai, que não trocam de página. */
+export const CONTA_MUDOU = "conta-mudou";
+
 /** Rotas onde a conta não vem ao caso, e o cabeçalho já está cheio. */
 const SEM_CONTA = ["/area-restrita", "/agendar"];
 
@@ -47,16 +50,20 @@ export function ContaAluno({ variant = "topo" }: { variant?: "topo" | "linha" })
 
   useEffect(() => {
     let vivo = true;
-    fetch("/api/aluno")
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d) => {
-        if (!vivo) return;
-        setAluno(d?.aluno ?? null);
-        setCarregou(true);
-      })
-      .catch(() => vivo && setCarregou(true));
+    const conferir = () =>
+      fetch("/api/aluno")
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d) => {
+          if (!vivo) return;
+          setAluno(d?.aluno ?? null);
+          setCarregou(true);
+        })
+        .catch(() => vivo && setCarregou(true));
+    conferir();
+    window.addEventListener(CONTA_MUDOU, conferir);
     return () => {
       vivo = false;
+      window.removeEventListener(CONTA_MUDOU, conferir);
     };
     // refaz na troca de rota: entrar num curso muda quem está logado
   }, [caminho]);

@@ -192,9 +192,13 @@ export function PhotoGallery({ photos }: { photos: Photo[] }) {
                   width: `min(92vw, 64rem, calc(78dvh * ${photos[open].width / photos[open].height}))`,
                 }}
               />
-              <figcaption className="mt-4 text-center text-white/80">
-                {photos[open].caption}
-                <span className="ml-3 text-sm text-white/70">
+              <figcaption
+                aria-live="polite"
+                aria-atomic="true"
+                className="mt-4 text-center text-white/80"
+              >
+                {photos[open].caption}{" "}
+                <span className="ml-2 text-sm text-white/70">
                   {open + 1} de {photos.length}
                 </span>
               </figcaption>

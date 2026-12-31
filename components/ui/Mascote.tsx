@@ -52,6 +52,11 @@ const VELOCIDADE = 26;
 const CARACTERES_POR_NOTA = 3;
 /** Respiro entre uma fala e a seguinte. */
 const PAUSA = 900;
+/**
+ * Sem a digitação, a frase aparece inteira de uma vez e precisa ficar o tempo
+ * de ser lida: 60 ms por letra, e nunca menos de dois segundos e meio.
+ */
+const tempoDeLeitura = (frase: string) => Math.max(2500, frase.length * 60);
 
 /**
  * O contador que faz a alternância acontecer, guardado fora do componente.
@@ -159,6 +164,8 @@ export function Mascote({
    * abre e fecha a boca. A letra a letra NÃO passa por aqui.
    */
   const [falando, setFalando] = useState(false);
+  /** A frase inteira, para o leitor de tela. Muda uma vez por frase. */
+  const [anuncio, setAnuncio] = useState("");
   /**
    * Quem pediu menos movimento continua vendo o personagem — só não vê a
    * digitação. Esconder seria tirar dessa pessoa o convite que todo mundo
@@ -384,6 +391,7 @@ export function Mascote({
 
     const texto = falaAtual.texto;
     let relogio = 0;
+    setAnuncio(texto);
 
     const avancar = () => {
       if (indice < conversa.length - 1) setIndice((n) => n + 1);
@@ -392,7 +400,7 @@ export function Mascote({
 
     if (semAnimacao) {
       alvo.textContent = texto;
-      relogio = window.setTimeout(avancar, PAUSA);
+      relogio = window.setTimeout(avancar, tempoDeLeitura(texto));
       return () => clearTimeout(relogio);
     }
 
@@ -533,11 +541,14 @@ export function Mascote({
         </button>
 
         {/*
-          `aria-live="polite"` faz o leitor de tela anunciar cada fala quando ela
-          termina. Sem isso, quem não enxerga a tela não saberia que existe
-          alguém falando ali — e o texto que aparece letra a letra seria lido de
-          forma ininteligível.
+          O leitor de tela lê este parágrafo, e não o que se escreve letra a
+          letra: com `aria-live` lá, cada letra era um aviso novo, dezenas por
+          frase. Ele nasce vazio e recebe a frase depois, que é quando os
+          leitores anunciam a mudança.
         */}
+        <p className="sr-only" aria-live="polite">
+          {anuncio}
+        </p>
         <div className="grid pr-7 text-sm leading-snug sm:leading-relaxed">
           {/* a frase inteira, invisível, dá ao balão a altura final desde a primeira letra */}
           <p aria-hidden="true" className="invisible [grid-area:1/1]">
@@ -545,9 +556,8 @@ export function Mascote({
           </p>
           <p
             ref={textoRef}
+            aria-hidden="true"
             className={`[grid-area:1/1] ${falando ? "est-cursor" : ""}`}
-            aria-live="polite"
-            aria-atomic="true"
           />
         </div>
 

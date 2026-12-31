@@ -19,7 +19,8 @@ export const metadata: Metadata = {
   robots: { index: false, follow: true },
 };
 
-type Props = { searchParams: Promise<{ q?: string }> };
+/** `?q=a&q=b` chega como lista. */
+type Props = { searchParams: Promise<{ q?: string | string[] }> };
 
 export default async function BuscaPage({ searchParams }: Props) {
   const { q } = await searchParams;
@@ -41,7 +42,7 @@ export default async function BuscaPage({ searchParams }: Props) {
 
       <section className="mx-auto max-w-7xl px-5 sm:px-8">
         <div className="max-w-3xl">
-          <Busca itens={itens} inicial={q ?? ""} />
+          <Busca itens={itens} inicial={[q].flat()[0] ?? ""} />
         </div>
       </section>
     </>

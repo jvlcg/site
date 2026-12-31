@@ -4,9 +4,9 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Estetoscopio } from "@/components/ui/Estetoscopio";
 import { site, whatsappLink } from "@/lib/site-config";
+import { desligarAtras } from "@/lib/atras-do-painel";
 import { FAQ_CHAT, CATEGORIAS, pedacos, recuoDaLinha, type FaqEntry } from "@/lib/chat-faq";
-
-type Msg = { role: "user" | "assistant"; content: string };
+import { recortar, type Mensagem as Msg } from "@/lib/chat-limites";
 
 /**
  * O assistente tem nome e cara: é o Estetô, o mesmo que convida ao cadastro.
@@ -61,8 +61,15 @@ export function ChatWidget() {
   const [cat, setCat] = useState<(typeof CATEGORIAS)[number]>("Agendamento");
   const [showFaq, setShowFaq] = useState(true);
   const [descendo, setDescendo] = useState(false);
+  /** A resposta escrita é anunciada; a pronta recebe o foco, e seria lida duas vezes. */
+  const [anunciar, setAnunciar] = useState(true);
+  /** Para onde o foco vai quando o botão que a pessoa apertou some. */
+  const focarEm = useRef<"resposta" | "perguntas" | null>(null);
+  const painelRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const ultimaPergunta = useRef<HTMLDivElement>(null);
+  const ultimaResposta = useRef<HTMLDivElement>(null);
+  const primeiraPronta = useRef<HTMLButtonElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const botaoRef = useRef<HTMLButtonElement>(null);
 
@@ -104,18 +111,43 @@ export function ChatWidget() {
     lista.scrollTo({ top: pergunta.offsetTop - 20, behavior: calmo ? "auto" : "smooth" });
   }, [msgs, loading]);
 
+  /*
+    Escolher uma pergunta pronta apaga a lista inteira, com o botão que tinha o
+    foco. Quem usa teclado continua da resposta; quem pede as outras perguntas,
+    da primeira delas.
+  */
+  useEffect(() => {
+    if (focarEm.current === "resposta") ultimaResposta.current?.focus({ preventScroll: true });
+    if (focarEm.current === "perguntas") primeiraPronta.current?.focus();
+    focarEm.current = null;
+  }, [msgs, showFaq]);
+
   useEffect(() => {
     if (!open) return;
     sessionStorage.setItem("chat-visto", "1");
     setUnread(false);
-    // tira os outros botões e balões da frente — ver globals.css
+    // tira os outros botões e balões da frente, ver globals.css
     document.documentElement.dataset.chat = "aberto";
-    // trava o scroll do fundo só no celular (o painel ocupa a tela)
-    const isMobile = window.matchMedia("(max-width: 639px)").matches;
-    if (isMobile) document.documentElement.style.overflow = "hidden";
-    // no celular o foco no campo abriria o teclado por cima das perguntas
-    const t = isMobile ? 0 : window.setTimeout(() => inputRef.current?.focus(), 250);
+    /*
+      No celular o painel ocupa a tela: a página atrás para de rolar e sai do
+      Tab. O foco vai para o painel, e não para o campo, que abriria o teclado
+      por cima das perguntas. Refeito ao girar o aparelho, porque deitado ele
+      volta a ser uma janela no canto.
+    */
+    const telaCheia = window.matchMedia("(max-width: 639px)");
+    let religar = () => {};
+    const ajustar = () => {
+      religar();
+      religar = telaCheia.matches ? desligarAtras("#topo, #conteudo, #rodape") : () => {};
+      document.documentElement.style.overflow = telaCheia.matches ? "hidden" : "";
+    };
+    ajustar();
+    telaCheia.addEventListener("change", ajustar);
+    if (telaCheia.matches) painelRef.current?.focus({ preventScroll: true });
+    const t = telaCheia.matches ? 0 : window.setTimeout(() => inputRef.current?.focus(), 250);
     return () => {
+      telaCheia.removeEventListener("change", ajustar);
+      religar();
       delete document.documentElement.dataset.chat;
       document.documentElement.style.overflow = "";
       clearTimeout(t);
@@ -137,6 +169,8 @@ export function ChatWidget() {
 
   /** Resposta instantânea do FAQ — sem chamar a API. */
   function answerFaq(entry: FaqEntry) {
+    focarEm.current = "resposta";
+    setAnunciar(false);
     setShowFaq(false);
     setMsgs((prev) => [
       ...prev,
@@ -148,6 +182,7 @@ export function ChatWidget() {
   async function send(text: string) {
     const clean = text.trim();
     if (!clean || loading) return;
+    setAnunciar(true);
     setShowFaq(false);
     const next: Msg[] = [...msgs, { role: "user", content: clean }];
     setMsgs(next);
@@ -157,7 +192,7 @@ export function ChatWidget() {
       const res = await fetch("/api/chat", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ messages: next.filter((m) => m.content !== SAUDACAO) }),
+        body: JSON.stringify({ messages: recortar(next.filter((m) => m.content !== SAUDACAO)) }),
       });
       const data = (await res.json()) as { reply?: string };
       setMsgs([...next, { role: "assistant", content: data.reply ?? "Não consegui responder agora. Tente novamente." }]);
@@ -189,8 +224,9 @@ export function ChatWidget() {
         onClick={() => setOpen(true)}
         aria-label="Falar com o Estetô, assistente virtual"
         aria-expanded={open}
-        /* sai da frente com o menu aberto, ver globals.css */
+        /* sai da frente com o menu aberto e, no celular, com o aviso: ver globals.css */
         data-flutuante=""
+        data-assistente=""
         className={`fixed bottom-[6.25rem] right-6 z-[70] h-14 w-14 items-center justify-center rounded-full border hairline bg-[var(--bg-elevated)] shadow-[0_6px_18px_-8px_rgba(0,0,0,0.45)] transition-[opacity,visibility] duration-200 ${
           open ? "hidden" : "flex"
         } ${descendo ? "max-sm:invisible max-sm:opacity-0" : ""}`}
@@ -204,7 +240,9 @@ export function ChatWidget() {
       </button>
 
       <div
+        ref={painelRef}
         role="dialog"
+        tabIndex={-1}
         aria-label="Assistente virtual do consultório"
         data-painel=""
         /*
@@ -212,7 +250,7 @@ export function ChatWidget() {
           continua na página, e o Tab entrava nos botões que ninguém vê.
         */
         inert={!open}
-        className={`fixed inset-0 z-[80] flex flex-col overflow-hidden border-[var(--line)] bg-[var(--bg)] transition-[opacity,transform] duration-300 sm:inset-auto sm:bottom-6 sm:right-6 sm:h-[640px] sm:max-h-[calc(100dvh-7rem)] sm:w-[400px] sm:rounded-xl sm:border sm:shadow-[0_18px_50px_-20px_rgba(0,0,0,0.45)] ${
+        className={`fixed inset-0 z-[80] flex flex-col overflow-hidden border-[var(--line)] bg-[var(--bg)] outline-none transition-[opacity,transform] duration-300 sm:inset-auto sm:bottom-6 sm:right-6 sm:h-[640px] sm:max-h-[calc(100dvh-7rem)] sm:w-[400px] sm:rounded-xl sm:border sm:shadow-[0_18px_50px_-20px_rgba(0,0,0,0.45)] ${
           open ? "opacity-100" : "pointer-events-none translate-y-4 opacity-0"
         }`}
       >
@@ -232,7 +270,11 @@ export function ChatWidget() {
         </header>
 
         {/* `relative` porque a rolagem até a pergunta usa `offsetTop` */}
-        <div ref={listRef} aria-live="polite" className="relative flex-1 space-y-4 overflow-y-auto px-5 py-5">
+        <div
+          ref={listRef}
+          aria-live={anunciar ? "polite" : "off"}
+          className="relative flex-1 space-y-4 overflow-y-auto px-5 py-5"
+        >
           {msgs.map((m, i) => {
             const { text, cta } = parse(m.content);
             const mine = m.role === "user";
@@ -243,7 +285,9 @@ export function ChatWidget() {
                 className={mine ? "flex justify-end" : ""}
               >
                 <div
-                  className={`leading-relaxed ${
+                  ref={i === msgs.length - 1 ? ultimaResposta : undefined}
+                  tabIndex={mine ? undefined : -1}
+                  className={`leading-relaxed outline-none ${
                     mine
                       ? "max-w-[90%] whitespace-pre-wrap rounded-xl bg-[var(--faixa)] px-4 py-2.5"
                       : "text-muted"
@@ -289,9 +333,10 @@ export function ChatWidget() {
               </div>
 
               <div>
-                {FAQ_CHAT.filter((f) => f.categoria === cat).map((f) => (
+                {FAQ_CHAT.filter((f) => f.categoria === cat).map((f, i) => (
                   <button
                     key={f.q}
+                    ref={i === 0 ? primeiraPronta : undefined}
                     type="button"
                     onClick={() => answerFaq(f)}
                     className="block w-full border-b hairline py-3 text-left leading-snug transition-colors hover:text-[var(--accent)]"
@@ -306,7 +351,10 @@ export function ChatWidget() {
           {!showFaq && !loading && (
             <button
               type="button"
-              onClick={() => setShowFaq(true)}
+              onClick={() => {
+                focarEm.current = "perguntas";
+                setShowFaq(true);
+              }}
               className="font-semibold text-[var(--accent)] underline-offset-4 hover:underline"
             >
               Ver outras perguntas

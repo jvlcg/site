@@ -2,10 +2,19 @@ import { NextResponse } from "next/server";
 import { CABECALHOS_API, corpoLimitado, mesmaOrigem } from "@/lib/api-guard";
 import { COOKIE, bilheteValido, lerCookie } from "@/lib/area-restrita";
 import { getAllArticles } from "@/lib/articles";
-import { aprovar, interacoesConfiguradas, listarPendentes, remover } from "@/lib/interacoes";
+import {
+  aprovar,
+  interacoesConfiguradas,
+  listarComentarios,
+  listarPendentes,
+  remover,
+} from "@/lib/interacoes";
 
 /**
- * Fila de moderação dos comentários.
+ * Fila de moderação dos comentários, e os que já estão no ar.
+ *
+ * Os publicados entram porque a política de privacidade promete apagar a
+ * pedido, e sem eles na tela não havia por onde.
  *
  * Atrás da mesma senha da área restrita, e não de uma senha nova: mais um
  * segredo para o Dr. José Victor guardar seria mais um segredo para perder, e
@@ -32,23 +41,40 @@ export async function GET(req: Request) {
     return NextResponse.json({ erro: "nao autorizado" }, { status: 401, headers: CABECALHOS_API });
   }
   if (!interacoesConfiguradas()) {
-    return NextResponse.json({ disponivel: false, pendentes: [] }, { headers: CABECALHOS_API });
+    return NextResponse.json(
+      { disponivel: false, pendentes: [], publicados: [] },
+      { headers: CABECALHOS_API }
+    );
   }
 
-  const artigos = getAllArticles();
   const listas = await Promise.all(
-    artigos.map(async (a) => {
-      const pendentes = await listarPendentes(a.slug);
-      return pendentes.map((c) => ({ ...c, slug: a.slug, titulo: a.title }));
+    getAllArticles().map(async (a) => {
+      const origem = { slug: a.slug, titulo: a.title };
+      const [pendentes, publicados] = await Promise.all([
+        listarPendentes(a.slug),
+        listarComentarios(a.slug),
+      ]);
+      return {
+        pendentes: pendentes.map((c) => ({ ...c, ...origem })),
+        publicados: publicados.map((c) => ({ ...c, ...origem })),
+      };
     })
   );
 
-  const pendentes = listas
-    .flat()
-    // mais antigo primeiro: quem esperou mais é atendido antes
-    .sort((x, y) => x.criadoEm.localeCompare(y.criadoEm));
-
-  return NextResponse.json({ disponivel: true, pendentes }, { headers: CABECALHOS_API });
+  return NextResponse.json(
+    {
+      disponivel: true,
+      // mais antigo primeiro: quem esperou mais é atendido antes
+      pendentes: listas
+        .flatMap((l) => l.pendentes)
+        .sort((x, y) => x.criadoEm.localeCompare(y.criadoEm)),
+      // mais recente primeiro, como na página
+      publicados: listas
+        .flatMap((l) => l.publicados)
+        .sort((x, y) => y.criadoEm.localeCompare(x.criadoEm)),
+    },
+    { headers: CABECALHOS_API }
+  );
 }
 
 export async function POST(req: Request) {
@@ -84,5 +110,5 @@ export async function POST(req: Request) {
   if (ok === null) {
     return NextResponse.json({ erro: "acao desconhecida" }, { status: 400, headers: CABECALHOS_API });
   }
-  return NextResponse.json({ ok }, { headers: CABECALHOS_API });
+  return NextResponse.json({ ok }, { status: ok ? 200 : 503, headers: CABECALHOS_API });
 }

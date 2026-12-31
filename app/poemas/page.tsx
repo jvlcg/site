@@ -57,7 +57,7 @@ export default function PoemasPage() {
         <div className="max-w-2xl space-y-16">
           {POEMAS.map((p) => (
             <Reveal key={p.slug}>
-              <article id={p.slug} className="scroll-mt-28">
+              <article id={p.slug}>
                 <h2 className={TITULO_DE_ITEM}>
                   {p.analise ? (
                     <Link href={`/poemas/${p.slug}`} className="underline-offset-4 hover:underline">

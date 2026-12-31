@@ -36,7 +36,7 @@ export function TextoLegal({ secoes, atualizado }: { secoes: SecaoLegal[]; atual
       <div className="prose-medical max-w-[65ch] min-w-0">
         {secoes.map((s, i) => (
           <section key={s.id} aria-labelledby={s.id}>
-            <h2 id={s.id} className={`scroll-mt-28 ${i === 0 ? "!mt-0" : ""}`}>
+            <h2 id={s.id} className={i === 0 ? "!mt-0" : undefined}>
               {i + 1}. {s.titulo}
             </h2>
             {s.texto}

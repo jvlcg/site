@@ -1,8 +1,9 @@
 import crypto from "node:crypto";
+import type { Ficha } from "./cadastro-regras";
 import { comandoRedis, paresDeHash, redisConfigurado } from "./redis";
 
 /**
- * Cadastro de pacientes — validação, criptografia e armazenamento.
+ * Cadastro de pacientes — criptografia e armazenamento.
  *
  * Aqui trafega o dado mais sensível do site inteiro: nome completo, CPF, data
  * de nascimento, telefone e e-mail. Duas defesas, e as duas importam:
@@ -20,129 +21,10 @@ import { comandoRedis, paresDeHash, redisConfigurado } from "./redis";
 
 const CHAVE_REDIS = "cadastros";
 
-export type Ficha = {
-  nome: string;
-  email: string;
-  telefone: string;
-  cpf: string;
-  nascimento: string;
-  cidade: string;
-  origem: string;
-  /** Observação livre, opcional. */
-  observacao?: string;
-  /**
-   * O e-mail foi confirmado pelo Google, e não só digitado.
-   *
-   * Só fica `true` quando o servidor verificou a assinatura do token de
-   * identidade **e** o endereço bate com o que veio no formulário. Ausente
-   * significa "não sabemos", nunca "é falso": todo cadastro anterior a este
-   * campo, e todo cadastro preenchido à mão, chega sem ele.
-   */
-  emailVerificado?: boolean;
-};
-
 export type FichaGravada = Ficha & { id: string; criadoEm: string };
 
-// ----------------------------------------------------------------- validação
-
-const soDigitos = (s: string) => s.replace(/\D/g, "");
-
-/**
- * Confere os dois dígitos verificadores do CPF.
- *
- * Não prova que o CPF existe — prova que não é um número digitado errado, que é
- * o erro que realmente acontece num formulário.
- */
-export function cpfValido(entrada: string): boolean {
-  const cpf = soDigitos(entrada);
-  if (cpf.length !== 11) return false;
-  // 111.111.111-11 e afins passam na conta, mas nunca são CPF de verdade
-  if (/^(\d)\1{10}$/.test(cpf)) return false;
-
-  for (const [ate, posicao] of [
-    [9, 10],
-    [10, 11],
-  ] as const) {
-    let soma = 0;
-    for (let i = 0; i < ate; i++) soma += Number(cpf[i]) * (posicao - i);
-    const resto = (soma * 10) % 11 % 10;
-    if (resto !== Number(cpf[ate])) return false;
-  }
-  return true;
-}
-
-export const formatarCpf = (cpf: string) =>
-  soDigitos(cpf).replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, "$1.$2.$3-$4");
-
-const emailValido = (e: string) => /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(e.trim());
-
-/** Aceita fixo (10) e celular (11), com ou sem máscara. */
-const telefoneValido = (t: string) => [10, 11].includes(soDigitos(t).length);
-
-/** Entre 14 e 110 anos: o consultório atende a partir dos 14. */
-function nascimentoValido(data: string): boolean {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(data)) return false;
-  const d = new Date(data + "T12:00:00");
-  if (Number.isNaN(d.getTime())) return false;
-  const anos = (Date.now() - d.getTime()) / (365.25 * 24 * 3600 * 1000);
-  return anos >= 14 && anos <= 110;
-}
-
-const texto = (v: unknown, min: number, max: number): string | null => {
-  if (typeof v !== "string") return null;
-  const limpo = v.trim().replace(/\s+/g, " ");
-  return limpo.length >= min && limpo.length <= max ? limpo : null;
-};
-
-/**
- * Valida a ficha inteira e devolve os erros por campo, para o formulário poder
- * apontar exatamente o que corrigir.
- */
-export function validarFicha(dados: unknown): { ficha: Ficha } | { erros: Record<string, string> } {
-  const erros: Record<string, string> = {};
-  const d = (dados ?? {}) as Record<string, unknown>;
-
-  const nome = texto(d.nome, 5, 120);
-  if (!nome || !nome.includes(" ")) erros.nome = "Informe o nome completo.";
-
-  const email = texto(d.email, 5, 160);
-  if (!email || !emailValido(email)) erros.email = "E-mail inválido.";
-
-  const telefone = texto(d.telefone, 8, 30);
-  if (!telefone || !telefoneValido(telefone)) erros.telefone = "Telefone com DDD, por favor.";
-
-  const cpf = texto(d.cpf, 11, 20);
-  if (!cpf || !cpfValido(cpf)) erros.cpf = "CPF inválido.";
-
-  const nascimento = texto(d.nascimento, 10, 10);
-  if (!nascimento || !nascimentoValido(nascimento)) erros.nascimento = "Data de nascimento inválida.";
-
-  const cidade = texto(d.cidade, 2, 80);
-  if (!cidade) erros.cidade = "Informe sua cidade.";
-
-  const origem = texto(d.origem, 2, 120);
-  if (!origem) erros.origem = "Conte como chegou até aqui.";
-
-  const observacao = d.observacao === undefined || d.observacao === "" ? undefined : texto(d.observacao, 0, 500);
-  if (observacao === null) erros.observacao = "Observação muito longa.";
-
-  if (d.consentimento !== true) erros.consentimento = "É preciso concordar para enviar.";
-
-  if (Object.keys(erros).length > 0) return { erros };
-
-  return {
-    ficha: {
-      nome: nome!,
-      email: email!.toLowerCase(),
-      telefone: soDigitos(telefone!),
-      cpf: soDigitos(cpf!),
-      nascimento: nascimento!,
-      cidade: cidade!,
-      origem: origem!,
-      ...(observacao ? { observacao } : {}),
-    },
-  };
-}
+/** A validação mora em `lib/cadastro-regras.ts`, que o formulário também usa. */
+export { validarFicha } from "./cadastro-regras";
 
 // -------------------------------------------------------------- criptografia
 

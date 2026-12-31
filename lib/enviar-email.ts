@@ -22,6 +22,8 @@ export const emailConfigurado = () => Boolean(process.env.RESEND_API_KEY);
 /* Escrito aqui, e não importado, porque este arquivo também roda fora do Next,
    nos scripts, onde o atalho `@/` não existe. */
 const ENDERECO = "Clínica Fisiogyn, Rua 94, nº 408, Setor Sul, Goiânia, GO.";
+/** Vai em todo aviso: é divulgação do médico, e o CFM exige nome e CRM nela. */
+const QUEM = "Dr. José Victor Lisboa Cardoso Gomes, médico, CRM-GO 38508.";
 
 /** Remetente. Precisa ser de um domínio verificado no Resend. */
 const remetente = () => process.env.EMAIL_REMETENTE ?? "avisos@drjosevictor.com";
@@ -90,6 +92,7 @@ export function modeloAviso(opcoes: {
     </p>
     <hr style="margin:32px 0 0;border:none;border-top:1px solid #e2e8f0">
     <p style="margin:16px 0 0;font-size:12px;line-height:1.6;color:#5c6964">
+      ${QUEM}<br>
       Você recebe este aviso porque pediu, ao se cadastrar no site.
       Este e-mail é informativo e <strong>não substitui consulta médica</strong>.<br>
       <a href="${linkCancelar}" style="color:#5c6964">Não quero mais receber</a>
@@ -105,6 +108,7 @@ export function modeloAviso(opcoes: {
     `Leia em: ${url}`,
     "",
     "---",
+    QUEM,
     "Você recebe este aviso porque pediu, ao se cadastrar no site.",
     "Este e-mail é informativo e não substitui consulta médica.",
     `Para sair da lista: ${linkCancelar}`,

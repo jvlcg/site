@@ -68,6 +68,9 @@ export function CadastroFab() {
         href="/cadastro"
         aria-label="Cadastro de pacientes"
         title="Cadastro de pacientes"
+        /* invisível, sai também do Tab e do leitor de tela, como o do WhatsApp */
+        tabIndex={visivel ? undefined : -1}
+        aria-hidden={visivel ? undefined : true}
         onClick={() => localStorage.setItem(CHAVE, "1")}
         className="glass flex h-14 w-14 items-center justify-center rounded-full shadow-[0_6px_18px_-8px_rgba(0,0,0,0.45)]"
       >

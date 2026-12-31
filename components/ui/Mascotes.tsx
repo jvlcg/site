@@ -3,6 +3,7 @@
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { ESTETO, TERMO } from "@/content/mascotes";
+import { EVENTO, escolhaGuardada } from "./ConsentimentoCookies";
 import { Estetoscopio } from "./Estetoscopio";
 import { Mascote } from "./Mascote";
 import { Termometro } from "./Termometro";
@@ -45,6 +46,10 @@ import { Termometro } from "./Termometro";
  * do conteúdo, e é justamente o que se pediu para evitar.
  *
  * Os dois saem de cima da galeria de fotos enquanto ela está na tela.
+ *
+ * **E só entram depois de respondido o aviso de medição**, na primeira visita.
+ * Os dois usam o mesmo canto, e o aviso os cobria: a pessoa ouvia uma conversa
+ * que não via. Um pedido por vez.
  */
 
 const CHAVE_NEGADOS = "mascote-negados";
@@ -177,6 +182,14 @@ export function Mascotes() {
    * navegador teria de desmentir depois.
    */
   const [cabemOsDois, setCabemOsDois] = useState<boolean | null>(null);
+  const [avisoRespondido, setAvisoRespondido] = useState(false);
+
+  useEffect(() => {
+    const liberar = () => setAvisoRespondido(true);
+    if (escolhaGuardada() !== null) return liberar();
+    window.addEventListener(EVENTO, liberar);
+    return () => window.removeEventListener(EVENTO, liberar);
+  }, []);
 
   useEffect(() => {
     const consulta = window.matchMedia("(min-width: 1024px)");
@@ -232,7 +245,7 @@ export function Mascotes() {
     []
   );
 
-  if (negados === null || cabemOsDois === null) return null;
+  if (!avisoRespondido || negados === null || cabemOsDois === null) return null;
 
   // ---------------------------------------------- computador: os dois juntos
   if (cabemOsDois) {

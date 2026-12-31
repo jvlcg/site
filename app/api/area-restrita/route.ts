@@ -103,6 +103,9 @@ export async function GET(req: Request) {
  *
  * Quando há duas fichas com o mesmo e-mail, os dois últimos ficam até sair a
  * última: são da pessoa, não da ficha.
+ *
+ * A ficha sai por último. Se algo falhar antes, ela continua na lista e apagar
+ * de novo termina o serviço; na ordem inversa, o resto ficaria sem dono.
  */
 export async function DELETE(req: Request) {
   if (!mesmaOrigem(req)) return naoEncontrado();
@@ -112,13 +115,14 @@ export async function DELETE(req: Request) {
   if (typeof corpo?.id !== "string" || !corpo.id) return responde({ erro: "id ausente" }, 400);
 
   const fichas = await lerFichas();
-  const email = fichas.find((f) => f.id === corpo.id)?.email;
+  const ficha = fichas.find((f) => f.id === corpo.id);
+  const temOutra = fichas.some((f) => f.id !== corpo.id && f.email === ficha?.email);
 
-  if (!(await apagarFicha(corpo.id))) return responde({ erro: "nao foi possivel apagar" }, 503);
-
-  if (email && !fichas.some((f) => f.id !== corpo.id && f.email === email)) {
-    await cancelarEmail(email);
-    await apagarConta(email);
-  }
-  return responde({ apagada: true });
+  const apagou =
+    ficha &&
+    (temOutra || ((await cancelarEmail(ficha.email)) && (await apagarConta(ficha.email)))) &&
+    (await apagarFicha(ficha.id));
+  return apagou
+    ? responde({ apagada: true })
+    : responde({ erro: "nao foi possivel apagar" }, 503);
 }

@@ -1,9 +1,17 @@
 import { CABECALHOS_API, corpoLimitado, mesmaOrigem } from "@/lib/api-guard";
 import { COOKIE, areaConfigurada, bilheteValido, lerCookie } from "@/lib/area-restrita";
-import { EVENTOS, lancar, listarContas, pontosConfigurados, type TipoEvento } from "@/lib/pontos";
+import {
+  EVENTOS,
+  apagarConta,
+  lancar,
+  listarContas,
+  pontosConfigurados,
+  type TipoEvento,
+} from "@/lib/pontos";
 
 /**
- * Pontos — ver as contas e lançar reconhecimento. Só o Dr. José Victor.
+ * Pontos — ver as contas, lançar reconhecimento e apagar uma conta. Só o Dr.
+ * José Victor.
  *
  * Mesma autenticação da área restrita, pelo mesmo motivo das matrículas: uma
  * segunda senha seria mais uma para gerenciar e mais uma para vazar,
@@ -61,4 +69,21 @@ export async function POST(req: Request) {
     typeof corpo.nota === "string" ? corpo.nota.slice(0, 80) : undefined
   );
   return conta ? responde({ conta }) : responde({ erro: "Não foi possível gravar." }, 503);
+}
+
+/**
+ * Apaga a conta de quem pediu para sair, com matrículas e aulas marcadas.
+ *
+ * Quem tem conta sem ficha de paciente só tem este caminho: apagar pela ficha
+ * exige que ela exista.
+ */
+export async function DELETE(req: Request) {
+  if (!mesmaOrigem(req) || !autenticado(req)) return naoEncontrado();
+  if (!pontosConfigurados()) return responde({ erro: "banco indisponivel" }, 503);
+
+  const corpo = (await corpoLimitado(req, 1_000)) as { email?: unknown } | null;
+  if (!emailValido(corpo?.email)) return responde({ erro: "E-mail inválido." }, 400);
+  return (await apagarConta(corpo.email))
+    ? responde({ apagada: true })
+    : responde({ erro: "Não foi possível apagar." }, 503);
 }

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { LIMITE_NOME, LIMITE_TEXTO, type ComentarioPublico } from "@/lib/interacoes";
 import { repartirComLinks } from "@/lib/auto-links";
 import { dataPorExtenso } from "@/lib/datas";
@@ -45,6 +45,7 @@ export function Reacoes({ slug }: { slug: string }) {
   const [aviso, setAviso] = useState("");
   /** Separa "deu certo" de "foi recusado" — muda só a cor do aviso. */
   const [recusado, setRecusado] = useState(false);
+  const campo = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
     let vivo = true;
@@ -101,7 +102,13 @@ export function Reacoes({ slug }: { slug: string }) {
   const enviar = useCallback(
     async (e: React.FormEvent) => {
       e.preventDefault();
-      if (texto.trim().length < 2 || enviando) return;
+      if (enviando) return;
+      if (texto.trim().length < 2) {
+        setRecusado(true);
+        setAviso("Escreva o comentário antes de enviar.");
+        campo.current?.focus();
+        return;
+      }
       setEnviando(true);
       setAviso("");
       try {
@@ -118,6 +125,11 @@ export function Reacoes({ slug }: { slug: string }) {
         if (r.status === 422) {
           const d = (await r.json()) as { motivo?: string };
           setAviso(d.motivo ?? "Esse comentário não pode ser publicado assim.");
+          setRecusado(true);
+          return;
+        }
+        if (r.status === 429) {
+          setAviso("Foram muitos comentários seguidos. Espere alguns minutos e tente de novo.");
           setRecusado(true);
           return;
         }
@@ -183,6 +195,7 @@ export function Reacoes({ slug }: { slug: string }) {
             Comentário
           </label>
           <textarea
+            ref={campo}
             id="comentario"
             value={texto}
             onChange={(e) => setTexto(e.target.value)}
@@ -210,7 +223,8 @@ export function Reacoes({ slug }: { slug: string }) {
           </p>
         </div>
         <div className="botoes">
-          <button type="submit" disabled={enviando || texto.trim().length < 2} className="btn-primary">
+          {/* `aria-disabled`: desligar de verdade tiraria daqui o foco de quem usa teclado */}
+          <button type="submit" aria-disabled={enviando} className="btn-primary">
             {enviando ? "Enviando…" : "Enviar comentário"}
           </button>
         </div>

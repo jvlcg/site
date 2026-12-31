@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import crypto from "crypto";
+import { corpoLimitado, excedeuLimite, identifica, mesmaOrigem } from "@/lib/api-guard";
 import { alunoAtual } from "@/lib/aluno";
 import { analisar } from "@/lib/palavroes";
 import {
@@ -30,6 +31,11 @@ import {
  *
  * `httpOnly` de propósito: nada no site precisa ler esse valor no navegador, e
  * o que o JavaScript não lê, script de terceiro também não rouba.
+ *
+ * ## Os limites
+ *
+ * Um comentário por vez é o uso normal. Sem teto, um programa enche a fila de
+ * moderação e o banco numa tarde.
  */
 
 const COOKIE_VISITANTE = "visita";
@@ -85,24 +91,36 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ slug: strin
 }
 
 export async function POST(req: NextRequest, ctx: { params: Promise<{ slug: string }> }) {
+  if (!mesmaOrigem(req)) return new NextResponse("Not Found", { status: 404 });
   const { slug } = await ctx.params;
   if (!interacoesConfiguradas()) {
     return NextResponse.json({ erro: "indisponivel" }, { status: 503 });
   }
 
-  let corpo: unknown;
-  try {
-    corpo = await req.json();
-  } catch {
-    return NextResponse.json({ erro: "corpo invalido" }, { status: 400 });
+  const dados = (await corpoLimitado(req)) as {
+    acao?: string;
+    voto?: number;
+    texto?: string;
+    nome?: string;
+  } | null;
+  if (!dados) return NextResponse.json({ erro: "corpo invalido" }, { status: 400 });
+
+  const chamador = identifica(req);
+  if (
+    dados.acao === "comentario"
+      ? excedeuLimite(`comentario:min:${chamador}`, 3, 60_000) ||
+        excedeuLimite(`comentario:hora:${chamador}`, 12, 60 * 60_000)
+      : excedeuLimite(`voto:${chamador}`, 30, 60_000)
+  ) {
+    return NextResponse.json({ erro: "muitas tentativas" }, { status: 429 });
   }
-  const dados = corpo as { acao?: string; voto?: number; texto?: string; nome?: string };
   const quem = await quemE(req);
 
   if (dados.acao === "voto") {
     const v = dados.voto === 1 ? 1 : dados.voto === -1 ? -1 : null;
     if (v === null) return NextResponse.json({ erro: "voto invalido" }, { status: 400 });
     const contagem = await votar(slug, quem.id, v as Voto);
+    if (!contagem) return NextResponse.json({ erro: "indisponivel" }, { status: 503 });
     const meu = await votoDe(slug, quem.id);
     return comCookie(NextResponse.json({ ...contagem, meu }), quem.novo);
   }
@@ -133,7 +151,8 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ slug: stri
       aluno: quem.aluno,
       suspeito: veredito.suspeito,
     });
-    if (!salvo) return NextResponse.json({ erro: "texto vazio" }, { status: 400 });
+    if (salvo === "vazio") return NextResponse.json({ erro: "texto vazio" }, { status: 400 });
+    if (salvo === "falhou") return NextResponse.json({ erro: "indisponivel" }, { status: 503 });
     return comCookie(NextResponse.json({ moderacao: true }), quem.novo);
   }
 

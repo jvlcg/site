@@ -52,7 +52,7 @@ export function ListaDeFios({
   return (
     <ul className={`grid ${COLUNAS[colunas]} ${noTablet} ${FECHO} ${className}`}>
       {itens.map((item) => (
-        <li key={item.title} id={item.id} className="scroll-mt-28 border-t hairline pt-5 pb-9">
+        <li key={item.title} id={item.id} className="border-t hairline pt-5 pb-9">
           <Titulo className={TITULO_DE_ITEM}>
             {item.href ? (
               <Link href={item.href} className="text-[var(--accent)] underline-offset-4 hover:underline">
@@ -105,7 +105,7 @@ export function ListaComMargem({
         <li
           key={item.title}
           id={item.id}
-          className={`grid scroll-mt-28 gap-y-1 border-t hairline pt-5 pb-9 ${
+          className={`grid gap-y-1 border-t hairline pt-5 pb-9 ${
             numerada ? "grid-cols-[var(--margem)_1fr]" : "gap-x-6 sm:grid-cols-[var(--margem)_1fr]"
           }`}
         >

@@ -84,8 +84,7 @@ export function MaterialGratuito() {
               </Link>
               <p className="mt-4 max-w-md text-sm leading-relaxed text-faint">
                 A conta é gratuita, com a sua conta do Google. O site guarda o seu nome, o seu
-                e-mail, as aulas que você marcar e os pontos. Não é agendamento e não dá acesso a
-                nenhum dado clínico.
+                e-mail e os pontos. Não é agendamento e não dá acesso a nenhum dado clínico.
               </p>
             </>
           )}

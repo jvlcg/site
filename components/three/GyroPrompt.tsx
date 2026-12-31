@@ -34,8 +34,9 @@ export function GyroPrompt() {
         await requestGyro();
         setShow(false);
       }}
+      /* sai da frente com o menu ou o assistente aberto, ver globals.css */
+      data-flutuante=""
       className="glass fixed inset-x-0 bottom-24 z-40 mx-auto flex w-max items-center gap-2 rounded-full px-4 py-2.5 text-sm font-medium shadow-lg animate-[route-in_0.5s_ease]"
-      aria-label="Ativar efeito 3D imersivo com o movimento do aparelho"
     >
       <span className="h-2 w-2 rounded-full bg-[var(--accent)]" />
       Ativar profundidade 3D

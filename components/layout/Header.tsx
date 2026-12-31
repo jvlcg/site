@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { LogoLockup } from "./Logo";
 import { ThemeToggle } from "./ThemeToggle";
 import { SoundToggle } from "./SoundToggle";
 import { ContaAluno } from "@/components/ui/ContaAluno";
+import { desligarAtras } from "@/lib/atras-do-painel";
 import { whatsappLink } from "@/lib/site-config";
 
 /*
@@ -47,6 +48,7 @@ export function Header() {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  const botao = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -68,13 +70,33 @@ export function Header() {
     item da lista e cobre o "Contato".
   */
   useEffect(() => {
+    if (!open) return;
     const raiz = document.documentElement;
-    raiz.style.overflow = open ? "hidden" : "";
-    if (open) raiz.dataset.menu = "aberto";
-    else delete raiz.dataset.menu;
+    raiz.style.overflow = "hidden";
+    raiz.dataset.menu = "aberto";
+    const religar = desligarAtras("#conteudo, #rodape");
+
+    const noEsc = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setOpen(false);
+      botao.current?.focus();
+    };
+    /*
+      A partir de 1280 px o menu inteiro está na barra, e este painel some com o
+      botão de fechar. Um tablet deitado com o menu aberto ficava com a página
+      travada.
+    */
+    const larga = window.matchMedia("(min-width: 1280px)");
+    const aoAlargar = () => larga.matches && setOpen(false);
+
+    document.addEventListener("keydown", noEsc);
+    larga.addEventListener("change", aoAlargar);
     return () => {
       raiz.style.overflow = "";
       delete raiz.dataset.menu;
+      religar();
+      document.removeEventListener("keydown", noEsc);
+      larga.removeEventListener("change", aoAlargar);
     };
   }, [open]);
 
@@ -97,6 +119,7 @@ export function Header() {
     */
     <>
     <header
+      id="topo"
       className={`fixed inset-x-0 top-0 z-50 border-b transition-colors duration-300 ${
         open || scrolled ? "hairline" : "border-transparent"
       } ${scrolled && !open ? "backdrop-blur-xl" : ""}`}
@@ -117,7 +140,7 @@ export function Header() {
           Sem `aria-label` aqui, de propósito. O nome deste link vem do texto
           dentro dele. Ver a explicação no `LogoLockup`.
         */}
-        <Link href="/" className="shrink-0">
+        <Link href="/" onClick={() => setOpen(false)} className="shrink-0">
           <LogoLockup />
         </Link>
 
@@ -174,6 +197,7 @@ export function Header() {
             <span className="sr-only"> consulta pelo WhatsApp</span>
           </a>
           <button
+            ref={botao}
             type="button"
             aria-label={open ? "Fechar menu" : "Abrir menu"}
             aria-expanded={open}
@@ -214,6 +238,13 @@ export function Header() {
           menu não sumir antes de terminar de desaparecer.
         */
         inert={!open}
+        /*
+          Todo link daqui fecha o menu. Sem isto, tocar no item da página em que
+          a pessoa já está não fazia nada, e o menu parecia travado.
+        */
+        onClick={(e) => {
+          if ((e.target as Element).closest("a")) setOpen(false);
+        }}
         className={`fixed inset-0 top-[72px] z-40 flex flex-col transition-opacity duration-300 xl:hidden ${
           open ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0"
         }`}
@@ -222,7 +253,6 @@ export function Header() {
         <nav aria-label="Navegação móvel" className="flex-1 overflow-y-auto px-5 pt-4 pb-4 sm:px-8">
           <Link
             href="/busca"
-            onClick={() => setOpen(false)}
             className="mb-1 flex items-center gap-3 rounded-lg border hairline px-4 py-3 text-muted"
           >
             <svg

@@ -41,7 +41,7 @@ export function SecaoDupla({
   return (
     <section
       id={id}
-      className={`scroll-mt-28 ${distancia} ${faixa ? "com-faixa bg-[var(--faixa)] py-14 lg:py-16" : ""}`}
+      className={`${distancia} ${faixa ? "com-faixa bg-[var(--faixa)] py-14 lg:py-16" : ""}`}
     >
       <div className="mx-auto grid max-w-7xl gap-8 px-5 sm:px-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
         <div className="fixa-lateral">

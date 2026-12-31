@@ -1,4 +1,5 @@
 import crypto from "node:crypto";
+import { apagarMatriculas } from "./aluno";
 import { cifrar, decifrar } from "./cadastro";
 import { comandoRedis, paresDeHash, redisConfigurado } from "./redis";
 
@@ -294,22 +295,40 @@ export async function creditarIndicacao(codigo: string, emailIndicado: string): 
 }
 
 /**
- * Apaga tudo o que este arquivo guarda sobre um e-mail: a conta de pontos, o
- * código de indicação, a marca de indicação recebida e as aulas marcadas.
+ * Apaga tudo o que a conta de um e-mail deixou no banco: as matrículas, as
+ * aulas marcadas, o código de indicação, a indicação que a trouxe, as que ela
+ * fez e os pontos.
  *
  * Chamada quando a pessoa pede para sair. Apagar só a ficha deixava o nome e o
  * e-mail dela aqui.
+ *
+ * Os pontos saem por último, e `false` quer dizer que algo ficou: a conta
+ * continua na lista, e apagar de novo termina o serviço.
  */
-export async function apagarConta(email: string): Promise<void> {
-  const id = resumo(email);
-  const conta = await lerConta(email);
-  await comandoRedis("HDEL", CHAVE_PONTOS, id);
-  if (conta?.codigo) await comandoRedis("HDEL", CHAVE_AFILIADOS, conta.codigo);
-  await comandoRedis("HDEL", CHAVE_INDICADOS, id);
+export async function apagarConta(email: string): Promise<boolean> {
+  const alvo = email.trim().toLowerCase();
+  const id = resumo(alvo);
+  const [conta, progresso, indicacoes] = await Promise.all([
+    lerConta(alvo),
+    comandoRedis<string[]>("HKEYS", CHAVE_PROGRESSO),
+    comandoRedis<Record<string, string> | string[]>("HGETALL", CHAVE_INDICADOS),
+  ]);
+  if (!progresso || !indicacoes || !(await apagarMatriculas(alvo))) return false;
 
-  const campos = (await comandoRedis<string[]>("HKEYS", CHAVE_PROGRESSO)) ?? [];
-  const aulas = campos.filter((c) => c.startsWith(`${id}:`));
-  if (aulas.length > 0) await comandoRedis("HDEL", CHAVE_PROGRESSO, ...aulas);
+  const aulas = progresso.filter((campo) => campo.startsWith(`${id}:`));
+  const marcas = paresDeHash(indicacoes)
+    .filter(([campo, pacote]) => campo === id || decifrar<{ de: string }>(pacote)?.de === alvo)
+    .map(([campo]) => campo);
+
+  for (const [chave, campos] of [
+    [CHAVE_PROGRESSO, aulas],
+    [CHAVE_INDICADOS, marcas],
+    [CHAVE_AFILIADOS, conta ? [conta.codigo] : []],
+    [CHAVE_PONTOS, [id]],
+  ] as const) {
+    if (campos.length > 0 && (await comandoRedis("HDEL", chave, ...campos)) === null) return false;
+  }
+  return true;
 }
 
 /** Todas as contas, da maior para a menor. Só para a área restrita. */

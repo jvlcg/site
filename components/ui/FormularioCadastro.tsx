@@ -2,16 +2,22 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useTheme } from "next-themes";
+import { digitosDoTelefone, validarFicha } from "@/lib/cadastro-regras";
 import { whatsappLink } from "@/lib/site-config";
 import { EntrarComGoogle } from "./EntrarComGoogle";
 
 /**
  * Formulário do cadastro de pacientes.
  *
- * A validação existe nos dois lados de propósito. Aqui ela é conveniência —
- * apontar o erro antes de o visitante enviar. A que vale é a do servidor
- * (`lib/cadastro.ts`), porque qualquer coisa checada só no navegador pode ser
- * contornada por quem quiser.
+ * A conferência roda nos dois lados com as mesmas regras
+ * (`lib/cadastro-regras.ts`). Aqui ela aponta o erro na hora, sem gastar uma
+ * das poucas tentativas que o servidor aceita por minuto. A que vale é a dele.
+ *
+ * **Nada é enviado antes de a página terminar de carregar.** Num celular
+ * lento, tocar em "Enviar" antes disso mandava o formulário pelo jeito antigo
+ * do navegador, que escrevia nome, CPF e telefone no endereço da página. O
+ * botão começa desligado, o que também desliga o Enter, e o `method="post"`
+ * garante que os dados não vão para o endereço em caso nenhum.
  */
 
 type Campo = {
@@ -74,7 +80,7 @@ function mascarar(campo: string, valor: string): string {
       .replace(/\.(\d{3})(\d{1,2})$/, ".$1-$2");
   }
   if (campo === "telefone") {
-    const n = d.slice(0, 11);
+    const n = digitosDoTelefone(valor).slice(0, 11);
     if (n.length <= 10) return n.replace(/^(\d{2})(\d{4})(\d{0,4})/, "($1) $2-$3").replace(/[-\s()]*$/, "");
     return n.replace(/^(\d{2})(\d{5})(\d{0,4})/, "($1) $2-$3").replace(/-$/, "");
   }
@@ -99,7 +105,26 @@ export function FormularioCadastro() {
   const [erros, setErros] = useState<Record<string, string>>({});
   const [estado, setEstado] = useState<"parado" | "enviando" | "pronto">("parado");
   const [falha, setFalha] = useState("");
+  const [carregou, setCarregou] = useState(false);
+  const formulario = useRef<HTMLFormElement>(null);
   const recebido = useRef<HTMLHeadingElement>(null);
+
+  /*
+    Quem começou a digitar antes de a página terminar de carregar não perde o
+    que escreveu: os campos já têm o texto, e o estado ainda não sabia dele.
+  */
+  useEffect(() => {
+    const digitado = new FormData(formulario.current!);
+    setDados((d) => {
+      const novo = { ...d };
+      for (const campo of Object.keys(VAZIO) as (keyof typeof VAZIO)[]) {
+        const valor = digitado.get(campo);
+        if (!d[campo] && typeof valor === "string") novo[campo] = mascarar(campo, valor);
+      }
+      return novo;
+    });
+    setCarregou(true);
+  }, []);
 
   /*
     O formulário é alto e o aviso de recebido é curto: sem isto, quem enviava
@@ -116,10 +141,20 @@ export function FormularioCadastro() {
     setErros((e) => (e[campo] ? { ...e, [campo]: "" } : e));
   };
 
+  /** Mostra os erros e leva o foco para o primeiro campo com problema. */
+  function apontar(encontrados: Record<string, string>) {
+    setErros(encontrados);
+    document.getElementById(`campo-${Object.keys(encontrados)[0]}`)?.focus();
+  }
+
   async function enviar(evento: React.FormEvent) {
     evento.preventDefault();
-    setEstado("enviando");
+    if (estado === "enviando") return;
     setFalha("");
+    const conferido = validarFicha({ ...dados, consentimento: aceito });
+    if ("erros" in conferido) return apontar(conferido.erros);
+
+    setEstado("enviando");
     try {
       const resposta = await fetch("/api/cadastro", {
         method: "POST",
@@ -134,16 +169,13 @@ export function FormularioCadastro() {
       const corpo = await resposta.json().catch(() => ({}));
 
       if (resposta.ok) return setEstado("pronto");
-      if (corpo.erros) {
-        setErros(corpo.erros);
-        setEstado("parado");
-        // leva o foco para o primeiro campo com problema
-        const primeiro = Object.keys(corpo.erros)[0];
-        document.getElementById(`campo-${primeiro}`)?.focus();
-        return;
-      }
-      setFalha(corpo.erro ?? "Não foi possível enviar agora.");
       setEstado("parado");
+      if (corpo.erros) return apontar(corpo.erros);
+      setFalha(
+        resposta.status === 429
+          ? "Foram muitas tentativas seguidas. Espere alguns minutos e tente de novo."
+          : "O cadastro está fora do ar agora. Tente de novo mais tarde."
+      );
     } catch {
       setFalha("Sem conexão com o servidor. Tente de novo.");
       setEstado("parado");
@@ -186,7 +218,18 @@ export function FormularioCadastro() {
     ) : null;
 
   return (
-    <form onSubmit={enviar} noValidate>
+    <form ref={formulario} method="post" onSubmit={enviar} noValidate>
+      <noscript>
+        <p className="mb-8 border-b hairline pb-8 text-lg leading-relaxed">
+          O cadastro precisa de JavaScript, que está desligado neste navegador. Fale com a
+          secretaria{" "}
+          <a href={whatsappLink()} className="text-[var(--accent)] underline underline-offset-4">
+            pelo WhatsApp
+          </a>
+          .
+        </p>
+      </noscript>
+
       {/*
         O atalho do Google vem antes dos campos, que é onde ele serve para
         alguma coisa: depois de a pessoa já ter digitado o nome e o e-mail,
@@ -321,12 +364,27 @@ export function FormularioCadastro() {
       </label>
 
       {falha && (
-        <p role="alert" className="texto-erro mt-5 border-l-2 border-current pl-4">
-          {falha}
+        <p role="alert" className="texto-erro mt-5">
+          {falha} Se preferir, fale com a secretaria{" "}
+          <a
+            href={whatsappLink()}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline underline-offset-4"
+          >
+            pelo WhatsApp
+          </a>
+          .
         </p>
       )}
 
-      <button type="submit" disabled={estado === "enviando"} className="btn-primary mt-7 w-full sm:w-auto">
+      {/* `aria-disabled` durante o envio: desligar de verdade tiraria o foco daqui */}
+      <button
+        type="submit"
+        disabled={!carregou}
+        aria-disabled={estado === "enviando"}
+        className="btn-primary mt-7 w-full sm:w-auto"
+      >
         {estado === "enviando" ? "Enviando…" : "Enviar cadastro"}
       </button>
 

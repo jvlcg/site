@@ -39,7 +39,7 @@ function Titulo({ children }: { children: ReactNode }) {
 
 export function Footer() {
   return (
-    <footer className="relative mt-28 border-t hairline">
+    <footer id="rodape" className="relative mt-28 border-t hairline">
       {/* As duas faixas do rodapé usam as mesmas três colunas, para os textos
           de baixo caírem alinhados com os de cima. */}
       <div className="mx-auto max-w-7xl px-5 py-16 text-sm text-muted sm:px-8">

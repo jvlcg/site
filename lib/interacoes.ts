@@ -118,12 +118,16 @@ export async function votoDe(slug: string, quem: string): Promise<Voto | null> {
  * É o comportamento que as pessoas já esperam de qualquer botão de joinha, e
  * evita o beco sem saída de quem clicou por engano e não encontra como
  * cancelar.
+ *
+ * `null` quando o banco não gravou.
  */
-export async function votar(slug: string, quem: string, voto: Voto): Promise<Contagem> {
+export async function votar(slug: string, quem: string, voto: Voto): Promise<Contagem | null> {
   const atual = await votoDe(slug, quem);
-  if (atual === voto) await comandoRedis("HDEL", chaveVotos(slug), quem);
-  else await comandoRedis("HSET", chaveVotos(slug), quem, String(voto));
-  return contarVotos(slug);
+  const gravou =
+    atual === voto
+      ? await comandoRedis("HDEL", chaveVotos(slug), quem)
+      : await comandoRedis("HSET", chaveVotos(slug), quem, String(voto));
+  return gravou === null ? null : contarVotos(slug);
 }
 
 /** Os comentários já aprovados, do mais recente para o mais antigo. */
@@ -157,15 +161,16 @@ export async function listarPendentes(slug: string): Promise<Comentario[]> {
 /**
  * Guarda um comentário novo — sempre na fila de pendentes.
  *
- * Devolve `null` quando o texto não sobrevive à limpeza (só espaço, ou vazio
- * depois de tirar o que não é texto).
+ * "vazio" quando o texto não sobrevive à limpeza (só espaço, ou nada depois de
+ * tirar o que não é texto). "falhou" quando o banco não gravou: dizer
+ * "recebido" ali perderia o comentário sem ninguém saber.
  */
 export async function comentar(
   slug: string,
   entrada: { nome: string; texto: string; aluno: boolean; suspeito?: boolean }
-): Promise<Comentario | null> {
+): Promise<"gravado" | "vazio" | "falhou"> {
   const texto = limpar(entrada.texto).slice(0, LIMITE_TEXTO);
-  if (!texto) return null;
+  if (!texto) return "vazio";
 
   const comentario: Comentario = {
     id: crypto.randomUUID(),
@@ -175,38 +180,44 @@ export async function comentar(
     aluno: entrada.aluno,
     ...(entrada.suspeito ? { suspeito: true } : {}),
   };
-  await comandoRedis("LPUSH", chavePendentes(slug), JSON.stringify(comentario));
-  return comentario;
+  const gravou = await comandoRedis("LPUSH", chavePendentes(slug), JSON.stringify(comentario));
+  return gravou === null ? "falhou" : "gravado";
 }
 
-/** Aprova um pendente: sai da fila e entra na lista pública. */
+/**
+ * Aprova um pendente: entra na lista pública e sai da fila, nesta ordem.
+ *
+ * Se o banco falhar no meio, o comentário fica nos dois lugares, e aprovar de
+ * novo termina o serviço. Na ordem inversa ele sumiria.
+ */
 export async function aprovar(slug: string, id: string): Promise<boolean> {
-  const pendentes = await listarPendentes(slug);
-  const alvo = pendentes.find((c) => c.id === id);
+  const alvo = (await listarPendentes(slug)).find((c) => c.id === id);
   if (!alvo) return false;
   const linha = JSON.stringify(alvo);
-  await comandoRedis("LREM", chavePendentes(slug), 0, linha);
-  await comandoRedis("LPUSH", chaveComentarios(slug), linha);
-  return true;
+  const jaPublicado = (await listarComentarios(slug)).some((c) => c.id === id);
+  if (!jaPublicado && (await comandoRedis("LPUSH", chaveComentarios(slug), linha)) === null) return false;
+  return (await comandoRedis("LREM", chavePendentes(slug), 0, linha)) !== null;
 }
 
 /** Recusa um pendente, ou remove um já publicado. */
 export async function remover(slug: string, id: string): Promise<boolean> {
+  let achou = false;
   for (const chave of [chavePendentes(slug), chaveComentarios(slug)]) {
     const bruto = await comandoRedis<string[]>("LRANGE", chave, 0, 199);
-    if (!Array.isArray(bruto)) continue;
+    if (!Array.isArray(bruto)) return false;
     for (const linha of bruto) {
+      let deste = false;
       try {
-        if ((JSON.parse(linha) as Comentario).id === id) {
-          await comandoRedis("LREM", chave, 0, linha);
-          return true;
-        }
+        deste = (JSON.parse(linha) as Comentario).id === id;
       } catch {
         /* entrada corrompida: ignora */
       }
+      if (!deste) continue;
+      if ((await comandoRedis("LREM", chave, 0, linha)) === null) return false;
+      achou = true;
     }
   }
-  return false;
+  return achou;
 }
 
 /**

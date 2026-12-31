@@ -23,14 +23,21 @@ const EXEMPLOS = ["insônia", "dor crônica", "check-up", "telemedicina", "cansa
  *
  * **O termo vai para a URL.** `/busca?q=insonia` pode ser compartilhado,
  * guardado e encontrado no histórico, e o botão "voltar" faz o que se espera.
- * Sem isso a busca existiria só enquanto a aba estivesse aberta.
+ * Sem isso a busca existiria só enquanto a aba estivesse aberta. Na volta, o
+ * Next devolve a página como ela foi aberta, sem o termo: por isso o campo
+ * começa pelo endereço quando `inicial` vem vazio.
  *
  * **O resultado é anunciado.** Quem usa leitor de tela não vê a lista mudar;
  * o `aria-live` diz quantos resultados apareceram. Sem ele, digitar no campo
  * não produz retorno nenhum.
  */
 export function Busca({ itens, inicial = "" }: { itens: ItemBusca[]; inicial?: string }) {
-  const [consulta, setConsulta] = useState(inicial);
+  const [consulta, setConsulta] = useState(
+    () =>
+      inicial ||
+      (typeof window === "undefined" ? "" : new URLSearchParams(window.location.search).get("q")) ||
+      ""
+  );
   const [todos, setTodos] = useState(false);
   const campo = useRef<HTMLInputElement>(null);
   const lista = useRef<HTMLUListElement>(null);
@@ -39,25 +46,26 @@ export function Busca({ itens, inicial = "" }: { itens: ItemBusca[]; inicial?: s
   const visiveis = todos ? resultados : resultados.slice(0, PRIMEIROS);
   const procurou = consulta.trim().length > 1;
 
-  /*
-    A URL acompanha a digitação, mas com `replaceState`: cada tecla criando
-    uma entrada no histórico faria o botão "voltar" percorrer letra por letra
-    o que a pessoa escreveu, em vez de sair da busca.
-  */
-  useEffect(() => {
-    const url = new URL(window.location.href);
-    if (consulta) url.searchParams.set("q", consulta);
-    else url.searchParams.delete("q");
-    window.history.replaceState(null, "", url);
-  }, [consulta]);
-
   useEffect(() => {
     campo.current?.focus();
   }, []);
 
+  /*
+    A URL acompanha a digitação, mas com `replaceState`: cada tecla criando
+    uma entrada no histórico faria o botão "voltar" percorrer letra por letra
+    o que a pessoa escreveu, em vez de sair da busca.
+
+    Nunca num efeito da montagem: ali o Next ainda não acompanha o histórico,
+    a entrada fica sem os dados dele, e o "voltar" troca o endereço sem trocar
+    a página.
+  */
   function procurar(termo: string) {
     setConsulta(termo);
     setTodos(false);
+    const url = new URL(window.location.href);
+    if (termo) url.searchParams.set("q", termo);
+    else url.searchParams.delete("q");
+    window.history.replaceState(null, "", url);
   }
 
   /** O foco vai para o primeiro resultado novo; o botão que o tinha some. */
