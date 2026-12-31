@@ -83,7 +83,9 @@ for (const arquivo of readdirSync(DIR).filter((f) => f.endsWith(".mdx"))) {
   revistos++;
   const erro = (m) => erros.push(`${slug}: ${m}`);
   const aviso = (m) => avisos.push(`${slug}: ${m}`);
-  const texto = `${data.title} ${data.description} ${content}`;
+  // As perguntas também são publicadas, na página e no Schema.
+  const perguntas = (data.faq ?? []).map((f) => `${f.question} ${f.answer}`).join(" ");
+  const texto = `${data.title} ${data.description} ${content} ${perguntas}`;
 
   if (!data.referencias.length) erro("lista de referências vazia");
   for (const r of data.referencias) {
@@ -91,6 +93,11 @@ for (const arquivo of readdirSync(DIR).filter((f) => f.endsWith(".mdx"))) {
   }
   if ((data.faq ?? []).length < 4) erro("menos de quatro perguntas frequentes");
   if (!data.description || data.description.length > 160) erro("descrição ausente ou acima de 160 caracteres");
+  // Em 390 px a quarta coluna fica fora da tela, e costuma ser a do "o que fazer".
+  for (const [linha] of content.matchAll(/^\|(?:\s*:?-+:?\s*\|)+\s*$/gm)) {
+    const colunas = linha.trim().split("|").length - 2;
+    if (colunas > 3) erro(`tabela de ${colunas} colunas: no celular a última some`);
+  }
   if (!cannabis && /cannab|canabi/i.test(texto)) erro("menciona cannabis fora da categoria");
   for (const p of PROIBIDO) if (p.test(texto)) erro(`trecho vetado: ${texto.match(p)[0]}`);
 
