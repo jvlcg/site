@@ -4,7 +4,7 @@ import { PageHero } from "@/components/ui/PageHero";
 import { Pergunta } from "@/components/ui/FaqAccordion";
 import { SecaoDupla } from "@/components/ui/SecaoDupla";
 import { CtaSection } from "@/components/ui/CtaSection";
-import { FAQ_COMPLETO, CATEGORIAS, faqForSchema, pedacos } from "@/lib/chat-faq";
+import { FAQ_COMPLETO, CATEGORIAS, faqForSchema, pedacos, recuoDaLinha } from "@/lib/chat-faq";
 import { repartirComLinks } from "@/lib/auto-links";
 import { site, whatsappLink } from "@/lib/site-config";
 import { JsonLd, breadcrumbSchema, faqSchema, medicalWebPageSchema } from "@/lib/schema";
@@ -59,7 +59,7 @@ function Resposta({ texto, usados }: { texto: string; usados: Set<string> }) {
       {texto.split("\n\n").map((par, i) => (
         <p key={i}>
           {par.split("\n").map((l, k) => (
-            <span key={k} className={k > 0 ? "mt-1.5 block" : "block"}>
+            <span key={k} className={`block ${k > 0 ? "mt-1.5" : ""} ${recuoDaLinha(l)}`}>
               {linha(l)}
             </span>
           ))}

@@ -152,6 +152,7 @@ export function Player({ video, titulo, capa }: Props) {
       <Capa
         src={capa ?? CAPA_PADRAO(video.id)}
         titulo={titulo}
+        sizes="(min-width: 1024px) 860px, 92vw"
         eager
         className="h-full w-full object-cover"
       />

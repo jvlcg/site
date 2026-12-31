@@ -104,6 +104,7 @@ export default function CursosPage() {
                     <Capa
                       src={capaDaPrimeira(c)}
                       titulo={c.titulo}
+                      sizes="(min-width: 640px) 416px, 92vw"
                       className="h-full w-full object-cover"
                     />
                   </div>

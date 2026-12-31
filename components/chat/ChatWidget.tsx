@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Estetoscopio } from "@/components/ui/Estetoscopio";
 import { site, whatsappLink } from "@/lib/site-config";
-import { FAQ_CHAT, CATEGORIAS, pedacos, type FaqEntry } from "@/lib/chat-faq";
+import { FAQ_CHAT, CATEGORIAS, pedacos, recuoDaLinha, type FaqEntry } from "@/lib/chat-faq";
 
 type Msg = { role: "user" | "assistant"; content: string };
 
@@ -27,7 +27,7 @@ function RichText({ text, aoSair }: { text: string; aoSair: () => void }) {
   return (
     <>
       {text.split("\n").map((linha, i) => (
-        <span key={i} className={i > 0 ? "mt-2 block" : "block"}>
+        <span key={i} className={`block ${i > 0 ? "mt-2" : ""} ${recuoDaLinha(linha)}`}>
           {pedacos(linha).map((p, j) =>
             p.negrito ? (
               <strong key={j} className="font-semibold text-[var(--fg)]">

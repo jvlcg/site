@@ -21,7 +21,7 @@ export function GoogleRating({ className = "" }: { className?: string }) {
         <span>
           <span className={TITULO_DE_ITEM}>Avaliações no Google</span>
           <span className="mt-1 block text-muted">
-            Ficam no perfil do consultório no Google, fora deste site.
+            Ficam no perfil do consultório no Google.
           </span>
         </span>
         <span className="font-semibold text-[var(--accent)] underline-offset-4 group-hover:underline">

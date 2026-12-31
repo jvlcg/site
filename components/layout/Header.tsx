@@ -109,8 +109,8 @@ export function Header() {
         O menu inteiro aparece a partir de 1280 px, a largura de notebook. Dez
         itens, a marca e quatro botões cabem ali com pouca folga: item novo, ou
         rótulo mais comprido, pede medir de novo com a letra de reserva, que é
-        mais larga. O que não cabe não quebra linha, empurra o botão de agendar
-        para fora da tela.
+        mais larga, e com um nome comprido no lugar de "Entrar". O que não cabe
+        não quebra linha, empurra o botão de agendar para fora da margem.
       */}
       <div className="mx-auto flex h-[72px] max-w-7xl items-center justify-between gap-3 px-5 sm:px-8">
         {/*
@@ -129,7 +129,7 @@ export function Header() {
                 key={link.href}
                 href={link.href}
                 aria-current={active ? "page" : undefined}
-                className={`whitespace-nowrap px-2 py-2 font-display text-base font-medium decoration-[1.5px] underline-offset-[7px] transition-colors hover:text-[var(--accent)] ${
+                className={`whitespace-nowrap px-[0.42rem] py-2 font-display text-base font-medium decoration-[1.5px] underline-offset-[7px] transition-colors hover:text-[var(--accent)] ${
                   active ? "text-[var(--accent)] underline" : ""
                 }`}
               >

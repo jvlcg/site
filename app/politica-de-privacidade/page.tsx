@@ -327,7 +327,7 @@ export default function PrivacidadePage() {
       <PageHero
         compacto
         title="Política de privacidade"
-        lede="Como este site e o consultório tratam os seus dados pessoais, conforme a LGPD (Lei nº 13.709/2018) e o sigilo médico."
+        lede="Como este site e o consultório tratam os seus dados pessoais, conforme a LGPD (Lei nº 13.709/2018) e o sigilo médico."
         breadcrumbs={[
           { name: "Início", path: "/" },
           { name: "Política de privacidade", path: "/politica-de-privacidade" },

@@ -1164,7 +1164,7 @@ html[data-galeria="visivel"] .mascotes {
   que saíram na medida certa de primeira: percebe-se ao comparar duas páginas,
   não se percebe ao ler uma.
 
-  Por isso a geometria **não** usa `--fundo-f*`, que chega a 64%: aquilo é
+  Por isso a geometria **não** usa `--fundo-f*`, que chega a 45%: aquilo é
   força de mancha difusa, e traço fino na mesma porcentagem grita.
 */
 

@@ -44,7 +44,8 @@ const linha = (p: Publication): ItemComMargem => ({
   local: (
     <>
       <cite>{p.venue}</cite>
-      {p.details && `, ${p.details}`}
+      {/* espaço que não quebra: "p." não fica sozinho no fim da linha */}
+      {p.details && `, ${p.details.replaceAll(". ", ".\u00a0")}`}
     </>
   ),
   text: <Autores value={p.authors} />,

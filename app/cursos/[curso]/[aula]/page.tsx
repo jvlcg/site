@@ -237,6 +237,7 @@ export default async function AulaPage({ params }: Props) {
                       <Capa
                         src={capaDa(a)}
                         titulo={a.titulo}
+                        sizes="112px"
                         className="aspect-video w-28 shrink-0 rounded-lg object-cover"
                       />
                       <span className="min-w-0 text-sm font-medium leading-snug group-hover:text-[var(--accent)]">

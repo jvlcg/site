@@ -137,6 +137,7 @@ export default async function CursoPage({ params }: Props) {
                       <Capa
                         src={capaDa(a)}
                         titulo={a.titulo}
+                        sizes="(min-width: 640px) 160px, 128px"
                         className="aspect-video w-32 shrink-0 rounded-lg object-cover sm:w-40"
                       />
                       <span className="min-w-0 flex-1">

@@ -9,7 +9,7 @@ import { JsonLd, breadcrumbSchema } from "@/lib/schema";
 export const metadata: Metadata = {
   title: "Cadastro de pacientes",
   description:
-    "Deixe seus dados prontos para a consulta com o Dr. José Victor, em Goiânia ou por telemedicina. O cadastro é gratuito, e o agendamento é feito pelo WhatsApp.",
+    "Deixe seus dados prontos para a consulta com o Dr. José Victor, em Goiânia ou por telemedicina. O cadastro é gratuito. O horário é marcado pelo WhatsApp.",
   alternates: { canonical: "/cadastro" },
 };
 

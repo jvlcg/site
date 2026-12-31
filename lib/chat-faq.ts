@@ -346,6 +346,12 @@ export function pedacos(linha: string): Pedaco[] {
     });
 }
 
+/** Recuo de item de lista ("•" ou "**1.**"): o texto não volta por baixo do marcador. */
+export function recuoDaLinha(linha: string): string {
+  if (linha.startsWith("•")) return "pl-[0.8em] -indent-[0.8em]";
+  return /^\*\*\d\.\*\*/.test(linha) ? "pl-[1.2em] -indent-[1.2em]" : "";
+}
+
 /** Texto limpo (sem marcação), para o Schema FAQPage e o llms.txt. */
 export function plain(a: string) {
   return pedacos(a)
