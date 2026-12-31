@@ -241,11 +241,14 @@ function distribuida(
     a antiga página de cannabis medicinal (removida depois), que caiu com
     dourado dominante, e ela saía lavada ao lado das vizinhas. Mesma
     porcentagem, metade da presença.
+
+    As três já foram um quarto mais fortes (46 e 64 na dominante). Em telas
+    grandes a mancha caía atrás do parágrafo de abertura e brigava com ele.
   */
   const dominante = i % 3;
   const forca = (n: number) => {
-    if (n !== dominante) return n === (dominante + 1) % 3 ? 24 : 14;
-    return n === 2 ? 64 : 46;
+    if (n !== dominante) return n === (dominante + 1) % 3 ? 20 : 12;
+    return n === 2 ? 50 : 36;
   };
 
   const duracao = Math.round(entre(11, 22));

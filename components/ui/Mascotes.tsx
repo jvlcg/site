@@ -34,23 +34,30 @@ import { Termometro } from "./Termometro";
  * ## Quantos aparecem: depende do tamanho da tela
  *
  * **No computador, os dois juntos**, empilhados no canto, em toda página. Cabe
- * folgado e é o que o Dr. José Victor quer: quem chega vê as duas ofertas — a
- * consulta e os cursos — sem depender de ficar meio minuto na mesma página.
+ * folgado e é o que o Dr. José Victor quer: quem chega vê os dois.
+ *
+ * **Mas um balão por vez.** O primeiro fala, espera uma resposta e cala; só
+ * então o segundo abre a boca. Eram dois balões abertos ao mesmo tempo, e em
+ * tela de notebook eles cobriam a coluna esquerda do texto.
  *
  * **No celular, um de cada vez**, alternando o tempo de tela no mesmo canto.
  * Ali um balão já ocupa boa parte da largura; dois seriam uma parede na frente
  * do conteúdo, e é justamente o que se pediu para evitar.
  *
- * As entradas são **escalonadas** mesmo no computador — o segundo entra alguns
- * segundos depois do primeiro. Os dois digitando ao mesmo tempo seriam duas
- * vozes sobrepostas, e ninguém lê duas frases sendo escritas em paralelo. Com
- * o intervalo, os dois ficam na tela juntos e cada um fala na sua vez.
+ * Os dois saem de cima da galeria de fotos enquanto ela está na tela.
  */
 
 const CHAVE_NEGADOS = "mascote-negados";
 const CHAVE_VEZ = "mascote-vez";
 
 type Nome = "esteto" | "termo";
+
+/**
+ * Ancorado no canto esquerdo porque o direito já tem WhatsApp, assistente e o
+ * atalho do cadastro — mais um ali viraria uma parede de botões.
+ */
+const CANTO =
+  "mascotes fixed bottom-4 left-4 z-[60] flex flex-col items-start gap-3 sm:bottom-6 sm:left-6";
 
 function lerNegados(): Nome[] {
   try {
@@ -96,6 +103,57 @@ function proximaVez(): Nome {
   } catch {
     return Math.random() < 0.5 ? "esteto" : "termo";
   }
+}
+
+/**
+ * Os dois no canto, com a palavra passando de um para o outro.
+ *
+ * O elenco é decidido quando a página abre e não muda: recusar o primeiro no
+ * meio da conversa não pode reiniciar o segundo.
+ */
+function OsDois({ agenda, aoNegar }: { agenda: Nome; aoNegar: (quem: Nome) => void }) {
+  const [elenco] = useState<Nome[]>(() => {
+    const recusados = lerNegados();
+    return (["esteto", "termo"] as Nome[]).filter((n) => !recusados.includes(n));
+  });
+  /** De quem é a palavra. Depois do último, os dois saem juntos. */
+  const [vez, setVez] = useState(0);
+  const [acabou, setAcabou] = useState(false);
+
+  const passar = useCallback(() => {
+    if (vez < elenco.length - 1) setVez(vez + 1);
+    else setAcabou(true);
+  }, [vez, elenco.length]);
+
+  if (elenco.length === 0) return null;
+
+  return (
+    <div
+      data-flutuante=""
+      className={`${CANTO} transition-[opacity,visibility] duration-500 ${acabou ? "invisible opacity-0" : ""}`}
+    >
+      {elenco.map((nome, ordem) => (
+        <Mascote
+          key={nome}
+          personagem={nome === "esteto" ? ESTETO : TERMO}
+          Desenho={nome === "esteto" ? Estetoscopio : Termometro}
+          /*
+            Com os dois em cena, um convida a agendar e o outro fala do que é
+            dele — nunca os dois da mesma coisa. Quem convida é o da vez, que
+            alterna a cada página. Sozinho, ele alterna por conta própria,
+            senão repetiria o mesmo assunto a visita inteira.
+          */
+          missaoFixa={elenco.length === 2 ? (nome === agenda ? "agenda" : "propria") : undefined}
+          calado={ordem !== vez}
+          aoCalar={passar}
+          esperaResposta={ordem === elenco.length - 1 ? 30 : 12}
+          // recusar um dá a palavra ao outro; quem clicou no convite já foi atendido
+          aoSair={(recusou) => (recusou ? passar() : setAcabou(true))}
+          aoNegar={() => aoNegar(nome)}
+        />
+      ))}
+    </div>
+  );
 }
 
 export function Mascotes() {
@@ -176,67 +234,10 @@ export function Mascotes() {
 
   if (negados === null || cabemOsDois === null) return null;
 
-  /*
-    Ancorado no canto esquerdo porque o direito já tem WhatsApp, assistente e
-    o atalho do cadastro — mais um ali viraria uma parede de botões.
-
-    `items-start` para os dois balões alinharem pela esquerda em vez de
-    esticarem: cada um tem a largura do próprio texto.
-  */
-  const canto = "fixed bottom-4 left-4 z-[60] flex flex-col items-start gap-3 sm:bottom-6 sm:left-6";
-
   // ---------------------------------------------- computador: os dois juntos
   if (cabemOsDois) {
-    const mostrar = (["esteto", "termo"] as Nome[]).filter((n) => !negados.includes(n));
-    if (mostrar.length === 0) return null;
-
-    /**
-     * Com os dois em cena, um fala do agendamento e o outro fala do que é dele
-     * — nunca os dois da mesma coisa.
-     *
-     * Era o defeito relatado: dois balões lado a lado convidando para o mesmo
-     * WhatsApp, com frases irmãs. Cada mascote alternava a missão por um
-     * contador próprio, mas como no computador eles entram sempre juntos os
-     * contadores andavam em sincronia e caíam na mesma missão.
-     *
-     * Quem carrega o convite de agendar é **o da vez** — o mesmo `emCena` que
-     * no celular decide quem aparece. Ele já alterna a cada página e sobrevive
-     * a recarga (contador em `localStorage`), então sai de graça e nenhum dos
-     * dois fica preso num papel só durante a visita.
-     *
-     * Só vale quando há dois. Sobrando um, ele volta a alternar sozinho —
-     * senão quem recusou o Termô ouviria do Estetô o mesmo assunto para sempre.
-     */
-    const dupla = mostrar.length === 2;
-    const agendaEDo: Nome = emCena ?? "esteto";
-
-    return (
-      <div data-flutuante="" className={canto}>
-        {mostrar.map((nome, i) => {
-          const eEsteto = nome === "esteto";
-          return (
-            <Mascote
-              key={nome}
-              personagem={eEsteto ? ESTETO : TERMO}
-              Desenho={eEsteto ? Estetoscopio : Termometro}
-              missaoFixa={dupla ? (nome === agendaEDo ? "agenda" : "propria") : undefined}
-              /*
-                Escalonado: o segundo entra sete segundos depois do primeiro.
-
-                Os dois ficam na tela juntos, que é o pedido, mas não digitam
-                ao mesmo tempo — duas frases sendo escritas em paralelo não se
-                leem, e as duas animações disputariam a mesma thread.
-
-                Quando só um sobrou (o outro foi recusado), ele entra no tempo
-                normal em vez de esperar a vez de alguém que não vem.
-              */
-              esperaSegundos={i === 0 ? 4 : 11}
-              aoNegar={() => negar(nome)}
-            />
-          );
-        })}
-      </div>
-    );
+    // `key` pela página: a cada uma, a conversa recomeça do primeiro
+    return <OsDois key={caminho} agenda={emCena ?? "esteto"} aoNegar={negar} />;
   }
 
   // ------------------------------------------------- celular: um de cada vez
@@ -257,7 +258,7 @@ export function Mascotes() {
       o React reaproveitaria o componente, e o novo personagem herdaria o
       estado de conversa do anterior — entrando já no meio de uma frase.
     */
-    <div data-flutuante="" className={canto}>
+    <div data-flutuante="" className={CANTO}>
       {emCena === "esteto" ? (
         <Mascote key="esteto" personagem={ESTETO} Desenho={Estetoscopio} {...comum} />
       ) : (

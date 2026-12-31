@@ -4,6 +4,24 @@ import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Photo } from "@/lib/gallery";
 
+/** Botões da foto ampliada: legíveis sobre foto clara e sobre o fundo escuro. */
+const BOTAO =
+  "absolute z-10 flex h-12 w-12 items-center justify-center rounded-lg border border-white/25 bg-black/70 text-white transition-colors hover:bg-black";
+
+function Traco({ d }: { d: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+      className="h-6 w-6 fill-none stroke-current stroke-2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d={d} />
+    </svg>
+  );
+}
+
 /**
  * Fotos da clínica, inteiras, em fileiras simétricas (em pé, deitada, em pé),
  * que abrem em tela cheia. Navegação por teclado (setas/Esc) e por toque.
@@ -60,9 +78,34 @@ export function PhotoGallery({ photos }: { photos: Photo[] }) {
   // swipe no mobile
   const [touchX, setTouchX] = useState<number | null>(null);
 
+  /*
+    Os bonecos flutuantes ficam no canto de baixo e cobririam as fotos. Enquanto
+    a galeria passa pelos 40% de baixo da tela, `app/globals.css` os esconde.
+  */
+  const grade = useRef<HTMLUListElement>(null);
+  useEffect(() => {
+    if (!grade.current) return;
+    const raiz = document.documentElement;
+    const vigia = new IntersectionObserver(
+      ([e]) => {
+        if (e.isIntersecting) raiz.dataset.galeria = "visivel";
+        else delete raiz.dataset.galeria;
+      },
+      { rootMargin: "-60% 0px 0px 0px" }
+    );
+    vigia.observe(grade.current);
+    return () => {
+      vigia.disconnect();
+      delete raiz.dataset.galeria;
+    };
+  }, []);
+
   return (
     <>
-      <ul className="grid grid-flow-dense grid-cols-2 gap-x-3 gap-y-5 sm:grid-cols-[4fr_9fr_4fr] sm:gap-x-4 sm:gap-y-7">
+      <ul
+        ref={grade}
+        className="grid grid-flow-dense grid-cols-2 gap-x-3 gap-y-5 sm:grid-cols-[4fr_9fr_4fr] sm:gap-x-4 sm:gap-y-7"
+      >
         {photos.map((p, i) => {
           const deitada = p.width > p.height;
           return (
@@ -113,9 +156,9 @@ export function PhotoGallery({ photos }: { photos: Photo[] }) {
               type="button"
               onClick={close}
               aria-label="Fechar"
-              className="absolute right-4 top-4 z-10 flex h-11 w-11 items-center justify-center rounded-lg bg-black/60 text-2xl text-white transition-colors hover:bg-white/20"
+              className={`${BOTAO} right-3 top-3 sm:right-6 sm:top-6`}
             >
-              ×
+              <Traco d="M6 6l12 12M18 6L6 18" />
             </button>
             <button
               type="button"
@@ -124,9 +167,9 @@ export function PhotoGallery({ photos }: { photos: Photo[] }) {
                 prev();
               }}
               aria-label="Foto anterior"
-              className="absolute left-3 z-10 flex h-12 w-12 items-center justify-center rounded-lg bg-black/60 text-2xl text-white transition-colors hover:bg-white/20 sm:left-8"
+              className={`${BOTAO} left-3 sm:left-6`}
             >
-              ‹
+              <Traco d="M15 5l-7 7 7 7" />
             </button>
             <figure onClick={(e) => e.stopPropagation()}>
               {/*
@@ -151,8 +194,8 @@ export function PhotoGallery({ photos }: { photos: Photo[] }) {
               />
               <figcaption className="mt-4 text-center text-white/80">
                 {photos[open].caption}
-                <span className="font-mono-tech ml-3 text-sm text-white/60">
-                  {open + 1}/{photos.length}
+                <span className="ml-3 text-sm text-white/70">
+                  {open + 1} de {photos.length}
                 </span>
               </figcaption>
             </figure>
@@ -163,9 +206,9 @@ export function PhotoGallery({ photos }: { photos: Photo[] }) {
                 next();
               }}
               aria-label="Próxima foto"
-              className="absolute right-3 z-10 flex h-12 w-12 items-center justify-center rounded-lg bg-black/60 text-2xl text-white transition-colors hover:bg-white/20 sm:right-8"
+              className={`${BOTAO} right-3 sm:right-6`}
             >
-              ›
+              <Traco d="M9 5l7 7-7 7" />
             </button>
           </>
         )}

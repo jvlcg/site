@@ -72,6 +72,15 @@ const vezes = new Map<string, number>();
  */
 const PADRAO_ESPERA = 4;
 
+/**
+ * O menu, o assistente ou a galeria estão na frente? É o mesmo que a folha de
+ * estilo consulta para esconder os personagens (`app/globals.css`).
+ */
+function escondido() {
+  const { menu, chat, galeria } = document.documentElement.dataset;
+  return menu === "aberto" || chat === "aberto" || galeria === "visivel";
+}
+
 type Props = {
   personagem: Personagem;
   /** O desenho. Recebe humor e tamanho — os dois têm a mesma assinatura. */
@@ -93,8 +102,22 @@ type Props = {
    * volta a valer — aí ela é exatamente o que se quer.
    */
   missaoFixa?: "propria" | "agenda";
-  /** Avisa o pai que a conversa acabou — ou que a pessoa fechou. */
-  aoSair?: () => void;
+  /**
+   * Fica em cena sem falar: o balão some e só o personagem continua ali.
+   *
+   * É como os dois ficam juntos no computador sem dois balões na tela: quem
+   * não está com a vez espera calado.
+   */
+  calado?: boolean;
+  /**
+   * Terminou de falar e já esperou uma resposta: a vez pode passar. Quando
+   * existe, é o pai que tira os personagens de cena.
+   */
+  aoCalar?: () => void;
+  /** Segundos com os botões na tela antes de calar ou de sair. */
+  esperaResposta?: number;
+  /** Avisa o pai que a conversa acabou, e se foi porque a pessoa recusou. */
+  aoSair?: (recusou: boolean) => void;
   /**
    * A pessoa disse que não quer: fechou no X ou clicou em "Agora não".
    *
@@ -112,6 +135,9 @@ export function Mascote({
   ativo = true,
   esperaSegundos = PADRAO_ESPERA,
   missaoFixa,
+  calado = false,
+  aoCalar,
+  esperaResposta = 30,
   aoSair,
   aoNegar,
 }: Props) {
@@ -148,17 +174,23 @@ export function Mascote({
   const falaAtual = conversa[indice];
 
   /** O pai só é avisado uma vez, mesmo que saída e término se cruzem. */
-  const avisarSaida = useCallback(() => {
-    if (avisou.current) return;
-    avisou.current = true;
-    aoSair?.();
-  }, [aoSair]);
+  const avisarSaida = useCallback(
+    (recusou = false) => {
+      if (avisou.current) return;
+      avisou.current = true;
+      aoSair?.(recusou);
+    },
+    [aoSair]
+  );
 
-  const encerrar = useCallback(() => {
-    setSaindo(true);
-    avisarSaida();
-    setTimeout(() => setVisivel(false), 450);
-  }, [avisarSaida]);
+  const encerrar = useCallback(
+    (recusou = false) => {
+      setSaindo(true);
+      avisarSaida(recusou);
+      setTimeout(() => setVisivel(false), 450);
+    },
+    [avisarSaida]
+  );
 
   /**
    * Sair porque a pessoa disse que não quer.
@@ -169,7 +201,7 @@ export function Mascote({
    */
   const negar = useCallback(() => {
     aoNegar?.();
-    encerrar();
+    encerrar(true);
   }, [aoNegar, encerrar]);
 
   /** Um toque no balão pula a digitação — esperar texto sair nunca é a graça. */
@@ -346,7 +378,7 @@ export function Mascote({
    * terminar de falar, que é o de que a boca precisa.
    */
   useEffect(() => {
-    if (!visivel) return;
+    if (!visivel || calado) return;
     const alvo = textoRef.current;
     if (!alvo) return;
 
@@ -375,6 +407,11 @@ export function Mascote({
     };
 
     const escrever = () => {
+      // escondido pela folha de estilo, ele também não fala nem faz som
+      if (escondido()) {
+        relogio = window.setTimeout(escrever, 400);
+        return;
+      }
       i += 1;
       alvo.textContent = texto.slice(0, i);
       // `tocar` já respeita o botão de silêncio; aqui só decidimos o ritmo
@@ -394,7 +431,7 @@ export function Mascote({
       clearTimeout(relogio);
       pular.current = null;
     };
-  }, [visivel, indice, conversa, falaAtual.texto, semAnimacao, tocar]);
+  }, [visivel, calado, indice, conversa, falaAtual.texto, semAnimacao, tocar]);
 
   /**
    * Se ninguém responder, ele mesmo se retira — depois de 30 segundos.
@@ -414,17 +451,22 @@ export function Mascote({
    * comportamento combinado.
    */
   useEffect(() => {
-    if (!terminou) return;
-    const some = setTimeout(() => setSaindo(true), 30_000);
+    if (!terminou || calado) return;
+    const espera = esperaResposta * 1000;
+    if (aoCalar) {
+      const passa = setTimeout(aoCalar, espera);
+      return () => clearTimeout(passa);
+    }
+    const some = setTimeout(() => setSaindo(true), espera);
     const fim = setTimeout(() => {
       setVisivel(false);
       avisarSaida();
-    }, 30_450);
+    }, espera + 450);
     return () => {
       clearTimeout(some);
       clearTimeout(fim);
     };
-  }, [terminou, avisarSaida]);
+  }, [terminou, calado, aoCalar, esperaResposta, avisarSaida]);
 
   if (!visivel) return null;
 
@@ -435,7 +477,7 @@ export function Mascote({
     <div
       className={`flex w-[min(16.5rem,calc(100vw-5.5rem))] items-end gap-1.5 transition-all duration-450 sm:w-[min(21rem,calc(100vw-3rem))] sm:gap-2 ${
         saindo ? "pointer-events-none translate-y-4 opacity-0" : "translate-y-0 opacity-100"
-      }`}
+      } ${calado ? "pointer-events-none" : ""}`}
       style={{
         animation: saindo || semAnimacao ? undefined : "est-entrada 0.55s cubic-bezier(0.22,1,0.36,1)",
       }}
@@ -457,15 +499,15 @@ export function Mascote({
         trás atravessarem as da frente. Entre o efeito e a leitura, a leitura
         ganha sempre.
       */}
-      <div
+      {!calado && <div
         onClick={adiantar}
         /*
           `flex-1` é o que trava a largura. Sem isso o balão se ajusta ao texto
           — e como o texto nasce com uma letra e cresce até a frase inteira, a
           caixa aparecia do tamanho de um caractere e ia inchando.
         */
-        className="hairline relative min-w-0 flex-1 rounded-2xl rounded-bl-sm border p-3 shadow-2xl sm:p-4"
-        style={{ background: "var(--bg)" }}
+        className="hairline relative min-w-0 flex-1 rounded-xl rounded-bl-sm border p-3 shadow-lg sm:p-4"
+        style={{ background: "var(--bg)", animation: semAnimacao ? undefined : "est-balao 0.3s ease-out" }}
       >
         {/* bico do balão, apontando para o personagem */}
         <span
@@ -496,12 +538,18 @@ export function Mascote({
           alguém falando ali — e o texto que aparece letra a letra seria lido de
           forma ininteligível.
         */}
-        <p
-          ref={textoRef}
-          className={`min-h-[2.6rem] pr-7 text-[0.9rem] leading-snug sm:min-h-[3.2rem] sm:text-[0.95rem] sm:leading-relaxed ${falando ? "est-cursor" : ""}`}
-          aria-live="polite"
-          aria-atomic="true"
-        />
+        <div className="grid pr-7 text-sm leading-snug sm:leading-relaxed">
+          {/* a frase inteira, invisível, dá ao balão a altura final desde a primeira letra */}
+          <p aria-hidden="true" className="invisible [grid-area:1/1]">
+            {falaAtual.texto}
+          </p>
+          <p
+            ref={textoRef}
+            className={`[grid-area:1/1] ${falando ? "est-cursor" : ""}`}
+            aria-live="polite"
+            aria-atomic="true"
+          />
+        </div>
 
         {/*
           Os botões só entram quando a conversa acaba. Aparecendo antes, a
@@ -519,7 +567,7 @@ export function Mascote({
                 href={acao.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                onClick={encerrar}
+                onClick={() => encerrar()}
                 className="btn-primary btn-menor"
               >
                 {acao.rotulo}
@@ -527,7 +575,7 @@ export function Mascote({
             ) : (
               <Link
                 href={acao.href}
-                onClick={encerrar}
+                onClick={() => encerrar()}
                 className="btn-primary btn-menor"
               >
                 {acao.rotulo}
@@ -542,13 +590,14 @@ export function Mascote({
             </button>
           </div>
         )}
-      </div>
+      </div>}
 
       <style>{`
         @keyframes est-entrada {
           from { transform: translateY(22px) scale(0.94); opacity: 0; }
           to   { transform: translateY(0)    scale(1);    opacity: 1; }
         }
+        @keyframes est-balao { from { opacity: 0; } to { opacity: 1; } }
         /*
           O cursor é pseudo-elemento porque o texto é escrito direto no DOM: um
           elemento irmão dentro do mesmo parágrafo seria apagado a cada escrita.

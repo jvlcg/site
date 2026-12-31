@@ -66,7 +66,7 @@ export default function NovidadesPage() {
         />
       </section>
 
-      <section className="mx-auto mt-24 max-w-7xl px-5 sm:px-8">
+      <section className="mx-auto mt-28 max-w-7xl px-5 sm:px-8">
         <SectionHeading title="Conteúdo educativo" />
         <ListaDeFios
           className="mt-8"

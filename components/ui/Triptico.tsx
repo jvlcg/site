@@ -21,7 +21,7 @@ export function Triptico({
   className?: string;
 }) {
   return (
-    <Reveal className={`grid grid-cols-2 gap-3 sm:grid-cols-[4fr_9fr_4fr] sm:gap-4 ${className}`}>
+    <Reveal className={`grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-[4fr_9fr_4fr] sm:gap-4 ${className}`}>
       {fotos.map((f, i) => (
         <figure key={f.src} className={i === 1 ? "order-first col-span-2 sm:order-none sm:col-span-1" : ""}>
           <Image

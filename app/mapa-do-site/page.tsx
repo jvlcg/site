@@ -37,7 +37,7 @@ export default function MapaDoSitePage() {
       />
 
       {GRUPOS_DE_PAGINAS.map((grupo, i) => (
-        <SecaoDupla key={grupo.titulo} titulo={grupo.titulo} className={i === 0 ? "" : "mt-20"}>
+        <SecaoDupla key={grupo.titulo} titulo={grupo.titulo} className={i === 0 ? "" : undefined}>
           <ul className="border-b hairline">
             {grupo.links.map((l) => (
               <li key={l.href} className="border-t hairline py-3.5">
@@ -51,7 +51,7 @@ export default function MapaDoSitePage() {
         </SecaoDupla>
       ))}
 
-      <SecaoDupla titulo="Artigos do blog" className="mt-20">
+      <SecaoDupla titulo="Artigos do blog">
         <div className="space-y-10">
           {artigosPorAssunto().map(({ assunto, artigos }) => (
             <div key={assunto}>

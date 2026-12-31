@@ -289,7 +289,7 @@ input[type="search"]::-webkit-search-cancel-button { filter: grayscale(1); }
   mascotes, o balão de fala, o atalho de cadastro, o assistente e o botão do
   WhatsApp. Eles vivem em camadas acima do menu (`z-60`, `z-70`) e cobriam os
   últimos itens da lista. Com o assistente aberto, saem os outros, que ficavam
-  por trás da janela dele.
+  por trás da janela dele. Com a galeria de fotos na tela, saem os mascotes.
 
   Escondo pelo atributo em `<html>` em vez de passar um `aberto` por props: o
   cabeçalho não precisa conhecer o assistente nem os mascotes, e um flutuante
@@ -300,7 +300,8 @@ input[type="search"]::-webkit-search-cancel-button { filter: grayscale(1); }
   ainda alcançável pelo leitor de tela e pelo Tab.
 */
 html[data-menu="aberto"] :is([data-flutuante], [data-painel]),
-html[data-chat="aberto"] [data-flutuante] {
+html[data-chat="aberto"] [data-flutuante],
+html[data-galeria="visivel"] .mascotes {
   opacity: 0;
   visibility: hidden;
   pointer-events: none;

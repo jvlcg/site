@@ -106,15 +106,14 @@ export function ConsentimentoCookies() {
       data-flutuante=""
       role="dialog"
       aria-label="Aviso sobre medição de audiência"
-      className="glass-solido fixed inset-x-3 bottom-3 z-[70] rounded-2xl border hairline p-5 shadow-lg sm:inset-x-auto sm:bottom-6 sm:left-6 sm:max-w-md"
+      className="glass-solido fixed inset-x-3 bottom-3 z-[70] rounded-xl border hairline p-5 shadow-lg sm:inset-x-auto sm:bottom-6 sm:left-6 sm:max-w-md"
     >
-      <p className="text-[0.92rem] leading-relaxed">
+      <p className="text-sm leading-relaxed">
         Este site usa uma ferramenta de medição para saber quais páginas ajudam mais.
         Ela não recebe seu nome nem nada que você escreva aqui.
       </p>
       <p className="mt-2 text-sm leading-relaxed text-faint">
-        O que o site precisa para funcionar — tema, som e sua conta — não depende desta
-        escolha.{" "}
+        Tema, som e sua conta funcionam com qualquer escolha.{" "}
         <Link href="/politica-de-privacidade" className="underline underline-offset-2">
           Política de privacidade
         </Link>

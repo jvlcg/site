@@ -135,7 +135,7 @@ export function Notificacoes() {
     precisaInstalar: {
       titulo: "Receber avisos no iPhone",
       corpo:
-        "No iPhone, o aviso só funciona com o site adicionado à Tela de Início — é uma exigência da Apple. Toque no botão de compartilhar do Safari e escolha “Adicionar à Tela de Início”. Depois é só voltar aqui.",
+        "No iPhone, a Apple só permite avisos de sites adicionados à Tela de Início. Toque no botão de compartilhar do Safari, escolha “Adicionar à Tela de Início” e abra o site por lá.",
     },
     negado: {
       titulo: "Avisos bloqueados neste navegador",
@@ -145,7 +145,7 @@ export function Notificacoes() {
     ligado: {
       titulo: "Você será avisado",
       corpo:
-        "Quando sair um artigo novo ou um comunicado do consultório, o aviso chega neste aparelho. Nada de propaganda e nada sobre o seu atendimento.",
+        "Quando sair um artigo novo ou um comunicado do consultório, o aviso chega neste aparelho. Ele não traz propaganda nem nada sobre o seu atendimento.",
     },
     erro: {
       titulo: "Não foi possível ativar",
@@ -154,28 +154,26 @@ export function Notificacoes() {
   };
 
   const conteudo = textos[estado] ?? {
-    titulo: "Quer ser avisado de conteúdo novo?",
+    titulo: "Avisos de artigo novo",
     corpo:
-      "Receba um aviso quando sair um artigo novo ou um comunicado do consultório. Só isso — sem propaganda, sem mensagem sobre o seu atendimento, e você cancela quando quiser.",
+      "Este aparelho recebe um aviso quando sair um artigo novo ou um comunicado do consultório. Você cancela quando quiser.",
   };
 
   const acao =
     estado === "desligado" || estado === "erro" ? (
       <button type="button" onClick={inscrever} className="btn-primary mt-5">
-        Quero ser avisado
+        Ativar avisos
       </button>
     ) : estado === "ligado" ? (
       <button
         type="button"
         onClick={cancelar}
-        className="mt-4 text-[0.86rem] font-medium text-muted underline underline-offset-4 transition-colors hover:text-[var(--fg)]"
+        className="mt-4 text-sm font-medium text-muted underline underline-offset-4 transition-colors hover:text-[var(--fg)]"
       >
         Não quero mais receber
       </button>
     ) : estado === "processando" ? (
-      <p className="font-mono-tech mt-5 text-[0.88rem] text-faint">
-        Aguarde…
-      </p>
+      <p className="mt-5 text-sm text-faint">Aguarde…</p>
     ) : null;
 
   return (
