@@ -1,5 +1,6 @@
 import { buildKnowledgeBase, systemPrompt } from "@/lib/knowledge";
 import { fallbackAnswer } from "@/lib/chat-fallback";
+import { CORPO_DO_CHAT, recortar, type Mensagem } from "@/lib/chat-limites";
 import {
   CABECALHOS_API,
   corpoLimitado,
@@ -12,10 +13,6 @@ import {
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-type ChatMessage = { role: "user" | "assistant"; content: string };
-
-const MAX_TURNS = 12;
-const MAX_CHARS = 800;
 const DEFAULT_MODEL = "claude-haiku-4-5-20251001";
 
 /** Limites por visitante: rajada curta e teto por hora. */
@@ -98,15 +95,16 @@ export async function POST(req: Request) {
   }
 
   // 4. corpo pequeno e bem formado
-  const body = (await corpoLimitado(req)) as { messages?: ChatMessage[] } | null;
+  const body = (await corpoLimitado(req, CORPO_DO_CHAT)) as { messages?: Mensagem[] } | null;
   if (!body) {
     return json({ reply: "Não consegui entender a mensagem. Pode repetir?" }, 400);
   }
 
-  const messages: ChatMessage[] = (Array.isArray(body.messages) ? body.messages : [])
-    .filter((m) => m && (m.role === "user" || m.role === "assistant") && typeof m.content === "string")
-    .slice(-MAX_TURNS)
-    .map((m) => ({ role: m.role, content: m.content.slice(0, MAX_CHARS) }));
+  const messages = recortar(
+    (Array.isArray(body.messages) ? body.messages : []).filter(
+      (m) => m && (m.role === "user" || m.role === "assistant") && typeof m.content === "string"
+    )
+  );
 
   const lastUser = [...messages].reverse().find((m) => m.role === "user")?.content ?? "";
   const key = process.env.ANTHROPIC_API_KEY;

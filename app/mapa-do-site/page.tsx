@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { TITULO_DE_ITEM } from "@/components/ui/ListaDeFios";
 import { PageHero } from "@/components/ui/PageHero";
-import { Reveal } from "@/components/ui/Reveal";
-import { getAllArticles } from "@/lib/articles";
+import { SecaoDupla } from "@/components/ui/SecaoDupla";
+import { SemPartir } from "@/components/ui/SemPartir";
+import { artigosPorAssunto } from "@/lib/articles";
 import { JsonLd, breadcrumbSchema } from "@/lib/schema";
-import { site } from "@/lib/site-config";
 import { GRUPOS_DE_PAGINAS } from "@/content/paginas";
 
 export const metadata: Metadata = {
@@ -14,92 +15,61 @@ export const metadata: Metadata = {
   alternates: { canonical: "/mapa-do-site" },
 };
 
+const LINK =
+  "text-[var(--accent)] underline-offset-4 transition-colors hover:underline";
+
 /*
-  A lista saiu daqui para `content/paginas.ts` quando a busca passou a precisar
-  dela. Escrita nos dois lugares, um dia o mapa teria uma página que a busca
-  não acha — e nada acusaria, porque os dois continuariam funcionando.
+  As páginas vêm de `content/paginas.ts`, a mesma lista da busca. Escrita nos
+  dois lugares, um dia o mapa teria uma página que a busca não acha.
 */
-const grupos = GRUPOS_DE_PAGINAS;
-
 export default function MapaDoSitePage() {
-  const artigos = getAllArticles();
-
   return (
     <>
       <PageHero
+        compacto
         fundo="malha"
         semente="/mapa-do-site"
-        eyebrow="Navegação"
-        title={
-          <>
-            Mapa do site
-          </>
-        }
-        lede="Todas as páginas em um só lugar — para você (e para os buscadores) encontrarem rapidamente o que procuram."
+        title="Mapa do site"
+        lede="As páginas do site e todos os artigos do blog, por assunto."
         breadcrumbs={[
           { name: "Início", path: "/" },
           { name: "Mapa do site", path: "/mapa-do-site" },
         ]}
       />
 
-      <section className="mx-auto max-w-7xl px-5 sm:px-8">
-        <div className="grid gap-8 md:grid-cols-2">
-          {grupos.map((g, gi) => (
-            <Reveal key={g.titulo} delay={(gi % 2) * 80} className="glass rounded-3xl p-7">
-              <h2 className="font-display text-lg font-semibold tracking-tight">{g.titulo}</h2>
-              <ul className="mt-5 space-y-4">
-                {g.links.map((l) => (
-                  <li key={l.href}>
-                    <Link
-                      href={l.href}
-                      className="font-medium text-[var(--fg)] transition-colors hover:text-[var(--accent)]"
-                    >
-                      {l.label}
-                    </Link>
-                    <p className="mt-1 text-[0.85rem] leading-relaxed text-muted">{l.desc}</p>
-                  </li>
-                ))}
-              </ul>
-            </Reveal>
-          ))}
-        </div>
-
-        <Reveal className="glass mt-8 rounded-3xl p-7">
-          <h2 className="font-display text-lg font-semibold tracking-tight">
-            Artigos publicados
-          </h2>
-          <ul className="mt-5 grid gap-4 sm:grid-cols-2">
-            {artigos.map((a) => (
-              <li key={a.slug}>
-                <Link
-                  href={`/blog/${a.slug}`}
-                  className="font-medium text-[var(--fg)] transition-colors hover:text-[var(--accent)]"
-                >
-                  {a.title}
+      {GRUPOS_DE_PAGINAS.map((grupo, i) => (
+        <SecaoDupla key={grupo.titulo} titulo={grupo.titulo} className={i === 0 ? "" : undefined}>
+          <ul className="border-b hairline">
+            {grupo.links.map((l) => (
+              <li key={l.href} className="border-t hairline py-3.5">
+                <Link href={l.href} className={`text-lg font-semibold ${LINK}`}>
+                  {l.label}
                 </Link>
-                <p className="mt-1 text-[0.85rem] leading-relaxed text-muted">{a.description}</p>
+                <p className="leading-relaxed text-muted">{l.desc}</p>
               </li>
             ))}
           </ul>
-        </Reveal>
+        </SecaoDupla>
+      ))}
 
-        <Reveal className="mt-8 text-center text-sm text-faint">
-          <p>
-            Versão para buscadores:{" "}
-            <a href="/sitemap.xml" className="underline underline-offset-4 hover:text-[var(--accent)]">
-              sitemap.xml
-            </a>{" "}
-            ·{" "}
-            <a href="/robots.txt" className="underline underline-offset-4 hover:text-[var(--accent)]">
-              robots.txt
-            </a>{" "}
-            ·{" "}
-            <a href="/llms.txt" className="underline underline-offset-4 hover:text-[var(--accent)]">
-              llms.txt
-            </a>
-          </p>
-        </Reveal>
-      </section>
+      <SecaoDupla titulo="Artigos do blog">
+        <div className="space-y-10">
+          {artigosPorAssunto().map(({ assunto, artigos }) => (
+            <div key={assunto}>
+              <h3 className={TITULO_DE_ITEM}>{assunto}</h3>
+              <ul className="mt-3 border-b hairline">
+                {artigos.map((a) => (
+                  <li key={a.slug} className="border-t hairline">
+                    <Link href={`/blog/${a.slug}`} className={`block py-2.5 leading-snug ${LINK}`}>
+                      <SemPartir>{a.title}</SemPartir>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </SecaoDupla>
 
       <JsonLd
         data={breadcrumbSchema([

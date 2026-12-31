@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { TITULO_DE_ITEM } from "@/components/ui/ListaDeFios";
 import { PageHero } from "@/components/ui/PageHero";
-import { Reveal } from "@/components/ui/Reveal";
 import { Capa } from "@/components/cursos/Capa";
 import type { Curso } from "@/content/cursos";
 import {
@@ -29,32 +29,28 @@ import { site } from "@/lib/site-config";
 export const metadata: Metadata = {
   title: "Cursos e aulas em vídeo",
   description:
-    "Aulas em vídeo sobre saúde, em linguagem sem jargão. Conteúdo gratuito e aberto a qualquer pessoa, além de cursos completos com acesso por matrícula.",
+    "Reflexões em vídeo sobre escolhas e sentido, e leituras dos poemas e do diário do Dr. José Victor. Aulas gratuitas, abertas a qualquer pessoa.",
   alternates: { canonical: "/cursos" },
 };
 
-const DESTAQUE = "text-[var(--accent)] border-[color-mix(in_oklab,var(--accent)_45%,transparent)]";
-const DISCRETO = "text-faint border-[color-mix(in_oklab,var(--fg)_18%,transparent)]";
-
 /**
- * O selo do cartão diz a coisa mais decisiva sobre o curso.
+ * A condição de acesso, que é a coisa mais decisiva sobre o curso.
  *
  * A janela de lançamento vem antes de tudo, e com a data: "Grátis até 30 de
  * setembro" é o que faz alguém clicar hoje em vez de amanhã, e omitir a data
  * transformaria uma informação em pressão vazia.
  */
-function selo(curso: Curso) {
+function condicao(curso: Curso) {
   if (naJanelaGratuita(curso)) {
-    return { texto: `Grátis até ${dataPorExtenso(curso.gratuitoAte!)}`, classe: DESTAQUE };
+    return `Grátis até ${dataPorExtenso(curso.gratuitoAte!)}`;
   }
-  if (curso.acesso === "livre") return { texto: "Gratuito", classe: DESTAQUE };
-  if (curso.acesso === "cadastro") return { texto: "Gratuito · com conta", classe: DESTAQUE };
-  return { texto: "Curso completo", classe: DISCRETO };
+  if (curso.acesso === "livre") return "Gratuito";
+  if (curso.acesso === "cadastro") return "Gratuito, com conta";
+  return "Curso completo";
 }
 
-
 /**
- * A capa do cartão é a miniatura da primeira aula.
+ * A capa do curso é a miniatura da primeira aula.
  *
  * Curso não tem imagem própria no catálogo, e criar um campo para isso
  * obrigaria a produzir uma arte por curso antes de publicar qualquer um. A
@@ -71,113 +67,76 @@ export default function CursosPage() {
   return (
     <>
       <PageHero
+        compacto
         fundo="deriva"
         semente="/cursos"
-        eyebrow="Aulas"
-        title={
-          <>
-            Cursos e aulas em vídeo
-          </>
-        }
-        lede="Conteúdo educativo em vídeo, em linguagem sem jargão. As aulas gratuitas são abertas a qualquer pessoa, sem cadastro."
+        title="Cursos e aulas em vídeo"
+        lede="Reflexões em vídeo e leituras dos textos do Dr. José Victor, abertas a qualquer pessoa, sem cadastro."
         breadcrumbs={[
           { name: "Início", path: "/" },
           { name: "Cursos", path: "/cursos" },
         ]}
       />
 
-      <section className="mx-auto max-w-6xl px-5 sm:px-8">
+      <section className="mx-auto max-w-7xl px-5 sm:px-8">
         {cursos.length === 0 ? (
           /*
             Catálogo vazio não é erro nem 404: a página existe, está anunciada
             no menu, e o primeiro curso entra sem nenhuma mudança de código.
             Dizer "ainda não" é mais honesto que sumir com a página.
           */
-          <Reveal>
-            <div className="glass rounded-2xl p-8 text-center sm:p-10">
-              <p className="font-mono-tech text-[0.88rem] text-[var(--accent)]">
-                Em breve
-              </p>
-              <h2 className="font-display mt-3 text-2xl font-semibold tracking-tight">
-                As primeiras aulas estão sendo gravadas
-              </h2>
-              <p className="mx-auto mt-3 max-w-lg leading-relaxed text-muted">
-                Quem se cadastrar é avisado quando a primeira turma abrir — pelo
-                aparelho ou por e-mail, como preferir.
-              </p>
-              <Link href="/cadastro" className="btn-primary mt-7 inline-flex">
-                Quero ser avisado
-              </Link>
-            </div>
-          </Reveal>
+          <p className="max-w-2xl text-lg leading-relaxed text-muted">
+            As primeiras aulas ainda estão sendo gravadas.
+          </p>
         ) : (
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {cursos.map((c, i) => {
-              const marca = selo(c);
-              return (
-                <Reveal key={c.slug} delay={(i % 3) * 70}>
-                  <Link
-                    href={`/cursos/${c.slug}`}
-                    className="glass card-hover flex h-full flex-col overflow-hidden rounded-2xl"
-                  >
-                    {/*
-                      A capa da primeira aula abre o cartão.
-
-                      Um cartão só de texto não parece um curso em vídeo —
-                      parece um artigo. A imagem faz o formato ficar óbvio
-                      antes de qualquer palavra, e é o que separa uma lista de
-                      links de um catálogo.
-
-                      O selo passa a flutuar sobre a capa, no canto, em vez de
-                      ocupar uma linha própria acima do título.
-                    */}
-                    <span className="relative block aspect-video w-full overflow-hidden bg-[color-mix(in_srgb,var(--fg)_7%,var(--bg))]">
-                      <Capa
-                        src={capaDaPrimeira(c)}
-                        titulo={c.titulo}
-                        className="h-full w-full object-cover transition-transform duration-500 hover:scale-[1.03]"
-                      />
-                      <span
-                        className={`font-mono-tech absolute left-3 top-3 rounded-full border px-2.5 py-1 text-[0.88rem] backdrop-blur-md ${marca.classe}`}
-                        style={{ background: "color-mix(in srgb, var(--bg) 78%, transparent)" }}
-                      >
-                        {marca.texto}
-                      </span>
-                    </span>
-
-                    <span className="flex flex-1 flex-col p-6 pt-5">
-                    <h2 className="font-display text-lg font-semibold leading-snug">
+          /*
+            Um curso por linha, capa à esquerda. Em grade de três colunas, com
+            dois cursos sobrava um buraco à direita.
+          */
+          <ul className="border-b hairline">
+            {cursos.map((c) => (
+              <li key={c.slug} className="border-t hairline py-8">
+                <Link
+                  href={`/cursos/${c.slug}`}
+                  className="group grid items-center gap-x-12 gap-y-6 sm:grid-cols-[minmax(0,26rem)_1fr]"
+                >
+                  <div className="aspect-video overflow-hidden rounded-xl bg-[color-mix(in_srgb,var(--fg)_7%,var(--bg))]">
+                    <Capa
+                      src={capaDaPrimeira(c)}
+                      titulo={c.titulo}
+                      sizes="(min-width: 640px) 416px, 92vw"
+                      className="h-full w-full object-cover"
+                    />
+                  </div>
+                  <div>
+                    <h2 className={`${TITULO_DE_ITEM} text-[var(--accent)] underline-offset-4 group-hover:underline`}>
                       {c.titulo}
                     </h2>
-                    <p className="mt-2.5 flex-1 text-[0.9rem] leading-relaxed text-muted">
-                      {c.resumo}
-                    </p>
-                    <p className="mt-4 font-mono-tech text-[0.88rem] text-faint">
-                      {totalDeAulas(c)} aula{totalDeAulas(c) === 1 ? "" : "s"}
-                      {c.cargaHoraria ? ` · ${c.cargaHoraria}` : ""}
+                    <p className="mt-2 max-w-2xl leading-relaxed text-muted">{c.resumo}</p>
+                    <p className="mt-3 text-sm text-faint">
+                      {condicao(c)}
+                      {`, ${totalDeAulas(c)} aula${totalDeAulas(c) === 1 ? "" : "s"}`}
+                      {c.cargaHoraria ? `, ${c.cargaHoraria}` : ""}
                       {/*
-                        A duração do acesso aparece já no cartão, antes de
-                        qualquer clique. Vender acesso limitado sem dizer que é
-                        limitado é problema de Código de Defesa do Consumidor.
+                        A duração do acesso aparece já aqui, antes de qualquer
+                        clique. Vender acesso limitado sem dizer que é limitado
+                        é problema de Código de Defesa do Consumidor.
                       */}
-                      {c.acesso === "pago" ? ` · ${textoDoAcesso(c).toLowerCase()}` : ""}
+                      {c.acesso === "pago" ? `, ${textoDoAcesso(c).toLowerCase()}` : ""}
                     </p>
-                    </span>
-                  </Link>
-                </Reveal>
-              );
-            })}
-          </div>
+                  </div>
+                </Link>
+              </li>
+            ))}
+          </ul>
         )}
 
-        <p className="mt-16 mb-24 border-t hairline pt-8 text-[0.82rem] leading-relaxed text-faint">
-          As aulas são <strong className="text-[var(--fg)]">conteúdo educativo</strong> e
-          não substituem consulta médica. Nenhuma delas estabelece relação
-          médico-paciente, prescreve tratamento ou avalia caso individual. Em
-          emergência, procure atendimento imediato ou ligue 192 (SAMU).
-          Conteúdo de responsabilidade de {site.name}, {site.crm}.{" "}
+        <p className="mt-10 max-w-3xl text-sm leading-relaxed text-faint">
+          Os vídeos não substituem consulta médica, não prescrevem tratamento e não avaliam caso
+          individual. Em emergência, procure atendimento imediato ou ligue 192 (SAMU). Conteúdo de
+          responsabilidade do {site.name}, {site.crm}. Leia os{" "}
           <Link href="/termos-dos-cursos" className="underline underline-offset-4">
-            Termos de uso dos cursos
+            termos de uso dos cursos
           </Link>
           .
         </p>

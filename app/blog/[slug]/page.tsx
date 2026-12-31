@@ -5,19 +5,27 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { MDXRemote } from "next-mdx-remote/rsc";
 import { SoParaAlunos } from "@/components/blog/SoParaAlunos";
+import { CartaoArtigo } from "@/components/blog/CartaoArtigo";
+import { OrigemDasFotos } from "@/components/blog/OrigemDasFotos";
 import { Reacoes } from "@/components/blog/Reacoes";
-import { Reveal } from "@/components/ui/Reveal";
+import { Trilha } from "@/components/ui/PageHero";
 import { ReadingProgress } from "@/components/ui/ReadingProgress";
+import { SemPartir } from "@/components/ui/SemPartir";
 import { FaqAccordion } from "@/components/ui/FaqAccordion";
 import { CtaSection } from "@/components/ui/CtaSection";
 import { Notificacoes } from "@/components/ui/Notificacoes";
 import { artigosRelacionados, getAllArticles, getArticle } from "@/lib/articles";
+import { creditoDa } from "@/lib/capas";
+import { dataPorExtenso } from "@/lib/datas";
 import remarkGfm from "remark-gfm";
 import { rehypeLinksInternos } from "@/lib/rehype-auto-link";
 import { JsonLd, articleSchema, breadcrumbSchema, faqSchema } from "@/lib/schema";
-import { site } from "@/lib/site-config";
+import { site, ogBase } from "@/lib/site-config";
 
 type Props = { params: Promise<{ slug: string }> };
+
+/** O mesmo tamanho dos títulos de dentro do texto (`.prose-medical h2`). */
+const TITULO = "font-display text-[1.7rem] font-medium leading-tight";
 
 export function generateStaticParams() {
   return getAllArticles().map((a) => ({ slug: a.slug }));
@@ -32,6 +40,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     description: article.description,
     alternates: { canonical: `/blog/${slug}` },
     openGraph: {
+      ...ogBase,
       type: "article",
       title: article.title,
       description: article.description,
@@ -61,6 +70,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
+/** Separa os dados da assinatura. No celular cada um tem a sua linha, e o ponto sobraria no começo dela. */
+const Ponto = () => <span className="hidden sm:inline"> · </span>;
+
 export default async function ArtigoPage({ params }: Props) {
   const { slug } = await params;
   const article = getArticle(slug);
@@ -74,57 +86,65 @@ export default async function ArtigoPage({ params }: Props) {
       <article className="relative overflow-hidden pt-32 sm:pt-36">
         <FundoDaPagina fundo="leitura" semente={article.slug} />
         <div className="relative mx-auto max-w-3xl px-5 sm:px-8">
-          <nav aria-label="Trilha de navegação" className="mb-7">
-            <ol className="font-mono-tech flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.88rem] text-faint">
-              <li className="flex items-center gap-2">
-                <Link href="/" className="transition-colors hover:text-[var(--fg)]">Início</Link>
-                <span aria-hidden="true" className="opacity-50">/</span>
-              </li>
-              <li className="flex items-center gap-2">
-                <Link href="/blog" className="transition-colors hover:text-[var(--fg)]">Artigos</Link>
-                <span aria-hidden="true" className="opacity-50">/</span>
-              </li>
-              <li>
-                <span aria-current="page" className="text-[var(--accent)]">{article.category}</span>
-              </li>
-            </ol>
-          </nav>
-          <Reveal as="p" className="eyebrow">
-            {article.category}
-          </Reveal>
-          <Reveal
-            as="h1"
-            delay={70}
-            className="font-display mt-4 text-3xl font-semibold leading-[1.12] tracking-tight sm:text-4xl lg:text-[2.9rem]"
-          >
-            {article.title}
-          </Reveal>
-          <Reveal as="p" delay={140} className="mt-5 text-lg leading-relaxed text-muted">
+          <Trilha
+            itens={[
+              { name: "Início", path: "/" },
+              { name: "Blog", path: "/blog" },
+              { name: article.category, path: `/blog/${article.slug}` },
+            ]}
+          />
+          <h1 className="display-apple text-[2.2rem] sm:text-[2.8rem]">
+            <SemPartir>{article.title}</SemPartir>
+          </h1>
+          <p className="mt-5 text-lg leading-relaxed text-muted">
             {article.description}
-          </Reveal>
-          <Reveal delay={200} className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-2 border-y hairline py-4 text-sm text-faint">
-            <span>
-              Por <strong className="font-medium text-[var(--fg)]">{site.name}</strong> · {site.crm}
-            </span>
-            <span>
-              {new Date(article.date + "T12:00:00").toLocaleDateString("pt-BR", {
-                day: "2-digit",
-                month: "long",
-                year: "numeric",
-              })}
-            </span>
-            {article.updated && article.updated !== article.date && (
-              <span>
-                Atualizado em{" "}
-                {new Date(article.updated + "T12:00:00").toLocaleDateString("pt-BR", {
-                  day: "2-digit",
-                  month: "long",
-                  year: "numeric",
-                })}
-              </span>
-            )}
-            <span>{article.readingMinutes} min de leitura</span>
-          </Reveal>
+          </p>
+          <div className="mt-7 space-y-1 border-y hairline py-4 text-sm text-faint">
+            <p>
+              Por <strong className="font-semibold text-[var(--fg)]">{site.name}</strong>
+              <Ponto />
+              <span className="block sm:inline">{site.crm}</span>
+            </p>
+            <p>
+              Publicado em {dataPorExtenso(article.date)}
+              {article.updated && article.updated !== article.date && (
+                <>
+                  <Ponto />
+                  <span className="block sm:inline">Atualizado em {dataPorExtenso(article.updated)}</span>
+                </>
+              )}
+              <Ponto />
+              <span className="block sm:inline">{article.readingMinutes} min de leitura</span>
+            </p>
+          </div>
+
+          {/* O crédito é exigência do CFM para foto de banco de imagem. Ver lib/capas.ts. */}
+          <figure className="mt-9">
+            <Image
+              src={article.capa.src}
+              alt={article.capa.alt}
+              width={1200}
+              height={800}
+              sizes="(min-width: 768px) 704px, 92vw"
+              priority
+              className="aspect-[3/2] w-full rounded-xl object-cover"
+            />
+            <figcaption className="mt-2.5 text-sm text-faint">
+              Foto:{" "}
+              {article.capa.url ? (
+                <a
+                  href={article.capa.url}
+                  target="_blank"
+                  rel="noopener noreferrer nofollow"
+                  className="underline underline-offset-2 transition-colors hover:text-[var(--fg)]"
+                >
+                  {creditoDa(article.capa)}
+                </a>
+              ) : (
+                creditoDa(article.capa)
+              )}
+            </figcaption>
+          </figure>
 
           <div className="prose-medical mt-10">
             {/*
@@ -148,9 +168,7 @@ export default async function ArtigoPage({ params }: Props) {
 
           {article.faq.length > 0 && (
             <div className="mt-14">
-              <h2 className="font-display text-2xl font-semibold tracking-tight">
-                Perguntas frequentes
-              </h2>
+              <h2 className={TITULO}>Perguntas frequentes</h2>
               <div className="mt-6">
                 <FaqAccordion items={article.faq} />
               </div>
@@ -159,10 +177,7 @@ export default async function ArtigoPage({ params }: Props) {
 
           {article.referencias.length > 0 && (
             <section className="mt-14" aria-labelledby="referencias">
-              <h2
-                id="referencias"
-                className="font-display text-2xl font-semibold tracking-tight"
-              >
+              <h2 id="referencias" className={TITULO}>
                 Referências
               </h2>
               <ol className="mt-5 list-decimal space-y-3 pl-5 text-sm leading-relaxed text-muted">
@@ -184,35 +199,35 @@ export default async function ArtigoPage({ params }: Props) {
           )}
 
           {/* autor */}
-          <div className="glass mt-14 flex flex-col gap-6 rounded-3xl p-7 sm:flex-row sm:items-center">
+          <div className="mt-14 flex flex-col gap-6 border-y hairline py-8 sm:flex-row sm:items-center">
             <Image
-              src="/images/dr-jose-victor-jaleco.jpg"
+              src="/images/dr-assinatura.jpg"
               alt="Dr. José Victor Lisboa Cardoso Gomes"
-              width={96}
-              height={96}
-              className="h-24 w-24 rounded-2xl object-cover object-top"
+              width={112}
+              height={112}
+              className="h-28 w-28 shrink-0 rounded-xl"
             />
             <div>
-              <p className="font-display font-semibold">{site.name}</p>
-              <p className="mt-0.5 text-sm text-faint">{site.crm} · Médico pela PUC-GO</p>
-              <p className="mt-2 text-sm leading-relaxed text-muted">
-                Clínica médica, check-up e medicina esportiva, em
-                Goiânia e por telemedicina. Autor de publicações científicas em dor e
-                intervenção guiada por imagem.
+              <p className="font-display text-lg font-medium">{site.name}</p>
+              <p className="text-sm text-faint">
+                <span className="whitespace-nowrap">{site.crm}</span> · Médico pela PUC Goiás
+              </p>
+              <p className="mt-2 leading-relaxed text-muted">
+                Atende clínica médica e medicina esportiva em Goiânia e por telemedicina. Publica
+                pesquisa sobre dor e intervenção guiada por imagem.
               </p>
               <Link
                 href="/sobre"
-                className="mt-3 inline-block text-sm font-medium text-[var(--accent)]"
+                className="mt-2 inline-block text-[var(--accent)] underline underline-offset-4"
               >
-                Conhecer trajetória
+                Formação e publicações
               </Link>
             </div>
           </div>
 
-          <p className="mt-8 rounded-2xl border hairline p-5 text-xs leading-relaxed text-faint">
-            Este conteúdo tem caráter exclusivamente educativo e não substitui consulta
-            médica. Diagnósticos e tratamentos devem ser sempre individualizados por um
-            profissional habilitado.
+          <p className="mt-6 text-sm leading-relaxed text-faint">
+            Este conteúdo é educativo e não substitui a consulta médica. O diagnóstico e o
+            tratamento dependem da avaliação de cada pessoa.
           </p>
         </div>
       </article>
@@ -230,30 +245,27 @@ export default async function ArtigoPage({ params }: Props) {
       <Reacoes slug={article.slug} />
 
       {related.length > 0 && (
-        <section className="mx-auto mt-24 max-w-3xl px-5 sm:px-8">
-          <h2 className="font-display text-xl font-semibold tracking-tight">Leia também</h2>
-          <div className="mt-6 grid gap-5 sm:grid-cols-2">
+        <section className="mx-auto mt-20 max-w-3xl px-5 sm:px-8">
+          <h2 className={TITULO}>Leia também</h2>
+          <div className="mt-6 grid gap-8 sm:grid-cols-2">
             {related.map((a) => (
-              <Link
+              <CartaoArtigo
                 key={a.slug}
-                href={`/blog/${a.slug}`}
-                className="glass card-hover rounded-2xl p-6"
-              >
-                <p className="text-[0.88rem] font-semibold text-[var(--accent)]">
-                  {a.category}
-                </p>
-                <p className="font-display mt-3 font-semibold leading-snug">{a.title}</p>
-              </Link>
+                artigo={a}
+                titulo="h3"
+                sizes="(min-width: 768px) 336px, (min-width: 640px) 44vw, 92vw"
+              />
             ))}
           </div>
+          <OrigemDasFotos capas={related.map((a) => a.capa)} />
         </section>
       )}
 
-      <section className="mx-auto mt-24 max-w-3xl px-5 sm:px-8">
-        <Notificacoes compacto />
+      <section className="mx-auto mt-20 max-w-3xl px-5 sm:px-8">
+        <Notificacoes />
       </section>
 
-      <CtaSection />
+      <CtaSection coluna />
 
       <JsonLd
         data={[
@@ -263,6 +275,7 @@ export default async function ArtigoPage({ params }: Props) {
             slug: article.slug,
             date: article.date,
             modified: article.updated,
+            imagem: article.capa.src,
             referencias: article.referencias,
             /**
              * Declara ao Google que parte do artigo é restrita.

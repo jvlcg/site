@@ -1,44 +1,43 @@
 import type { Metadata } from "next";
 import { PageHero } from "@/components/ui/PageHero";
-import { Reveal } from "@/components/ui/Reveal";
+import { ListaDeFios } from "@/components/ui/ListaDeFios";
 import { SectionHeading } from "@/components/ui/SectionHeading";
-import { FaqAccordion, type FaqItem } from "@/components/ui/FaqAccordion";
+import { SecaoPerguntas, type FaqItem } from "@/components/ui/FaqAccordion";
 import { CtaSection } from "@/components/ui/CtaSection";
-import { PortraitSection } from "@/components/ui/PortraitSection";
 import { JsonLd, breadcrumbSchema, faqSchema, medicalWebPageSchema, serviceSchema } from "@/lib/schema";
-import { FaixaFoto } from "@/components/ui/FaixaFoto";
+import { whatsappLink } from "@/lib/site-config";
 
 export const metadata: Metadata = {
   title: "Clínica médica e check-up em Goiânia",
   description:
-    "Consultas de clínica médica com tempo de escuta real, check-up estratégico e acompanhamento contínuo, em Goiânia e por telemedicina para todo o Brasil.",
+    "Consulta de clínica médica, check-up conforme a sua história e acompanhamento contínuo, em Goiânia e por telemedicina para todo o Brasil.",
   alternates: { canonical: "/clinica-medica" },
 };
 
 const services = [
   {
-    title: "Consulta clínica aprofundada",
-    text: "Investigação completa de sintomas e histórico, com raciocínio diagnóstico explicado e plano de conduta claro.",
+    title: "Consulta clínica",
+    text: "Investigação dos sintomas e do histórico completo. O raciocínio é explicado e você sai com os próximos passos definidos.",
   },
   {
-    title: "Check-up estratégico",
-    text: "Rastreamento individualizado por idade, histórico familiar e estilo de vida — exames com propósito, não em pacote genérico.",
+    title: "Check-up",
+    text: "Exames escolhidos conforme a idade, o histórico da família e o estilo de vida de cada pessoa.",
   },
   {
-    title: "Acompanhamento longitudinal",
-    text: "Um médico de referência que acompanha sua saúde ao longo do tempo, integra especialistas e centraliza as decisões.",
+    title: "Acompanhamento ao longo do tempo",
+    text: "O mesmo médico segue a sua saúde, conversa com os especialistas e reúne as decisões em um só lugar.",
   },
   {
-    title: "Gestão de condições crônicas",
-    text: "Hipertensão, diabetes, distúrbios metabólicos e outras condições acompanhadas com metas objetivas e revisão periódica.",
+    title: "Condições crônicas",
+    text: "Hipertensão, diabetes, alterações metabólicas e outras condições, com metas definidas e revisão periódica.",
   },
   {
     title: "Emagrecimento e saúde metabólica",
-    text: "Acompanhamento clínico do emagrecimento com base em avaliação metabólica, hábitos e evidência — sem fórmulas milagrosas nem promessas de resultado.",
+    text: "Avaliação metabólica, hábitos e tratamento com base em evidência, sem promessa de resultado.",
   },
   {
-    title: "Prevenção baseada em risco",
-    text: "Estratégia preventiva construída sobre dados: estratificação de risco cardiovascular, metabólico e oncológico.",
+    title: "Prevenção conforme o risco",
+    text: "Avaliação do risco cardiovascular, metabólico e de câncer, para decidir o que vale a pena rastrear.",
   },
   /*
     Dor crônica e sono entraram nesta lista quando a página própria de cannabis
@@ -52,43 +51,38 @@ const services = [
   */
   {
     title: "Dor crônica e distúrbios do sono",
-    text: "Investigação da causa, manejo clínico e reavaliação periódica dentro do acompanhamento. Quando há indicação clínica, isso pode incluir a terapia com cannabis medicinal, prescrita dentro das normas da Anvisa e do CFM — como parte do plano, não como atendimento à parte.",
+    text: "Investigação da causa, tratamento e reavaliação periódica. Quando há indicação clínica, o plano pode incluir a terapia com cannabis medicinal, prescrita dentro das normas da Anvisa e do CFM.",
   },
   {
-    title: "Segunda opinião médica",
-    text: "Análise independente e fundamentada de diagnósticos e propostas terapêuticas, com revisão de exames e literatura.",
+    title: "Segunda opinião",
+    text: "Análise independente de um diagnóstico ou de uma proposta de tratamento, com revisão dos exames.",
   },
-];
-
-const dataPillars = [
-  { value: "Anamnese", label: "Tempo real de escuta e investigação — a base de todo diagnóstico bem feito" },
-  { value: "Dados", label: "Exames e histórico organizados de forma estruturada para decisões rastreáveis" },
-  { value: "Evidência", label: "Condutas fundamentadas em diretrizes e literatura científica atual" },
-  { value: "Continuidade", label: "Reavaliações programadas e canal direto com o consultório" },
 ];
 
 const faq: FaqItem[] = [
   {
-    question: "O que diferencia essa consulta de uma consulta convencional?",
+    question: "Como é a primeira consulta?",
     answer:
-      "Tempo e método. A consulta é estruturada para investigar a fundo: histórico completo, revisão de exames, hábitos, sono, atividade física e medicações. Ao final, você recebe um plano claro, com o raciocínio explicado e os próximos passos definidos.",
+      "Ela inclui o histórico completo, a revisão dos exames que você já tem, hábitos, sono, atividade física e medicações em uso. Ao final, você recebe um plano com o raciocínio explicado e os próximos passos.",
   },
   {
-    question: "Vocês atendem por convênio?",
+    question: "Atende por convênio?",
     answer:
-      "O atendimento é particular. Essa escolha garante tempo adequado de consulta e liberdade técnica para conduzir cada caso com a profundidade necessária. Recibos são fornecidos para reembolso conforme as regras do seu plano de saúde.",
+      "A consulta com o Dr. José Victor é particular, com recibo para você pedir reembolso conforme as regras do seu plano. Existe também atendimento por convênio, com agenda própria: a secretaria informa pelo WhatsApp.",
   },
   {
     question: "Como funciona o check-up?",
     answer:
-      "Começa com uma consulta de avaliação para mapear riscos individuais. A partir dela, os exames são solicitados de forma direcionada e, na consulta de retorno, os resultados são interpretados em conjunto, com um plano de ação prático.",
+      "Começa com uma consulta para mapear os riscos de cada pessoa. Os exames são pedidos a partir dela e, no retorno, os resultados são lidos em conjunto, com um plano prático.",
   },
   {
-    question: "Posso fazer o acompanhamento por telemedicina?",
+    question: "Dá para fazer o acompanhamento por telemedicina?",
     answer:
-      "Sim. Consultas de rotina, interpretação de exames e acompanhamento de condições estáveis funcionam muito bem por teleconsulta. Situações que exigem exame físico são agendadas presencialmente em Goiânia.",
+      "Sim. Consultas de rotina, leitura de exames e acompanhamento de condições estáveis funcionam por vídeo. Quando o exame físico é necessário, a consulta é marcada no consultório, em Goiânia.",
   },
 ];
+
+const mensagem = "Olá! Gostaria de agendar uma consulta de clínica médica com o Dr. José Victor.";
 
 export default function ClinicaMedicaPage() {
   return (
@@ -96,103 +90,51 @@ export default function ClinicaMedicaPage() {
       <PageHero
         fundo="mare"
         semente="/clinica-medica"
-        eyebrow="Clínica Médica & Check-up"
-        title={
-          <>
-            Um médico que enxerga a sua saúde{" "}
-            como um todo
-          </>
-        }
-        lede="Consultas com tempo de escuta real, prevenção guiada por risco individual e acompanhamento contínuo — de adolescentes (a partir de 14 anos) a idosos. A base que organiza todo o resto do seu cuidado."
+        title="Clínica médica e check-up"
+        lede="Consulta com tempo para ouvir, prevenção conforme o risco de cada pessoa e acompanhamento contínuo, a partir dos 14 anos."
         scene="wave"
         breadcrumbs={[
           { name: "Início", path: "/" },
-          { name: "Clínica Médica", path: "/clinica-medica" },
+          { name: "Clínica médica", path: "/clinica-medica" },
         ]}
-      />
+        foto={{
+          src: "/images/dr-jaleco-de-frente.jpg",
+          alt: "Dr. José Victor sorrindo, de jaleco branco, com as mãos nos bolsos",
+          width: 1300,
+          height: 1950,
+        }}
+      >
+        <div className="botoes">
+          <a href={whatsappLink("particular", mensagem)} target="_blank" rel="noopener noreferrer" className="btn-primary">
+            Agendar consulta
+          </a>
+        </div>
+      </PageHero>
 
       <section className="mx-auto max-w-7xl px-5 sm:px-8">
-        <SectionHeading
-          title="O que você encontra no consultório"
-        />
-        <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {services.map((s, i) => (
-            <Reveal key={s.title} delay={(i % 3) * 80}>
-              <div className="glass card-hover h-full rounded-3xl p-7">
-                <h3 className="font-display text-lg font-semibold tracking-tight">{s.title}</h3>
-                <p className="mt-3 text-[0.93rem] leading-relaxed text-muted">{s.text}</p>
-              </div>
-            </Reveal>
-          ))}
-        </div>
+        <SectionHeading title="O que é atendido" />
+        <ListaDeFios itens={services} className="mt-10" />
       </section>
 
-      <section className="relative mt-28 overflow-hidden py-24">
-        <div className="mesh-bg opacity-60" />
-        <div className="relative mx-auto max-w-7xl px-5 sm:px-8">
-          <SectionHeading
-            title="Medicina orientada por dados, centrada em você"
-            lede="Tecnologia e documentação estruturada não substituem a relação médico-paciente — elas a tornam mais precisa."
-            align="center"
-          />
-          <dl className="mx-auto mt-14 grid max-w-4xl gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {dataPillars.map((p, i) => (
-              <Reveal key={p.value} delay={i * 80} className="glass rounded-2xl p-6 text-center">
-                <dd className="font-display text-xl font-semibold text-[var(--accent)]">
-                  {p.value}
-                </dd>
-                <dt className="mt-2 text-[0.8rem] leading-snug text-muted">{p.label}</dt>
-              </Reveal>
-            ))}
-          </dl>
-        </div>
-      </section>
+      <SecaoPerguntas itens={faq} />
 
-      <PortraitSection
-        title={
-          <>
-            Alguém que conhece a sua história
-          </>
-        }
-        lede="Ter um clínico que acompanha você ao longo do tempo muda o cuidado: exames ganham contexto, tendências aparecem antes do problema e as decisões deixam de ser isoladas. É esse acompanhamento contínuo que organiza sua saúde — e integra os demais especialistas quando necessário."
-        image="/images/dr-jaleco-classico.jpg"
-        alt="Dr. José Victor de jaleco médico, sorrindo"
-      />
-
-      <section className="mx-auto mt-32 max-w-4xl px-5 sm:px-8">
-        <SectionHeading title="Perguntas frequentes" align="center" />
-        <div className="mt-12">
-          <FaqAccordion items={faq} />
-        </div>
-      </section>
-
-      <FaixaFoto
-        src="/images/dr-jaleco-classico-2.jpg"
-        alt="Dr. José Victor Lisboa Cardoso Gomes"
-        legenda="Um médico de referência, que acompanha ao longo do tempo."
-        altura="media"
-      />
-
-      <CtaSection
-        title="Comece pelo essencial: uma boa consulta"
-        message="Olá! Gostaria de agendar uma consulta de clínica médica com o Dr. José Victor."
-      />
+      <CtaSection message={mensagem} />
 
       <JsonLd
         data={[
           breadcrumbSchema([
             { name: "Início", path: "/" },
-            { name: "Clínica Médica", path: "/clinica-medica" },
+            { name: "Clínica médica", path: "/clinica-medica" },
           ]),
           medicalWebPageSchema({
-            title: "Clínica Médica e Check-up",
+            title: "Clínica médica e check-up",
             description: metadata.description as string,
             path: "/clinica-medica",
           }),
           serviceSchema({
-            name: "Clínica Médica e Check-up",
+            name: "Clínica médica e check-up",
             description:
-              "Consultas de clínica médica, check-up estratégico e acompanhamento longitudinal em Goiânia e por telemedicina.",
+              "Consultas de clínica médica, check-up e acompanhamento contínuo em Goiânia e por telemedicina.",
             path: "/clinica-medica",
           }),
           faqSchema(faq),

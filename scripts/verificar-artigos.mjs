@@ -6,14 +6,18 @@
  * Vale para os artigos que já têm `referencias:`, que são os novos e os
  * revistos. Os antigos entram na conta conforme forem sendo melhorados.
  *
+ * A capa é cobrada de todos: arquivo, descrição e origem.
+ *
  * Reprova o que é regra (CFM, fonte ausente, perguntas ausentes) e só aponta o
  * que é gosto. O que ele não faz: conferir se o número está certo ou se a fonte
  * existe. Isso é leitura, e a skill `artigo-do-blog` explica como.
  */
-import { readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import matter from "gray-matter";
+import { BANCOS, urlDoBanco } from "./bancos-de-imagem.mjs";
 
 const DIR = "content/artigos";
+const CAPAS = JSON.parse(readFileSync("content/capas.json", "utf8"));
 const erros = [];
 const avisos = [];
 let revistos = 0;
@@ -41,11 +45,30 @@ const CLICHES = [
   /medicina de precis[aã]o/i,
 ];
 
+/** Foto de banco sem origem à vista fere a Resolução CFM 2.336/2023 (art. 14, II, "h"). */
+function conferirCapa(slug) {
+  const capa = CAPAS[slug];
+  if (!capa) return ["sem capa: rode `npm run capa`"];
+  const arquivo = `public/images/artigos/${capa.arquivo ?? `${slug}.webp`}`;
+  const falhas = [];
+  if (!existsSync(arquivo)) falhas.push(`falta o arquivo da capa, ${arquivo}`);
+  else if (statSync(arquivo).size > 250 * 1024) falhas.push("capa acima de 250 KB");
+  if (!capa.alt || capa.alt.length < 15) falhas.push("capa sem descrição");
+  if (capa.banco && !BANCOS[capa.banco]) falhas.push(`banco de imagem fora da lista: ${capa.banco}`);
+  else if (capa.banco && !urlDoBanco(capa.banco, capa.url)) falhas.push("capa de banco sem o endereço da foto");
+  return falhas;
+}
+
 const frases = new Map();
+const fotos = new Map();
 for (const arquivo of readdirSync(DIR).filter((f) => f.endsWith(".mdx"))) {
   const slug = arquivo.slice(0, -4);
   const { data, content } = matter(readFileSync(`${DIR}/${arquivo}`, "utf8"));
   const cannabis = data.category === "Cannabis medicinal";
+
+  for (const f of conferirCapa(slug)) erros.push(`${slug}: ${f}`);
+  const foto = CAPAS[slug]?.url;
+  if (foto) fotos.set(foto, [...(fotos.get(foto) ?? []), slug]);
 
   for (const f of content.split(/(?<=[.!?])\s+/)) {
     const limpa = f.trim();
@@ -78,6 +101,13 @@ for (const arquivo of readdirSync(DIR).filter((f) => f.endsWith(".mdx"))) {
 }
 for (const [f, onde] of frases) {
   if (onde.length > 1) avisos.push(`frase repetida em ${onde.join(", ")}: "${f.slice(0, 80)}…"`);
+}
+
+for (const onde of fotos.values()) {
+  if (onde.length > 1) avisos.push(`mesma foto em ${onde.join(", ")}`);
+}
+for (const slug of Object.keys(CAPAS)) {
+  if (!existsSync(`${DIR}/${slug}.mdx`)) avisos.push(`capa de artigo que não existe mais: ${slug}`);
 }
 
 console.log(`${revistos} artigos com fontes conferidos; ${faltam} ainda a rever.`);

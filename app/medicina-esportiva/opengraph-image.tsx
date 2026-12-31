@@ -1,14 +1,13 @@
-import { imagemOg, TAMANHO_OG } from "@/lib/og";
+import { cartaoDePagina, TAMANHO_OG, TIPO_OG } from "@/lib/og";
 
-export const alt = "Voltar a treinar com segurança — Dr. José Victor";
+export const alt = "Medicina esportiva com o Dr. José Victor, CRM-GO 38508";
 export const size = TAMANHO_OG;
-export const contentType = "image/png";
+export const contentType = TIPO_OG;
 
-/* Ver `lib/og.tsx`: uma imagem por página, gerada do mesmo dado do site. */
 export default function Og() {
-  return imagemOg({
-    eyebrow: "Medicina esportiva",
-    titulo: "Voltar a treinar com segurança",
-    linha: "Avaliação funcional, manejo de dor e retorno ao esporte com base em evidências",
+  return cartaoDePagina({
+    titulo: "Medicina esportiva",
+    linha: "Avaliação para treinar com segurança, investigação de dor e volta ao esporte depois de uma lesão.",
+    retrato: "/images/dr-camisa-azul.jpg",
   });
 }

@@ -1,39 +1,45 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import { PageHero } from "@/components/ui/PageHero";
-import { Reveal } from "@/components/ui/Reveal";
+import { ListaDeFios } from "@/components/ui/ListaDeFios";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { PhotoGallery } from "@/components/ui/PhotoGallery";
+import { ComoChegar } from "@/components/ui/ComoChegar";
 import { CtaSection } from "@/components/ui/CtaSection";
-import { EcgDivider } from "@/components/ui/EcgDivider";
-import { MagneticButton } from "@/components/ui/MagneticButton";
-import { Parallax } from "@/components/ui/Parallax";
-import { galleryPhotos, clinicPhotos, galleryImageUrls } from "@/lib/gallery";
+import { fotoDa, galeria, galleryImageUrls } from "@/lib/gallery";
 import { site, whatsappLink } from "@/lib/site-config";
 import { JsonLd, breadcrumbSchema, medicalWebPageSchema } from "@/lib/schema";
-import { FaixaFoto } from "@/components/ui/FaixaFoto";
+
+const fachada = { ...fotoDa("fachada"), legenda: "Fachada, na Rua 94" };
 
 export const metadata: Metadata = {
   title: "Consultório em Goiânia — Setor Sul",
   description:
     "O consultório na Clínica Fisiogyn, Rua 94, Setor Sul, Goiânia: fotos da estrutura, localização no mapa e como chegar. Particular e por telemedicina.",
   alternates: { canonical: "/consultorio" },
-  openGraph: {
-    title: "Consultório em Goiânia — Setor Sul | Dr. José Victor",
-    description:
-      "Fotos da estrutura, localização no mapa e como chegar ao consultório na Rua 94, Setor Sul, Goiânia.",
-    images: [{ url: "/images/clinica/fachada.jpg", width: 1600, height: 1067, alt: clinicPhotos[0].alt }],
-  },
 };
 
-const comodidades = [
-  { title: "Fácil acesso", text: "Setor Sul, região central de Goiânia, com estacionamento nas proximidades." },
-  { title: "Ambiente climatizado", text: "Recepção e consultórios confortáveis, pensados para uma espera tranquila." },
-  { title: "Apoio diagnóstico", text: "A clínica dispõe de estrutura de exames de imagem no mesmo endereço." },
-  { title: "Horário reservado", text: "Agenda organizada para que a sua consulta tenha o tempo que ela precisa." },
+const clinica = [
+  {
+    title: "Como chegar",
+    text: "Setor Sul, na região central de Goiânia, com acesso pela Praça Cívica, pelo Setor Oeste e pela Avenida 85.",
+  },
+  {
+    title: "Hora marcada",
+    text: "O atendimento é feito com horário reservado, combinado com a secretaria pelo WhatsApp.",
+  },
+  {
+    title: "Exames de imagem",
+    text: "A clínica tem sala de raio X no mesmo endereço.",
+  },
+  {
+    title: "Ar-condicionado",
+    text: "Na sala de espera e nos consultórios.",
+  },
 ];
 
-const mapEmbed = `https://www.google.com/maps?q=${site.geo.lat},${site.geo.lng}&z=17&output=embed`;
+
+const mensagem =
+  "Olá! Vi as fotos do consultório no site e gostaria de agendar uma consulta presencial em Goiânia.";
 
 export default function ConsultorioPage() {
   return (
@@ -41,139 +47,42 @@ export default function ConsultorioPage() {
       <PageHero
         fundo="respiro"
         semente="/consultorio"
-        eyebrow="Unidade presencial"
-        title={
-          <>
-            O consultório em Goiânia
-          </>
-        }
-        lede="Atendimento presencial na Clínica Fisiogyn, na Rua 94, Setor Sul — estrutura completa, ambiente tranquilo e uma consulta com o tempo que a sua saúde merece."
+        title="Consultório em Goiânia"
+        lede="Atendimento presencial na Clínica Fisiogyn, na Rua 94, Setor Sul, com sala de raio X no mesmo endereço."
         breadcrumbs={[
           { name: "Início", path: "/" },
           { name: "Consultório", path: "/consultorio" },
         ]}
+        foto={fachada}
       >
-        <MagneticButton>
-          <a href={whatsappLink()} target="_blank" rel="noopener noreferrer" className="btn-primary">
-            Agendar consulta presencial
+        <div className="botoes">
+          <a href={whatsappLink("particular", mensagem)} target="_blank" rel="noopener noreferrer" className="btn-primary">
+            Agendar consulta
           </a>
-        </MagneticButton>
+          <a href={site.address.mapsUrl} target="_blank" rel="noopener noreferrer" className="btn-ghost">
+            Como chegar
+          </a>
+        </div>
       </PageHero>
 
-      {/* Fachada em destaque — reconhecimento do local */}
       <section className="mx-auto max-w-7xl px-5 sm:px-8">
-        <Reveal className="glass overflow-hidden rounded-3xl p-2">
-          <div className="relative overflow-hidden rounded-3xl">
-            <Parallax speed={0.1}>
-              <Image
-                src={clinicPhotos[0].src}
-                alt={clinicPhotos[0].alt}
-                width={clinicPhotos[0].width}
-                height={clinicPhotos[0].height}
-                priority
-                sizes="(max-width: 1280px) 100vw, 1200px"
-                className="w-full scale-[1.06] object-cover"
-              />
-            </Parallax>
-            <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent p-6 pt-16 sm:p-8">
-              <p className="font-mono-tech text-[0.88rem] text-[var(--color-accent-400)]">
-                Clínica Fisiogyn
-              </p>
-              <p className="font-display mt-1 text-lg font-semibold text-white sm:text-xl">
-                {site.address.street} · {site.address.city}-{site.address.state}
-              </p>
-            </div>
-          </div>
-        </Reveal>
+        <SectionHeading title="Como é a clínica" />
+        <ListaDeFios itens={clinica} className="mt-10" />
       </section>
 
-      {/* Comodidades */}
-      <section className="mx-auto mt-20 max-w-7xl px-5 sm:px-8">
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {comodidades.map((c, i) => (
-            <Reveal key={c.title} delay={(i % 4) * 70} className="glass card-hover rounded-2xl p-6">
-              <h2 className="font-display text-base font-semibold tracking-tight">{c.title}</h2>
-              <p className="mt-2 text-[0.9rem] leading-relaxed text-muted">{c.text}</p>
-            </Reveal>
-          ))}
-        </div>
-      </section>
-
-      <EcgDivider />
-
-      {/* Galeria intercalada */}
-      <section className="mx-auto mt-16 max-w-7xl px-5 sm:px-8">
-        <SectionHeading
-          title={
-            <>
-              Conheça o espaço antes de chegar
-            </>
-          }
-          lede="Fotos reais da estrutura onde você será atendido, intercaladas com o dia a dia do consultório. Toque em qualquer imagem para ampliar."
-        />
-        <div className="mt-12">
-          <PhotoGallery photos={galleryPhotos} />
-        </div>
-      </section>
-
-      {/* Localização */}
       <section className="mx-auto mt-28 max-w-7xl px-5 sm:px-8">
-        <div className="grid gap-10 lg:grid-cols-[0.85fr_1.15fr]">
-          <div>
-            <SectionHeading
-              title="Localização"
-              lede="Estamos no Setor Sul, uma das regiões mais centrais de Goiânia — com acesso rápido a partir da Praça Cívica, do Setor Oeste e da Av. 85."
-            />
-            <address className="mt-8 space-y-2 not-italic leading-relaxed text-muted">
-              <p className="font-display text-lg font-semibold text-[var(--fg)]">
-                {site.address.clinic}
-              </p>
-              <p>{site.address.street}</p>
-              <p>
-                {site.address.city} – {site.address.stateName}
-              </p>
-              <p>CEP {site.address.zip}</p>
-            </address>
-            <div className="mt-8 flex flex-wrap gap-4">
-              <MagneticButton>
-                <a href={whatsappLink()} target="_blank" rel="noopener noreferrer" className="btn-primary">
-                  Agendar minha consulta
-                </a>
-              </MagneticButton>
-              <a
-                href={site.address.mapsUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn-ghost"
-              >
-                Traçar rota ↗
-              </a>
-            </div>
-          </div>
-
-          <Reveal delay={100} className="glass overflow-hidden rounded-3xl p-2">
-            <iframe
-              title={`Mapa da localização do consultório na ${site.address.clinic}, ${site.address.street}, ${site.address.city}`}
-              src={mapEmbed}
-              className="h-[440px] w-full rounded-3xl border-0"
-              loading="lazy"
-              referrerPolicy="no-referrer-when-downgrade"
-            />
-          </Reveal>
+        <SectionHeading title="Fotos do consultório" lede="Toque em uma foto para ver em tela cheia." />
+        <div className="mt-10">
+          <PhotoGallery photos={galeria} />
         </div>
       </section>
 
-      <FaixaFoto
-        src="/images/dr-jose-victor-perfil.jpg"
-        alt="Dr. José Victor Lisboa Cardoso Gomes"
-        legenda="Clínica Fisiogyn, Setor Sul — estrutura de diagnóstico no mesmo endereço da consulta."
-        altura="media"
-      />
+      <ComoChegar titulo="Localização" />
 
       <CtaSection
-        title="Prefere ser atendido presencialmente?"
-        lede="Escolha o melhor horário e venha nos visitar no Setor Sul. Se preferir, também atendo por telemedicina para todo o Brasil."
-        message="Olá! Vi as fotos do consultório no site e gostaria de agendar uma consulta presencial em Goiânia."
+        title="Agende sua consulta em Goiânia"
+        lede="O horário é combinado pelo WhatsApp, com a secretaria. Quem mora longe pode ser atendido por telemedicina."
+        message={mensagem}
       />
 
       <JsonLd

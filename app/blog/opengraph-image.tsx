@@ -1,14 +1,12 @@
-import { imagemOg, TAMANHO_OG } from "@/lib/og";
+import { cartaoDePagina, TAMANHO_OG, TIPO_OG } from "@/lib/og";
 
-export const alt = "Saúde explicada sem jargão — Dr. José Victor";
+export const alt = "Blog do Dr. José Victor, CRM-GO 38508";
 export const size = TAMANHO_OG;
-export const contentType = "image/png";
+export const contentType = TIPO_OG;
 
-/* Ver `lib/og.tsx`: uma imagem por página, gerada do mesmo dado do site. */
 export default function Og() {
-  return imagemOg({
-    eyebrow: "Artigos",
-    titulo: "Saúde explicada sem jargão",
-    linha: "Textos com base em evidência, escritos por médico",
+  return cartaoDePagina({
+    titulo: "Educação em saúde",
+    linha: "Textos sobre clínica médica, check-up, sono, dor crônica e medicina esportiva, escritos para quem não é da área.",
   });
 }

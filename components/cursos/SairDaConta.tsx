@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { CONTA_MUDOU } from "@/components/ui/ContaAluno";
 
 /**
  * Sair da conta de aluno.
@@ -27,12 +28,13 @@ export function SairDaConta() {
         setSaindo(true);
         try {
           await fetch("/api/aluno", { method: "DELETE" });
+          window.dispatchEvent(new Event(CONTA_MUDOU));
           router.refresh();
         } finally {
           setSaindo(false);
         }
       }}
-      className="btn-ghost mt-5 !py-2.5 text-sm"
+      className="btn-ghost btn-menor"
     >
       {saindo ? "Saindo…" : "Sair desta conta"}
     </button>

@@ -53,7 +53,7 @@ export default async function AgendarPage({
         </Link>
       </p>
 
-      <p className="mt-10 text-xs text-faint">
+      <p className="mt-10 text-sm text-faint">
         {site.name} — {site.crm}
       </p>
     </section>

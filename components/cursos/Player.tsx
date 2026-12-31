@@ -43,6 +43,9 @@ import { Capa } from "./Capa";
 
 const CAPA_PADRAO = (id: string) => `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
 
+/** A capa some no clique, e quem usa teclado continua de dentro do vídeo. */
+const focar = (quadro: HTMLIFrameElement | null) => quadro?.focus({ preventScroll: true });
+
 type Props = {
   video: Video;
   titulo: string;
@@ -62,8 +65,8 @@ export function Player({ video, titulo, capa }: Props) {
      * fica explícita para quem monta o conteúdo. Ver `content/plano-cursos.md`.
      */
     return (
-      <div className="flex aspect-video w-full items-center justify-center rounded-2xl border hairline p-8 text-center">
-        <p className="max-w-sm text-[0.88rem] leading-relaxed text-faint">
+      <div className="flex aspect-video w-full items-center justify-center rounded-xl border hairline p-8 text-center">
+        <p className="max-w-sm text-sm leading-relaxed text-faint">
           Este vídeo está hospedado em serviço protegido, que ainda não foi
           configurado. O conteúdo aparece assim que o serviço for ligado.
         </p>
@@ -103,29 +106,25 @@ export function Player({ video, titulo, capa }: Props) {
    * para ser achado por quem está olhando para um quadro que não abriu.
    */
   const escapatoria = (
-    <p className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.82rem] leading-relaxed text-muted">
+    <p className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-3 leading-relaxed text-muted">
+      <span>O vídeo não abriu? Um bloqueador de anúncios pode ter impedido.</span>
       <a
         href={`https://www.youtube.com/watch?v=${video.id}`}
         target="_blank"
         rel="noopener noreferrer"
-        className="btn-ghost !py-1.5 !px-3.5 text-[0.8rem]"
+        className="btn-ghost btn-menor"
       >
-        <svg viewBox="0 0 24 24" aria-hidden="true" className="mr-1.5 h-4 w-4 fill-current">
-          <path d="M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.5 2.5 0 0 0 2.4 7.2C2 8.8 2 12 2 12s0 3.2.4 4.8a2.5 2.5 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8c.4-1.6.4-4.8.4-4.8s0-3.2-.4-4.8ZM10 15V9l5.2 3L10 15Z" />
-        </svg>
         Assistir no YouTube
       </a>
-      <span className="text-[0.78rem] text-faint">
-        se o quadro acima não abrir — bloqueador de anúncios costuma barrar.
-      </span>
     </p>
   );
 
   if (tocando) {
     return (
       <>
-      <div className="aspect-video w-full overflow-hidden rounded-2xl border hairline bg-black">
+      <div className="aspect-video w-full overflow-hidden rounded-xl border hairline bg-black">
         <iframe
+          ref={focar}
           /*
             `youtube-nocookie.com`: o YouTube só grava cookie de rastreamento
             depois do play, em vez de no carregamento. Combinado com a capa, o
@@ -152,13 +151,14 @@ export function Player({ video, titulo, capa }: Props) {
       onFocus={aquecer}
       onTouchStart={aquecer}
       aria-label={`Assistir: ${titulo}`}
-      className="group relative block aspect-video w-full overflow-hidden rounded-2xl border hairline bg-[color-mix(in_srgb,var(--fg)_7%,var(--bg))]"
+      className="group relative block aspect-video w-full overflow-hidden rounded-xl border hairline bg-[color-mix(in_srgb,var(--fg)_7%,var(--bg))]"
     >
       <Capa
         src={capa ?? CAPA_PADRAO(video.id)}
         titulo={titulo}
+        sizes="(min-width: 1024px) 860px, 92vw"
         eager
-        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+        className="h-full w-full object-cover"
       />
       <span
         aria-hidden="true"
@@ -166,7 +166,7 @@ export function Player({ video, titulo, capa }: Props) {
       />
       <span
         aria-hidden="true"
-        className="absolute left-1/2 top-1/2 flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-[var(--accent)] shadow-lg transition-transform duration-300 group-hover:scale-110"
+        className="absolute left-1/2 top-1/2 flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-[var(--accent)]"
       >
         <svg viewBox="0 0 24 24" className="ml-1 h-7 w-7 fill-[var(--bg)]">
           <path d="M8 5v14l11-7z" />

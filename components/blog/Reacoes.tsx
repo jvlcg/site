@@ -3,8 +3,9 @@
 import Link from "next/link";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { LIMITE_TEXTO, type Comentario } from "@/lib/interacoes";
+import { LIMITE_NOME, LIMITE_TEXTO, type ComentarioPublico } from "@/lib/interacoes";
 import { repartirComLinks } from "@/lib/auto-links";
+import { dataPorExtenso } from "@/lib/datas";
 
 /**
  * Reações e comentários no fim do post.
@@ -33,7 +34,7 @@ type Dados = {
   positivos: number;
   negativos: number;
   meu: 1 | -1 | null;
-  comentarios: Comentario[];
+  comentarios: ComentarioPublico[];
 };
 
 export function Reacoes({ slug }: { slug: string }) {
@@ -44,7 +45,7 @@ export function Reacoes({ slug }: { slug: string }) {
   const [aviso, setAviso] = useState("");
   /** Separa "deu certo" de "foi recusado" — muda só a cor do aviso. */
   const [recusado, setRecusado] = useState(false);
-  const area = useRef<HTMLTextAreaElement>(null);
+  const campo = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
     let vivo = true;
@@ -101,7 +102,13 @@ export function Reacoes({ slug }: { slug: string }) {
   const enviar = useCallback(
     async (e: React.FormEvent) => {
       e.preventDefault();
-      if (texto.trim().length < 2 || enviando) return;
+      if (enviando) return;
+      if (texto.trim().length < 2) {
+        setRecusado(true);
+        setAviso("Escreva o comentário antes de enviar.");
+        campo.current?.focus();
+        return;
+      }
       setEnviando(true);
       setAviso("");
       try {
@@ -121,12 +128,15 @@ export function Reacoes({ slug }: { slug: string }) {
           setRecusado(true);
           return;
         }
+        if (r.status === 429) {
+          setAviso("Foram muitos comentários seguidos. Espere alguns minutos e tente de novo.");
+          setRecusado(true);
+          return;
+        }
         if (!r.ok) throw new Error();
         setTexto("");
         setRecusado(false);
-        setAviso(
-          "Recebido. Seu comentário aparece assim que o Dr. José Victor revisar — em site de médico, tudo que é público passa por leitura antes."
-        );
+        setAviso("Recebido. O comentário aparece aqui depois de lido pelo consultório.");
       } catch {
         setRecusado(true);
         setAviso("Não consegui enviar agora. Tente de novo em instantes.");
@@ -141,13 +151,9 @@ export function Reacoes({ slug }: { slug: string }) {
 
   return (
     <section className="mx-auto mt-20 max-w-3xl px-5 sm:px-8" aria-labelledby="reacoes-titulo">
-      <h2 id="reacoes-titulo" className="font-display text-xl font-semibold tracking-tight">
-        Este texto te ajudou?
+      <h2 id="reacoes-titulo" className={TITULO}>
+        Este texto ajudou você?
       </h2>
-      <p className="mt-2 text-sm text-muted">
-        Sua resposta orienta os próximos assuntos. Não precisa ter conta.
-      </p>
-
       <div className="mt-5 flex flex-wrap items-center gap-3">
         <BotaoVoto
           ativo={dados.meu === 1}
@@ -166,92 +172,82 @@ export function Reacoes({ slug }: { slug: string }) {
         />
       </div>
 
-      <h3 className="font-display mt-14 text-xl font-semibold tracking-tight">
+      <h2 className={`mt-14 ${TITULO}`}>
         Comentários
         {dados.comentarios.length > 0 && (
           <span className="ml-2 text-base font-normal text-faint">
             {dados.comentarios.length}
           </span>
         )}
-      </h3>
+      </h2>
+      {/*
+        Sem este aviso, alguém descreve o próprio caso achando que fala com o
+        médico. O canal é público, e a dúvida clínica é assunto da consulta.
+      */}
+      <p id="comentario-aviso" className="mt-3 leading-relaxed text-muted">
+        O comentário é público e só aparece depois de lido pelo consultório. Não escreva dados de
+        saúde, exames nem informações pessoais.
+      </p>
 
-      <form onSubmit={enviar} className="mt-5">
-        <label htmlFor="comentario" className="sr-only">
-          Seu comentário
-        </label>
-        <textarea
-          id="comentario"
-          ref={area}
-          value={texto}
-          onChange={(e) => setTexto(e.target.value)}
-          maxLength={LIMITE_TEXTO}
-          rows={4}
-          placeholder="Escreva sua dúvida ou comentário sobre o texto."
-          className="w-full resize-y rounded-2xl border hairline bg-transparent p-4 text-[0.95rem] leading-relaxed outline-none transition-colors focus:border-[var(--accent)]"
-        />
-        {/*
-          O aviso não é burocracia: sem ele, alguém descreve o próprio caso
-          achando que está falando com o médico. O canal é público e o lugar
-          da dúvida clínica é a consulta.
-        */}
-        <p className="mt-2 text-xs leading-relaxed text-faint">
-          Comentário é público e passa por revisão antes de aparecer. Não escreva aqui
-          dados de saúde, exames ou informações pessoais — para o seu caso, a conversa é
-          na consulta.
-        </p>
-        <div className="mt-4 flex flex-wrap items-center gap-3">
-          <label htmlFor="nome-comentario" className="sr-only">
-            Como quer assinar
+      <form onSubmit={enviar} className="mt-6 grid gap-5">
+        <div>
+          <label htmlFor="comentario" className="font-semibold">
+            Comentário
+          </label>
+          <textarea
+            ref={campo}
+            id="comentario"
+            value={texto}
+            onChange={(e) => setTexto(e.target.value)}
+            maxLength={LIMITE_TEXTO}
+            rows={4}
+            aria-describedby="comentario-aviso"
+            className="campo mt-1.5 resize-y leading-relaxed"
+          />
+        </div>
+        <div>
+          <label htmlFor="nome-comentario" className="font-semibold">
+            Nome para aparecer <span className="font-normal text-faint">(opcional)</span>
           </label>
           <input
             id="nome-comentario"
             value={nome}
             onChange={(e) => setNome(e.target.value)}
-            maxLength={60}
-            placeholder="Como quer assinar (opcional)"
-            className="min-w-0 flex-1 rounded-full border hairline bg-transparent px-4 py-2.5 text-sm outline-none transition-colors focus:border-[var(--accent)]"
+            maxLength={LIMITE_NOME}
+            autoComplete="off"
+            aria-describedby="nome-comentario-dica"
+            className="campo mt-1.5"
           />
-          <button
-            type="submit"
-            disabled={enviando || texto.trim().length < 2}
-            className="btn-primary text-sm disabled:cursor-not-allowed disabled:opacity-45"
-          >
-            {enviando ? "Enviando…" : "Comentar"}
+          <p id="nome-comentario-dica" className="mt-1.5 text-sm text-faint">
+            Em branco, o comentário sai como anônimo.
+          </p>
+        </div>
+        <div className="botoes">
+          {/* `aria-disabled`: desligar de verdade tiraria daqui o foco de quem usa teclado */}
+          <button type="submit" aria-disabled={enviando} className="btn-primary">
+            {enviando ? "Enviando…" : "Enviar comentário"}
           </button>
         </div>
-        {aviso && (
-          <p
-            role="status"
-            className={`mt-3 text-sm leading-relaxed ${
-              recusado ? "text-amber-500" : "text-[var(--accent)]"
-            }`}
-          >
-            {aviso}
-          </p>
-        )}
+        <p
+          role="status"
+          className={`leading-relaxed empty:hidden ${recusado ? "texto-erro" : "text-[var(--accent)]"}`}
+        >
+          {aviso}
+        </p>
       </form>
 
       {dados.comentarios.length > 0 && (
-        <ul className="mt-10 space-y-6">
+        <ul className="mt-10 border-b hairline">
           {dados.comentarios.map((c) => (
-            <li key={c.id} className="border-l-2 pl-5" style={{ borderColor: "var(--line)" }}>
+            <li key={c.id} className="border-t hairline py-5">
               <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                <span className="text-sm font-semibold">{c.nome || "Anônimo"}</span>
-                {c.aluno && (
-                  <span className="font-mono-tech rounded-full border hairline px-2 py-0.5 text-[0.88rem] text-[var(--accent)]">
-                    cadastrado
-                  </span>
-                )}
-                <time dateTime={c.criadoEm} className="text-xs text-faint">
-                  {new Date(c.criadoEm).toLocaleDateString("pt-BR", {
-                    day: "2-digit",
-                    month: "long",
-                    year: "numeric",
-                  })}
+                <span className="font-semibold">{c.nome || "Anônimo"}</span>
+                <time dateTime={c.criadoEm} className="text-sm text-faint">
+                  {dataPorExtenso(c.criadoEm)}
                 </time>
               </div>
               {/* `whitespace-pre-line` preserva as quebras que a pessoa escreveu */}
-              <p className="mt-2 whitespace-pre-line text-[0.95rem] leading-relaxed text-muted">
+              <p className="mt-2 whitespace-pre-line leading-relaxed text-muted">
                 <TextoComLinks texto={c.texto} slug={slug} />
               </p>
             </li>
@@ -261,6 +257,8 @@ export function Reacoes({ slug }: { slug: string }) {
     </section>
   );
 }
+
+const TITULO = "font-display text-[1.7rem] font-medium leading-tight";
 
 function BotaoVoto({
   ativo,
@@ -282,7 +280,7 @@ function BotaoVoto({
       type="button"
       onClick={onClick}
       aria-pressed={ativo}
-      className={`inline-flex items-center gap-2.5 rounded-full border px-5 py-2.5 text-sm transition-all duration-300 ${
+      className={`inline-flex min-h-11 items-center gap-2.5 rounded-xl border px-5 py-2 font-medium transition-colors ${
         ativo
           ? "border-[var(--accent)] text-[var(--accent)]"
           : "hairline text-muted hover:text-[var(--fg)]"
@@ -303,7 +301,7 @@ function BotaoVoto({
       </svg>
       {rotulo}
       {contagem > 0 && (
-        <span className="font-mono-tech text-xs tabular-nums opacity-70">{contagem}</span>
+        <span className="font-mono-tech text-sm tabular-nums opacity-70">{contagem}</span>
       )}
     </button>
   );

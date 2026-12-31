@@ -1,14 +1,13 @@
-import { imagemOg, TAMANHO_OG } from "@/lib/og";
+import { cartaoDePagina, TAMANHO_OG, TIPO_OG } from "@/lib/og";
 
-export const alt = "Falar com o consultório — Dr. José Victor";
+export const alt = "Contato do consultório do Dr. José Victor, CRM-GO 38508";
 export const size = TAMANHO_OG;
-export const contentType = "image/png";
+export const contentType = TIPO_OG;
 
-/* Ver `lib/og.tsx`: uma imagem por página, gerada do mesmo dado do site. */
 export default function Og() {
-  return imagemOg({
-    eyebrow: "Contato",
-    titulo: "Falar com o consultório",
-    linha: "WhatsApp, endereço e horários",
+  return cartaoDePagina({
+    titulo: "Contato e agendamento",
+    linha: "Pelo WhatsApp, com a secretaria do consultório.",
+    retrato: "/images/clinica/entrada.jpg",
   });
 }

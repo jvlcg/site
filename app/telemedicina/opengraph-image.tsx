@@ -1,14 +1,13 @@
-import { imagemOg, TAMANHO_OG } from "@/lib/og";
+import { cartaoDePagina, TAMANHO_OG, TIPO_OG } from "@/lib/og";
 
-export const alt = "A mesma consulta, sem a viagem — Dr. José Victor";
+export const alt = "Telemedicina com o Dr. José Victor, CRM-GO 38508";
 export const size = TAMANHO_OG;
-export const contentType = "image/png";
+export const contentType = TIPO_OG;
 
-/* Ver `lib/og.tsx`: uma imagem por página, gerada do mesmo dado do site. */
 export default function Og() {
-  return imagemOg({
-    eyebrow: "Telemedicina",
-    titulo: "A mesma consulta, sem a viagem",
-    linha: "Atendimento por vídeo para todo o Brasil, dentro da regulamentação vigente",
+  return cartaoDePagina({
+    titulo: "Telemedicina para todo o Brasil",
+    linha: "Consulta por vídeo, com análise dos seus exames e receita digital.",
+    retrato: "/images/dr-bracos-cruzados.jpg",
   });
 }

@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import crypto from "crypto";
+import { corpoLimitado, excedeuLimite, identifica, mesmaOrigem } from "@/lib/api-guard";
 import { alunoAtual } from "@/lib/aluno";
 import { analisar } from "@/lib/palavroes";
 import {
@@ -30,20 +31,25 @@ import {
  *
  * `httpOnly` de propósito: nada no site precisa ler esse valor no navegador, e
  * o que o JavaScript não lê, script de terceiro também não rouba.
+ *
+ * ## Os limites
+ *
+ * Um comentário por vez é o uso normal. Sem teto, um programa enche a fila de
+ * moderação e o banco numa tarde.
  */
 
 const COOKIE_VISITANTE = "visita";
 const ANO = 365 * 86_400;
 
-async function quemE(req: NextRequest): Promise<{ id: string; aluno: boolean; nome: string; novo?: string }> {
+async function quemE(req: NextRequest): Promise<{ id: string; aluno: boolean; novo?: string }> {
   const aluno = await alunoAtual();
-  if (aluno) return { id: identidade(aluno.email), aluno: true, nome: aluno.nome };
+  if (aluno) return { id: identidade(aluno.email), aluno: true };
 
   const existente = req.cookies.get(COOKIE_VISITANTE)?.value;
-  if (existente) return { id: identidade(existente), aluno: false, nome: "" };
+  if (existente) return { id: identidade(existente), aluno: false };
 
   const novo = crypto.randomUUID();
-  return { id: identidade(novo), aluno: false, nome: "", novo };
+  return { id: identidade(novo), aluno: false, novo };
 }
 
 /** Põe o cookie do visitante na resposta, quando ele acabou de ser criado. */
@@ -85,24 +91,36 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ slug: strin
 }
 
 export async function POST(req: NextRequest, ctx: { params: Promise<{ slug: string }> }) {
+  if (!mesmaOrigem(req)) return new NextResponse("Not Found", { status: 404 });
   const { slug } = await ctx.params;
   if (!interacoesConfiguradas()) {
     return NextResponse.json({ erro: "indisponivel" }, { status: 503 });
   }
 
-  let corpo: unknown;
-  try {
-    corpo = await req.json();
-  } catch {
-    return NextResponse.json({ erro: "corpo invalido" }, { status: 400 });
+  const dados = (await corpoLimitado(req)) as {
+    acao?: string;
+    voto?: number;
+    texto?: string;
+    nome?: string;
+  } | null;
+  if (!dados) return NextResponse.json({ erro: "corpo invalido" }, { status: 400 });
+
+  const chamador = identifica(req);
+  if (
+    dados.acao === "comentario"
+      ? excedeuLimite(`comentario:min:${chamador}`, 3, 60_000) ||
+        excedeuLimite(`comentario:hora:${chamador}`, 12, 60 * 60_000)
+      : excedeuLimite(`voto:${chamador}`, 30, 60_000)
+  ) {
+    return NextResponse.json({ erro: "muitas tentativas" }, { status: 429 });
   }
-  const dados = corpo as { acao?: string; voto?: number; texto?: string; nome?: string };
   const quem = await quemE(req);
 
   if (dados.acao === "voto") {
     const v = dados.voto === 1 ? 1 : dados.voto === -1 ? -1 : null;
     if (v === null) return NextResponse.json({ erro: "voto invalido" }, { status: 400 });
     const contagem = await votar(slug, quem.id, v as Voto);
+    if (!contagem) return NextResponse.json({ erro: "indisponivel" }, { status: 503 });
     const meu = await votoDe(slug, quem.id);
     return comCookie(NextResponse.json({ ...contagem, meu }), quem.novo);
   }
@@ -115,11 +133,6 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ slug: stri
       return NextResponse.json({ erro: "texto longo" }, { status: 413 });
     }
     /*
-      O nome de quem tem conta vem da sessão, e nunca do corpo da requisição.
-      Aceitar o nome enviado pelo cliente deixaria qualquer pessoa assinar como
-      qualquer outra — inclusive como o próprio médico.
-    */
-    /*
       O filtro roda no SERVIDOR, e não só no navegador.
 
       Validação de cliente é conforto para quem escreveu — mostra o aviso na
@@ -131,14 +144,15 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ slug: stri
       return NextResponse.json({ erro: "conteudo", motivo: veredito.motivo }, { status: 422 });
     }
 
-    const nome = quem.aluno ? quem.nome : typeof dados.nome === "string" ? dados.nome : "";
     const salvo = await comentar(slug, {
-      nome,
+      /* O nome que a pessoa escreveu, com conta ou sem. Ver `lib/interacoes.ts`. */
+      nome: typeof dados.nome === "string" ? dados.nome : "",
       texto: dados.texto,
       aluno: quem.aluno,
       suspeito: veredito.suspeito,
     });
-    if (!salvo) return NextResponse.json({ erro: "texto vazio" }, { status: 400 });
+    if (salvo === "vazio") return NextResponse.json({ erro: "texto vazio" }, { status: 400 });
+    if (salvo === "falhou") return NextResponse.json({ erro: "indisponivel" }, { status: 503 });
     return comCookie(NextResponse.json({ moderacao: true }), quem.novo);
   }
 

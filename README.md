@@ -20,7 +20,7 @@ de CRM e CFM sobre a publicidade do tema. Ver `AGENTS.md`, item 4.
 - **Three.js + React Three Fiber** para as cenas 3D (partículas fluidas, rede de nós,
   onda) — shaders próprios, carregados sob demanda e desativados quando o usuário
   prefere movimento reduzido
-- **Lenis** (smooth scroll) + reveals por IntersectionObserver
+- **Lenis** (rolagem suave, só no computador)
 - **Blog em MDX** (`content/artigos/*.mdx`) com `gray-matter` + `next-mdx-remote`
 
 ## Rodando localmente
@@ -101,7 +101,7 @@ O que cada mensagem consome, medido na base real deste site:
 Dá cerca de **US$ 0,003 por mensagem** — uma conversa de 6 mensagens sai por
 volta de **US$ 0,02**. Mil conversas por mês ficariam em torno de US$ 20.
 
-E isso é o teto: as 26 perguntas clicáveis do FAQ são respondidas na hora, do
+E isso é o teto: as perguntas clicáveis do FAQ são respondidas na hora, do
 próprio código, **sem chamar a IA**. Só a pergunta digitada em texto livre gera
 custo.
 
@@ -193,17 +193,19 @@ mesmo tempo. Editar esse arquivo atualiza todos eles de uma vez:
 | Destino | O que consome |
 | --- | --- |
 | `/perguntas-frequentes` | `FAQ_COMPLETO` — página pública, agrupada por categoria |
-| Chat flutuante | `FAQ` — só as perguntas curtas, clicáveis |
+| Chat flutuante | `FAQ_CHAT` — todas, menos as marcadas com `soPagina` |
 | `/llms.txt` | `FAQ_COMPLETO` — respostas em texto puro para IAs |
 
-- `FAQ` — perguntas que aparecem **também** no chat (respostas curtas).
-- `FAQ_EXTRA` — perguntas **só da página** (respostas longas demais para o chat).
+- A ordem do arquivo é a ordem dentro de cada assunto.
+- `soPagina: true` deixa a pergunta fora do chat (resposta longa demais para ele).
 - `categoria` define em qual seção da página a pergunta cai; as categorias viram
   âncoras (`#agendamento`, `#consultorio`, …).
-- `cta: true` adiciona o botão de agendamento pelo WhatsApp abaixo da resposta.
+- `cta: true` põe o convite para agendar abaixo da resposta. Só nas perguntas
+  que já são sobre marcar consulta.
+- Nas respostas valem `**negrito**` e `[texto](/pagina)`.
 
-A página gera Schema `FAQPage` automaticamente a partir dessas entradas — cada
-pergunta pode virar um *rich result* no Google.
+A página gera Schema `FAQPage` a partir dessas entradas. Ele fica só nela, e não
+na home: dado estruturado precisa corresponder ao que a página mostra.
 
 ### Análise de oportunidade (automática, toda segunda)
 
@@ -396,8 +398,8 @@ node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 `EMAIL_REMETENTE` (ex.: `avisos@drjosevictor.com`) e `NEXT_PUBLIC_SITE_URL`.
 
 Sem `RESEND_API_KEY`, o robô manda só pelo navegador e segue funcionando; sem
-`AVISOS_CHAVE`, a caixa do formulário não grava ninguém. Um canal nunca derruba
-o outro.
+`AVISOS_CHAVE`, o cadastro nem oferece receber os avisos (a página lê a variável
+na publicação, então ligar pede um Redeploy). Um canal nunca derruba o outro.
 
 ### Limitação do iPhone
 
@@ -414,7 +416,7 @@ contar com os avisos como um canal a mais, não como o principal.
 Só o **endereço de entrega do aparelho** (gerado pelo Google, pela Apple ou pela
 Mozilla, conforme o navegador) e as chaves de criptografia. Sem nome, e-mail,
 telefone ou IP, e sem ligação com prontuário ou atendimento. Está declarado na
-Política de Privacidade, seção 4, com a base legal (consentimento) e a forma de
+Política de Privacidade, seção 6, com a base legal (consentimento) e a forma de
 cancelar. O conteúdo enviado é criptografado ponta a ponta: nem o serviço de push
 lê o texto do aviso.
 
@@ -425,8 +427,8 @@ o atendimento de ninguém** — isso é exigência ética, não preferência de 
 
 A página `/cadastro` recebe nome completo, e-mail, telefone, CPF, data de
 nascimento, cidade e como a pessoa conheceu o consultório. Fica **fora do menu
-do topo** de propósito: aparece no rodapé e num atalho flutuante acima do
-assistente de IA.
+do topo** de propósito: aparece no rodapé e, em tela larga, num atalho flutuante
+acima do assistente de IA.
 
 | Arquivo | Papel |
 | --- | --- |
@@ -473,20 +475,30 @@ ligado, não há nada a fazer aqui.
 > **Atenção:** trocar `CADASTRO_CHAVE` torna **ilegíveis** todos os cadastros já
 > gravados. Não há recuperação: é essa a razão de a criptografia funcionar.
 
-Sem as variáveis, a página existe mas o envio responde "cadastro indisponível" —
-nada é perdido em silêncio.
+Sem as variáveis, a página existe, e quem tenta enviar lê que o cadastro está fora
+do ar e recebe o contato da secretaria. Nada é perdido em silêncio.
 
 ### Na área restrita
 
 `https://drjosevictor.com/area-restrita` → senha → lista das fichas, com busca,
 link direto para o WhatsApp e o e-mail de cada pessoa, **exportação em CSV**
 (abre no Excel com acentos certos) e exclusão definitiva, que atende ao direito
-de exclusão da LGPD.
+de exclusão da LGPD. Apagar uma ficha apaga junto a conta dos cursos e a inscrição
+nos avisos daquele e-mail.
+
+Atrás da mesma senha há mais três abas:
+
+- **Cursos:** matrículas de curso pago (hoje não há nenhum);
+- **Pontos:** as contas dos cursos, com a opção de apagar uma conta;
+- **Comentários:** a fila de aprovação do blog. Nada fica público antes de passar
+  por aqui, e um comentário publicado pode ser retirado depois.
 
 ### O que o texto da página pode e não pode dizer
 
-O cadastro é apresentado como **organização do atendimento** — canal digital
-direto, acompanhamento entre consultas, prioridade no retorno, avisos de agenda.
+O cadastro é apresentado como **o que ele é**: os dados prontos para a consulta
+e, para quem marcar a caixa, aviso de conteúdo novo. Ele não marca horário, e
+ninguém é avisado quando uma ficha chega. Por isso a página não promete contato,
+acompanhamento entre consultas nem prioridade no retorno.
 
 **Não** anuncia desconto, promoção, "condição especial" ou qualquer vantagem de
 preço. A Resolução CFM nº 2.336/2023 e o art. 58 do Código de Ética Médica vedam
@@ -498,8 +510,8 @@ publicitária no site.
 
 ## Som do site
 
-Retorno sonoro dos cliques, ligado pelo alto-falante no cabeçalho. **Não há
-música de fundo** — foi retirada a pedido; o site só emite som em resposta a uma
+Retorno sonoro dos cliques. Liga e desliga em "Som dos botões", no rodapé e no
+menu do celular. **Não há música de fundo** — foi retirada a pedido; o site só emite som em resposta a uma
 ação do visitante.
 
 | Momento | Som |
@@ -526,10 +538,9 @@ Cada som é uma nota de sino: além da fundamental, dois harmônicos discretos q
 decaem mais rápido, passando por um reverb curto. É esse conjunto que faz o
 ouvido reconhecer "sino" em vez de "bipe".
 
-**Começa desligado**, de propósito: som inesperado num site médico incomoda quem
-abre o link no trabalho, na sala de espera ou de madrugada. Quem liga uma vez tem
-a preferência guardada (`localStorage`) para as próximas visitas. Como todo som
-nasce de um clique, não há esbarrão com a trava de autoplay dos navegadores.
+**Começa ligado.** Como todo som nasce de um clique, não há esbarrão com a trava
+de autoplay dos navegadores. Quem desliga tem a escolha guardada (`localStorage`)
+e não ouve mais nada nas próximas visitas.
 
 ## Duas seções de conteúdo — não confundir
 
@@ -591,8 +602,8 @@ contraluz, cortada logo abaixo do pescoço e centralizada no anel com folga
 (ocupa de 21,4 a 78,6 na horizontal e de 19 a 81 na vertical, num recorte que
 vai de 5 a 95).
 
-Dentro dela fica o monograma **"JV"** em Space Grotesk Bold — a mesma fonte de
-display do site — vazado em espaço negativo, mostrando o fundo da página através
+Dentro dela fica o monograma **"JV"** em Space Grotesk Bold, vazado em espaço
+negativo, mostrando o fundo da página através
 da silhueta. É esse recorte que faz a marca funcionar nos dois temas com **um
 único arquivo**: no escuro o "JV" aparece escuro sobre o verde, no claro aparece
 claro sobre o verde, sempre com contraste — sem precisar manter duas versões de
@@ -609,7 +620,11 @@ Depois de mexer na geometria, rode:
 node scripts/gen-brand.mjs
 ```
 
-Ele regera `public/brand/`, os ícones do PWA e o `app/icon.svg` de uma vez.
+Ele regera de uma vez `public/brand/`, o logo dos dados estruturados
+(`public/logo-512.png`) e os ícones da aba e do celular (`app/icon.svg`,
+`app/favicon.ico`, `app/apple-icon.png` e os `public/icon-*.png`). Os ícones são a
+silhueta branca sobre o verde do site, sem o anel, que em tamanho de aba vira
+sujeira.
 
 `public/brand/` traz: SVG vetorial (escuro, claro, mono para carimbo/impressão em
 uma cor, e sem anel) e PNG 1024/512/192 — prontos para redes sociais, papelaria
@@ -619,21 +634,21 @@ e WhatsApp Business.
 
 | Arquivo | Onde é usada |
 | --- | --- |
-| `dr-retrato-gravata.jpg` | Hero da Home |
-| `dr-jaleco-braco.jpg` | Home — seção formação e pesquisa |
-| `dr-jaleco-classico.jpg` | Clínica Médica |
-| `dr-casual-camisa.jpg` | Medicina Esportiva |
-| `dr-terno-punho.jpg` | Telemedicina |
-| `dr-poltrona-pensativo.jpg` | Home — cartão de telemedicina |
-| `dr-jose-victor-perfil-pb.jpg` | Sobre — faixa editorial |
-| `dr-jose-victor-perfil-sorriso.jpg` | Sobre — fechamento humano |
-| `dr-jose-victor-jaleco-2.jpg` | Sobre — biografia |
-| `dr-jose-victor-jaleco.jpg` | Autor dos artigos |
+| `dr-jaleco-de-lado.jpg` | Topo da home |
+| `dr-jaleco-no-braco.jpg` | Home, formação e pesquisa |
+| `dr-na-poltrona.jpg` | Topo de Sobre |
+| `dr-jaleco-de-frente.jpg` | Topo de Clínica Médica |
+| `dr-camisa-azul.jpg` | Topo de Medicina Esportiva |
+| `dr-bracos-cruzados.jpg` | Topo de Telemedicina |
+| `dr-assinatura.jpg` | Assinatura dos artigos |
+| `dr-jose-victor-jaleco.jpg` | Schema |
+| `clinica/` | Home e `/consultorio`, por `lib/gallery.ts` |
+| `artigos/` | Capas do blog, por `npm run capa` |
 
-**Reserva** (processadas e prontas, sem uso no momento): `dr-poltrona-autoridade.jpg`,
-`dr-poltrona-perfil.jpg`, `dr-terno-azul.jpg`, `dr-jaleco-classico-2.jpg`,
-`dr-jose-victor-terno.jpg`, `dr-jose-victor-perfil.jpg`. Para trocar qualquer retrato,
-basta apontar o `src` do componente para outro arquivo desta pasta.
+Os outros retratos da pasta estão prontos e sem uso. Para trocar um, aponte o
+`src` do componente para outro arquivo.
+
+`blog/` guarda as ilustrações antigas dos artigos, que não aparecem mais.
 
 ## Avaliações do Google — por que o site NÃO as reproduz
 
@@ -674,7 +689,7 @@ Crie um arquivo `.mdx` em `content/artigos/` com o frontmatter:
 title: "Título do artigo"
 description: "Resumo para busca e redes (1–2 frases)."
 date: "2026-03-10"
-category: "Clínica Médica"       # ou Medicina Esportiva / Cannabis Medicinal
+category: "Clínica médica"       # uma das de scripts/categorias.mjs
 tags: ["tag1", "tag2"]
 faq:
   - question: "Pergunta?"
@@ -684,6 +699,13 @@ faq:
 Conteúdo em Markdown/MDX...
 ```
 
+A foto de capa entra à parte, com a origem, que o CFM manda citar:
+
+```bash
+npm run capa -- <slug> <foto> --alt "o que se vê na foto" --banco Nappy --url https://nappy.co/photo/…
+npm run capa -- <slug> <foto> --alt "o que se vê na foto" --propria
+```
+
 O artigo entra automaticamente na listagem, no sitemap, no `llms.txt` e ganha
 Schema `BlogPosting` + `FAQPage`.
 
@@ -691,8 +713,9 @@ Schema `BlogPosting` + `FAQPage`.
 
 - JSON-LD por página: `Physician`, `MedicalClinic`/`LocalBusiness`, `WebSite`,
   `BreadcrumbList`, `MedicalWebPage`, `FAQPage` e `BlogPosting`
-- `sitemap.xml`, `robots.txt`, OG image dinâmica e **`/llms.txt`** (resumo estruturado
-  para crawlers de IA)
+- `sitemap.xml`, `robots.txt` e **`/llms.txt`** (resumo estruturado para crawlers de IA)
+- Um cartão por página para quando o link é compartilhado (`lib/og.tsx`, gerado no
+  build): nome completo, CRM e retrato; no artigo, a foto de capa com o crédito
 - HTML semântico e conteúdo renderizado estaticamente (legível sem JavaScript)
 
 ### Ser citado por IAs — como isso foi construído

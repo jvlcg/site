@@ -114,6 +114,8 @@ export const site = {
     state: "GO",
     stateName: "Goiás",
     zip: "74080-100",
+    /** A linha da cidade, igual em todo lugar. Os espaços não quebram linha. */
+    cityLine: "Goiânia\u00a0–\u00a0GO, CEP\u00a074080\u2011100",
     country: "BR",
     /** Link de rota para o ponto exato (confirmado via Google Places). */
     mapsUrl:
@@ -186,8 +188,8 @@ export function whatsappLink(
 
 export const navLinks = [
   { href: "/sobre", label: "Sobre" },
-  { href: "/clinica-medica", label: "Clínica Médica" },
-  { href: "/medicina-esportiva", label: "Medicina Esportiva" },
+  { href: "/clinica-medica", label: "Clínica médica" },
+  { href: "/medicina-esportiva", label: "Medicina esportiva" },
   { href: "/telemedicina", label: "Telemedicina" },
   { href: "/consultorio", label: "Consultório em Goiânia" },
   { href: "/cursos", label: "Cursos" },
@@ -197,3 +199,6 @@ export const navLinks = [
   { href: "/perguntas-frequentes", label: "Perguntas frequentes" },
   { href: "/contato", label: "Contato" },
 ] as const;
+
+/** O que todo link compartilhado leva, além do título e da imagem da página. */
+export const ogBase = { siteName: site.shortName, locale: "pt_BR" };

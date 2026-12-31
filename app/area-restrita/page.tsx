@@ -15,14 +15,9 @@ export const metadata: Metadata = {
 
 export default function AreaRestritaPage() {
   return (
-    <section className="mx-auto min-h-screen max-w-5xl px-5 pt-32 pb-24 sm:px-8 sm:pt-36">
-      <p className="font-mono-tech text-[0.88rem] text-[var(--accent)]">
-        Acesso restrito
-      </p>
-      <h1 className="mt-3 font-display text-3xl font-semibold tracking-tight sm:text-4xl">
-        Cadastros de pacientes
-      </h1>
-      <div className="mt-8">
+    <section className="mx-auto min-h-screen max-w-7xl px-5 pt-32 pb-24 sm:px-8 sm:pt-36">
+      <h1 className="display-apple text-[2.2rem] sm:text-[2.8rem]">Área restrita</h1>
+      <div className="mt-8 max-w-4xl">
         <PainelRestrito />
       </div>
     </section>

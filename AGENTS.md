@@ -65,7 +65,8 @@ nenhum é sobrescrito por nada.** Pode editar qualquer `.mdx`.
 
 Para escrever ou rever um artigo, siga `.claude/skills/artigo-do-blog/`: tem o
 passo a passo, o jeito do texto e a pauta. As fontes ficam em `referencias:` no
-frontmatter e aparecem na página e no Schema.
+frontmatter e aparecem na página e no Schema. A foto de capa entra por
+`npm run capa`, com o crédito, que o CFM exige.
 
 Duas coisas ainda valem:
 
@@ -109,10 +110,10 @@ Rode depois de mudanças visuais ou de conteúdo. Cada uma existe por causa de u
 defeito que passou:
 
 ```
-npm run verificar-links            links internos (3.700+)
+npm run verificar-links            links internos (7.500+)
 npm run verificar-fundos           um fundo próprio por página, desktop e 390px
 npm run verificar-categorias       classificação dos artigos
-npm run verificar-artigos          fontes, perguntas, regras do CFM e frase pronta
+npm run verificar-artigos          capa com crédito, fontes, regras do CFM e frase pronta
 npm run verificar-metadados        título, descrição, canonical, h1, JSON-LD
 npm run verificar-acessibilidade   teclado, foco visível, leitor de tela
 ```
@@ -135,8 +136,8 @@ hierarquia, estados de foco, contraste, microcópia, ordem dos blocos na página
 Animar `width`, `height`, `top`, `box-shadow` ou `filter` força layout ou pintura
 a cada quadro — é o mesmo erro do `blur` do item 4, em outra roupa.
 
-**Movimento reduzido é honrado em treze arquivos.** `prefers-reduced-motion` não
-é enfeite de acessibilidade aqui, é parte do contrato. Animação nova respeita.
+**Movimento reduzido é honrado em tudo o que se mexe.** `prefers-reduced-motion`
+não é enfeite de acessibilidade aqui, é parte do contrato. Animação nova respeita.
 
 **O CLS está em 0,000 em todas as páginas.** Qualquer coisa que entre depois do
 primeiro quadro precisa de espaço reservado antes.
@@ -147,24 +148,103 @@ no desktop, e entre 0,66 s e 1,63 s no celular com CPU 4× mais lenta. Essa folg
 gastando.
 
 **`lib/fundos.ts` é o chão de todo mundo.** Decide o fundo de cada página: 21
-variações e 6 desenhos, distribuídos por ângulo áureo (137,5°) para que páginas
-vizinhas no menu não fiquem parecidas. É também o que aparece enquanto a cena 3D
-não montou. Estender é bem-vindo; qualquer mudança aqui passa no
-`npm run verificar-fundos`.
+variações e 6 desenhos, um lugar reservado para cada item do menu, para que
+páginas vizinhas não fiquem parecidas. É também o que aparece enquanto a cena 3D
+não montou. A mancha principal fica sempre do lado oposto ao texto, entre o topo
+e a direita: atrás do parágrafo de abertura ela parecia sujeira. Estender é
+bem-vindo; qualquer mudança aqui passa no `npm run verificar-fundos`.
 
 **O visual foi simplificado de propósito (dez/2026).** O médico pediu para tirar
 o "ar de site feito por IA". Não reponha, por mais que pareça melhoria:
 
-- rótulo pequeno em caixa-alta espaçada acima de cada título (só o `PageHero`
-  tem rótulo, em texto comum)
+- rótulo pequeno acima do título, em qualquer lugar
+- frase de efeito no lugar do título: o `h1` diz o que a página é
 - palavra do título em degradê ou em outra cor
 - vidro fosco, brilho, inclinação no mouse, canto muito redondo, seta em botão
 - número gigante atrás do texto, selo flutuando sobre foto, ícone em todo cartão
 - cartão onde uma lista separada por fios resolve
+- uma cor para cada item do menu
+- faixa com foto apagada no fundo
+- brilho que segue o mouse, botão que se mexe, palavra que acende ao rolar
+- texto ou foto que surge, encolhe ou desbota, ao abrir a página ou ao rolar.
+  Esconder o título até a fonte chegar custava de 0,6 a 0,9 s de LCP, e o topo
+  desbotado parecia defeito. A única entrada é a da troca de página
 
 Cores, cantos e fontes saem dos tokens no topo de `app/globals.css`. Títulos em
 Newsreader, texto em Source Sans 3 (`display: "optional"` no texto é medido).
 As classes das fontes ficam no `<html>`: no `<body>`, elas não funcionam.
+
+**Uma grade só.** O médico pediu o site organizado e simétrico. Toda seção usa
+a margem do topo da página (`mx-auto max-w-7xl px-5 sm:px-8`), alinhada à
+esquerda; texto corrido ganha `max-w-3xl` lá dentro, sem recentralizar. A única
+exceção é a leitura: artigo e poema têm coluna própria, centrada. O resto sai
+destas peças, e não de uma nova por página:
+
+- `PageHero`: topo da página, com a trilha e a foto
+- `SecaoDupla`: título à esquerda, conteúdo à direita
+- `SectionHeading`: título de seção de largura inteira
+- `ListaDeFios.tsx`: itens do mesmo peso separados por fios, com margem de ano
+  (`ListaComMargem`) ou sem texto (`ListaSimples`); `TITULO_DE_ITEM` é o tamanho
+  de todo título dentro de seção
+- `CtaSection`, `ComoChegar`, `TextoLegal`, `Versos`: agendar, endereço com
+  mapa, política e termos, poema
+- `SemPartir`: título com "check-up" não quebra no hífen
+- `.btn-primary`, `.btn-ghost`, `.btn-menor`, `.botoes` e `.campo`: botão,
+  botão pequeno, dois botões juntos e campo de formulário
+- `mt-28` entre seções (`className=""` na primeira depois do `PageHero`), e no
+  máximo uma faixa de cor (`--faixa`) por página
+- título em `font-medium`; nenhum texto abaixo de 0,8 rem
+
+O botão de marcar consulta tem um nome só, "Agendar consulta" (no topo,
+"Agendar"), e leva à secretaria.
+
+**O menu do topo cabe por pouco.** Aparece inteiro de 1280 px para cima. Item
+novo, ou rótulo maior, pede medida em 1280 e em 1536 com alguém de nome comprido
+conectado e com a fonte reserva.
+
+**Os dois personagens ficam.** O médico quer os dois em toda página. Falam um de
+cada vez, calam com o menu ou o assistente aberto, saem da frente da galeria e
+não prometem o que o consultório não faz. Só aparecem depois da primeira tela
+(`data-topo` no `<html>`): antes disso cobriam o botão de agendar na home.
+
+**Nada flutua sobre o que a pessoa lê ou toca.** O que fica fixo na tela leva
+`data-flutuante`, some com o menu ou o assistente aberto e sobe junto com o aviso
+de medição (`--aviso`, no `<html>`, é a altura dele). Os botões redondos do
+assistente e do cadastro recolhem enquanto a pessoa desce (`useDescendo`). O
+convite do fundo 3D no iPhone mora abaixo da foto, só onde existe a cena.
+Elemento novo segue o mesmo caminho e é conferido em 390, 768, 1280 e 1440 px.
+
+**`localStorage` e `sessionStorage`, só por `lib/guardado.ts`.** Com os cookies
+bloqueados, tocar neles direto estoura uma exceção. Como isso acontecia em peças
+do layout, o site inteiro virava tela de erro para quem bloqueia cookies.
+
+**Painel de tela cheia desliga o que ficou atrás** com `desligarAtras`
+(`lib/atras-do-painel.ts`), senão o Tab e o leitor de tela passeiam pela página
+escondida.
+
+**Regra de campo do cadastro mora em `lib/cadastro-regras.ts`.** O formulário e o
+servidor usam a mesma. Duas cópias já aceitaram coisas diferentes.
+
+**A página também é impressa.** O fim de `app/globals.css` tem o `@media print`:
+cores claras, sem cabeçalho e sem o que flutua. Peça com fundo escuro ou altura
+de tela inteira precisa de uma linha ali.
+
+**O cartão do WhatsApp sai de `lib/og.tsx`.** Página fixa usa `cartaoDePagina`;
+artigo usa a própria capa, com o crédito. É JPEG porque o WhatsApp ignora imagem
+acima de uns 600 KB.
+
+**O PDF gratuito não se atualiza sozinho.** Mudou
+`content/materiais/treino-e-alimentacao.html`, rode `node scripts/gerar-material.mjs`
+e abra o PDF para conferir.
+
+**Política de privacidade e termos descrevem o código.** Mudou o que o site
+guarda, envia ou para quem, mude a página no mesmo commit. As duas já afirmaram
+coisas que o site não fazia.
+
+**Fotos da clínica não são cortadas.** Medidas reais em `lib/gallery.ts`, e
+`Triptico` ou `PhotoGallery` para mostrar. Três delas passaram meses gravadas de
+lado. Ao trocar uma foto, troque o nome do arquivo: a Vercel guarda a versão
+otimizada pelo endereço, e com o mesmo nome a antiga continua no ar.
 
 ## 8. Ações irreversíveis
 

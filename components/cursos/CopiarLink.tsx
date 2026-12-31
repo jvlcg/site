@@ -1,20 +1,22 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 /**
  * Copiar e compartilhar o link de indicação.
  *
  * O botão de compartilhar só aparece onde `navigator.share` existe — celular,
- * na prática. Num computador ele abriria nada, e botão que não faz nada é
- * pior que botão ausente.
+ * na prática. No computador ele só copiava o link, igual ao botão ao lado.
  *
- * A checagem acontece no clique, e não na montagem: consultar a API durante a
- * renderização faria o servidor e o navegador desenharem coisas diferentes, e
- * o React reclama disso com razão.
+ * A checagem é num efeito, e não na renderização: consultar a API ali faria o
+ * servidor e o navegador desenharem coisas diferentes, e o React reclama disso
+ * com razão.
  */
 export function CopiarLink({ link }: { link: string }) {
   const [copiado, setCopiado] = useState(false);
+  const [compartilha, setCompartilha] = useState(false);
+
+  useEffect(() => setCompartilha(typeof navigator.share === "function"), []);
 
   async function copiar() {
     try {
@@ -34,11 +36,10 @@ export function CopiarLink({ link }: { link: string }) {
   }
 
   async function compartilhar() {
-    if (typeof navigator.share !== "function") return copiar();
     try {
       await navigator.share({
-        title: "Conteúdo de saúde do Dr. José Victor",
-        text: "Achei que você ia gostar destas aulas:",
+        title: "Site do Dr. José Victor",
+        text: "Artigos e aulas do Dr. José Victor:",
         url: link,
       });
     } catch {
@@ -47,13 +48,15 @@ export function CopiarLink({ link }: { link: string }) {
   }
 
   return (
-    <div className="mt-3 flex flex-wrap gap-2">
-      <button type="button" onClick={copiar} className="btn-ghost !py-2 text-sm">
-        {copiado ? "Copiado ✓" : "Copiar link"}
+    <div className="mt-4 flex flex-wrap gap-3">
+      <button type="button" onClick={copiar} className="btn-ghost btn-menor">
+        {copiado ? "Link copiado" : "Copiar link"}
       </button>
-      <button type="button" onClick={compartilhar} className="btn-primary !py-2 text-sm">
-        Compartilhar
-      </button>
+      {compartilha && (
+        <button type="button" onClick={compartilhar} className="btn-ghost btn-menor">
+          Compartilhar
+        </button>
+      )}
     </div>
   );
 }

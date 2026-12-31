@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "next lint",
     "faq:oportunidades": "node --import ./scripts/resolver-ts.mjs scripts/faq-oportunidades.mjs",
+    "capa": "node scripts/capa.mjs",
     "marca": "node scripts/gen-brand.mjs",
     "notificar": "node --import ./scripts/resolver-ts.mjs scripts/enviar-notificacoes.mjs",
     "vapid": "node -e \"console.log(require('web-push').generateVAPIDKeys())\"",

@@ -40,7 +40,7 @@ export function physicianSchema() {
     },
     email: site.email,
     telephone,
-    priceRange: "$$$",
+    /* Sem `priceRange`: preço de consulta não se anuncia, e "$$$" era isso. */
     /**
      * NÃO declaramos `medicalSpecialty`: anunciar especialidade exige Registro
      * de Qualificação de Especialista (RQE) no CFM. As áreas abaixo são temas
@@ -98,7 +98,6 @@ export function medicalClinicSchema() {
     },
     telephone,
     email: site.email,
-    priceRange: "$$$",
     currenciesAccepted: "BRL",
     address: postalAddress,
     geo: {
@@ -245,6 +244,8 @@ export function articleSchema(opts: {
   slug: string;
   date: string;
   modified?: string;
+  /** Caminho da capa no site. O Google pede imagem no resultado de artigo. */
+  imagem: string;
   /** Fontes do artigo; viram `citation`, a mesma lista que o leitor vê. */
   referencias?: { texto: string; url: string }[];
   /** O artigo tem algum bloco `<SoParaAlunos>`? */
@@ -258,6 +259,7 @@ export function articleSchema(opts: {
     headline: opts.title,
     description: opts.description,
     url: `${site.url}/blog/${opts.slug}`,
+    image: [`${site.url}${opts.imagem}`],
     datePublished: opts.date,
     dateModified: opts.modified ?? opts.date,
     inLanguage: "pt-BR",

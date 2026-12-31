@@ -44,8 +44,8 @@ export async function SoParaAlunos({ children }: { children: React.ReactNode }) 
 
   if (aluno) {
     return (
-      <div className="trecho-restrito relative my-8 rounded-2xl border-l-2 border-[color-mix(in_oklab,var(--accent)_50%,transparent)] pl-5 sm:pl-6">
-        <p className="font-mono-tech mb-3 text-[0.88rem] text-[var(--accent)]">
+      <div className="trecho-restrito my-8 border-y hairline py-6">
+        <p className="text-sm font-semibold text-[var(--accent)]">
           Conteúdo de aluno
         </p>
         {children}
@@ -54,24 +54,21 @@ export async function SoParaAlunos({ children }: { children: React.ReactNode }) 
   }
 
   return (
-    <div className="trecho-restrito glass my-8 rounded-2xl p-6 sm:p-7">
-      <p className="font-mono-tech text-[0.88rem] text-faint">
-        Continua para quem tem conta
+    <div className="trecho-restrito my-8 border-y hairline py-6">
+      <p className="font-display text-xl font-medium text-[var(--fg)]">
+        Esta parte é um aprofundamento, para quem tem conta
       </p>
-      <p className="font-display mt-2.5 text-lg font-semibold">
-        Esta parte é um aprofundamento
+      <p className="mt-2 leading-relaxed text-muted">
+        O resto do artigo, inclusive quando procurar atendimento, está aberto e
+        continua abaixo.
       </p>
-      <p className="mt-2 text-[0.92rem] leading-relaxed text-muted">
-        O restante do artigo — inclusive tudo o que você precisa saber sobre
-        quando procurar ajuda — está aberto e continua abaixo. Este trecho traz
-        o detalhe extra, e abre com a conta gratuita.
-      </p>
-      <Link href="/minha-conta" className="btn-primary mt-5 !py-2.5 text-sm">
+      <Link href="/minha-conta" className="btn-primary mt-5">
         Entrar ou criar conta
       </Link>
-      <p className="mt-3.5 text-[0.76rem] leading-relaxed text-faint">
-        A conta é gratuita, usa sua conta do Google e guarda apenas nome e
-        e-mail. Não dá acesso a nenhum dado clínico.
+      <p className="mt-3 text-sm leading-relaxed text-faint">
+        A conta é gratuita e entra pelo Google. Guarda seu nome, seu e-mail, as
+        aulas que você marcar e os seus pontos. Não dá acesso a dado de
+        atendimento.
       </p>
     </div>
   );

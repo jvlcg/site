@@ -2,10 +2,11 @@ import type { Metadata } from "next";
 import { FundoDaPagina } from "@/components/ui/FundoDaPagina";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Reveal } from "@/components/ui/Reveal";
+import { Trilha } from "@/components/ui/PageHero";
+import { Versos } from "@/components/ui/Versos";
 import { POEMAS_COM_ANALISE, getPoema, vizinhos } from "@/content/poemas";
 import { JsonLd, breadcrumbSchema } from "@/lib/schema";
-import { site } from "@/lib/site-config";
+import { site, ogBase } from "@/lib/site-config";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -39,6 +40,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     description: descricao,
     alternates: { canonical: `/poemas/${slug}` },
     openGraph: {
+      ...ogBase,
       type: "article",
       title: `${poema.titulo} — poema e análise`,
       description: descricao,
@@ -56,134 +58,58 @@ export default async function PoemaPage({ params }: Props) {
 
   const { anterior, proximo } = vizinhos(slug);
 
+  const trilha = [
+    { name: "Início", path: "/" },
+    { name: "Poemas", path: "/poemas" },
+    { name: poema.titulo, path: `/poemas/${poema.slug}` },
+  ];
+
   return (
     <>
-      <article className="relative overflow-hidden pt-32 pb-24 sm:pt-36">
+      <article className="relative overflow-hidden pt-32 sm:pt-36">
         <FundoDaPagina fundo="verso" semente={poema.slug} />
-        <div className="relative mx-auto max-w-2xl px-5 sm:px-8">
-          <nav aria-label="Trilha de navegação" className="mb-7">
-            <ol className="font-mono-tech flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.88rem] text-faint">
-              <li className="flex items-center gap-2">
-                <Link href="/" className="transition-colors hover:text-[var(--fg)]">
-                  Início
-                </Link>
-                <span aria-hidden="true" className="opacity-50">
-                  /
-                </span>
-              </li>
-              <li className="flex items-center gap-2">
-                <Link href="/poemas" className="transition-colors hover:text-[var(--fg)]">
-                  Poemas
-                </Link>
-                <span aria-hidden="true" className="opacity-50">
-                  /
-                </span>
-              </li>
-              <li>
-                <span aria-current="page" className="text-[var(--accent)]">
-                  {poema.titulo}
-                </span>
-              </li>
-            </ol>
-          </nav>
+        <div className="relative mx-auto max-w-3xl px-5 sm:px-8">
+          <Trilha itens={trilha} />
 
-          <Reveal imediato as="p" className="eyebrow">
-            Poema
-          </Reveal>
-          <Reveal
-            imediato
-            as="h1"
-            delay={70}
-            className="font-display mt-4 text-3xl font-semibold leading-[1.12] tracking-tight sm:text-4xl"
-          >
+          <h1 className="display-apple text-[2.2rem] sm:text-[2.8rem]">
             {poema.titulo}
-          </Reveal>
-          {poema.data && (
-            <Reveal
-              imediato
-              as="p"
-              delay={120}
-              className="font-mono-tech mt-3 text-[0.88rem] text-faint"
-            >
-              {poema.data}
-            </Reveal>
-          )}
+          </h1>
+          {poema.data && <p className="font-mono-tech mt-3 text-sm text-faint">{poema.data}</p>}
 
-          {/* O poema. `whitespace-pre-line` preserva a quebra de verso — sem
-              isso o navegador junta tudo num parágrafo corrido e a forma, que
-              em poesia é metade do sentido, se perde. */}
-          <Reveal
-            imediato
-            as="p"
-            delay={170}
-            className="mt-9 whitespace-pre-line text-[1.05rem] leading-[1.9] text-muted"
-          >
-            {poema.texto}
-          </Reveal>
+          <div className="mt-9">
+            <Versos texto={poema.texto} />
+          </div>
 
           {poema.dedicatoria && (
-            <p className="mt-6 text-[0.9rem] italic leading-relaxed text-faint">
-              {poema.dedicatoria}
-            </p>
+            <p className="mt-6 italic leading-relaxed text-faint">{poema.dedicatoria}</p>
           )}
 
           <section className="mt-14 border-t hairline pt-10">
-            <p className="eyebrow">Leitura</p>
-            <h2 className="font-display mt-3 text-2xl font-semibold tracking-tight">
-              Análise literária
-            </h2>
-            <div className="mt-6 space-y-5 text-[1rem] leading-[1.8] text-muted">
+            <h2 className="font-display text-[1.7rem] font-medium leading-snug">Análise</h2>
+            <div className="mt-5 space-y-5 text-lg leading-[1.75] text-muted">
               {poema.analise.map((p, i) => (
                 <p key={i}>{p}</p>
               ))}
             </div>
           </section>
 
-          {(anterior || proximo) && (
-            <nav
-              aria-label="Outros poemas"
-              className="mt-14 grid gap-4 border-t hairline pt-8 sm:grid-cols-2"
-            >
-              {anterior ? (
-                <Link href={`/poemas/${anterior.slug}`} className="glass card-hover rounded-2xl p-5">
-                  <p className="font-mono-tech text-[0.88rem] text-faint">
-                    Anterior
-                  </p>
-                  <p className="font-display mt-2 font-semibold leading-snug">
-                    {anterior.titulo}
-                  </p>
-                </Link>
-              ) : (
-                <span />
-              )}
-              {proximo && (
-                <Link
-                  href={`/poemas/${proximo.slug}`}
-                  className="glass card-hover rounded-2xl p-5 sm:text-right"
-                >
-                  <p className="font-mono-tech text-[0.88rem] text-faint">
-                    Próximo
-                  </p>
-                  <p className="font-display mt-2 font-semibold leading-snug">
-                    {proximo.titulo}
-                  </p>
-                </Link>
-              )}
-            </nav>
-          )}
-
-          <p className="mt-10">
+          <nav
+            aria-label="Outros poemas"
+            className="mt-14 grid gap-x-8 gap-y-5 border-t hairline pt-8 sm:grid-cols-3"
+          >
+            <Vizinho poema={anterior} rotulo="Anterior" />
             <Link
               href="/poemas"
-              className="text-sm font-medium text-[var(--accent)] transition-opacity hover:opacity-80"
+              className="order-last self-center font-medium text-[var(--accent)] underline-offset-4 hover:underline sm:order-none sm:text-center"
             >
-              ← Ver todos os poemas
+              Todos os poemas
             </Link>
-          </p>
+            <Vizinho poema={proximo} rotulo="Próximo" className="sm:text-right" />
+          </nav>
 
-          <p className="mt-10 rounded-2xl border hairline p-5 text-xs leading-relaxed text-faint">
-            Texto de {site.name}. Publicação pessoal, sem conteúdo médico e sem
-            relação com a atividade clínica.
+          <p className="mt-10 border-t hairline pt-6 text-sm leading-relaxed text-faint">
+            Texto do {site.name}. Publicação pessoal, sem conteúdo médico e sem relação com a
+            atividade clínica.
           </p>
         </div>
       </article>
@@ -206,13 +132,30 @@ export default async function PoemaPage({ params }: Props) {
             genre: "Poesia",
             isAccessibleForFree: true,
           },
-          breadcrumbSchema([
-            { name: "Início", path: "/" },
-            { name: "Poemas", path: "/poemas" },
-            { name: poema.titulo, path: `/poemas/${poema.slug}` },
-          ]),
+          breadcrumbSchema(trilha),
         ]}
       />
     </>
+  );
+}
+
+function Vizinho({
+  poema,
+  rotulo,
+  className = "",
+}: {
+  poema?: { slug: string; titulo: string };
+  rotulo: string;
+  className?: string;
+}) {
+  // o lugar fica guardado, para "Todos os poemas" não sair do meio
+  if (!poema) return <span className="hidden sm:block" />;
+  return (
+    <Link href={`/poemas/${poema.slug}`} className={`group ${className}`}>
+      <span className="block text-sm text-faint">{rotulo}</span>
+      <span className="font-display mt-1 block text-xl font-medium leading-snug group-hover:text-[var(--accent)]">
+        {poema.titulo}
+      </span>
+    </Link>
   );
 }

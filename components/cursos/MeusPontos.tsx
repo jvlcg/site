@@ -1,3 +1,6 @@
+import type { ReactNode } from "react";
+import { TITULO_DE_ITEM } from "@/components/ui/ListaDeFios";
+import { SecaoDupla } from "@/components/ui/SecaoDupla";
 import { NIVEIS, nivelDe } from "@/lib/niveis";
 import type { Conta } from "@/lib/pontos";
 import { site } from "@/lib/site-config";
@@ -8,8 +11,8 @@ import { CopiarLink } from "./CopiarLink";
  *
  * ## O aviso que não é letra miúda
  *
- * "Valem só dentro do site" aparece em texto normal, não em rodapé cinza. É a
- * diferença entre um programa de cortesia e algo que pareça moeda — e a
+ * "Valem só dentro deste site" aparece em texto normal, não em rodapé cinza. É
+ * a diferença entre um programa de cortesia e algo que pareça moeda — e a
  * segunda coisa é regulada. Vale para quem lê e vale para quem audita.
  *
  * ## Por que não há ranking público
@@ -19,133 +22,113 @@ import { CopiarLink } from "./CopiarLink";
  * — e, dependendo do curso, insinuar a condição de saúde dele. Não existe
  * versão segura disso num site de consultório.
  */
-export function MeusPontos({ conta }: { conta: Conta }) {
+export function MeusPontos({ conta, children }: { conta: Conta; children?: ReactNode }) {
   const nivel = nivelDe(conta.total);
   const link = `${site.url}/r/${conta.codigo}`;
-  const progresso = nivel.proximo
-    ? Math.min(100, Math.round(((conta.total - nivel.minimo) / (nivel.proximo.minimo - nivel.minimo)) * 100))
-    : 100;
+  /*
+    Do zero ao próximo nível, e não só o trecho entre um nível e outro: com 60
+    pontos, quem tinha acabado de chegar ao Bronze via a barra vazia.
+  */
+  const cheio = nivel.proximo ? Math.min(100, Math.round((conta.total / nivel.proximo.minimo) * 100)) : 100;
 
   return (
-    <section className="glass rounded-2xl p-6 sm:p-7">
-      <div className="flex flex-wrap items-baseline justify-between gap-3">
-        <div>
-          <p className="font-mono-tech text-[0.88rem] text-faint">
-            Seu nível
-          </p>
-          <p className="font-display mt-1.5 text-2xl font-semibold text-[var(--accent)]">
-            {nivel.nome}
-          </p>
-        </div>
-        <p className="font-mono-tech text-[0.88rem] text-muted">
-          {conta.total} pontos
+    <>
+      <SecaoDupla titulo="Seus pontos">
+        <p className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+          <span className={TITULO_DE_ITEM}>Nível {nivel.nome}</span>
+          <span className="font-mono-tech text-muted">
+            {conta.total} {conta.total === 1 ? "ponto" : "pontos"}
+          </span>
         </p>
-      </div>
-
-      <p className="mt-2.5 text-[0.9rem] leading-relaxed text-muted">{nivel.beneficio}</p>
-
-      {nivel.proximo && (
-        <div className="mt-5">
-          <div className="h-1.5 w-full overflow-hidden rounded-full bg-[color-mix(in_oklab,var(--fg)_12%,transparent)]">
+        {nivel.proximo && (
+          <>
             <div
-              className="h-full rounded-full bg-[var(--accent)] transition-[width] duration-700"
-              style={{ width: `${progresso}%` }}
-            />
+              aria-hidden="true"
+              className="mt-4 h-2 w-full overflow-hidden rounded-full bg-[color-mix(in_oklab,var(--fg)_14%,transparent)]"
+            >
+              <div className="h-full rounded-full bg-[var(--accent)]" style={{ width: `${cheio}%` }} />
+            </div>
+            <p className="mt-3 text-muted">
+              Faltam {nivel.faltam} para o nível {nivel.proximo.nome}, que começa em{" "}
+              {nivel.proximo.minimo} pontos.
+            </p>
+          </>
+        )}
+
+        <table className="mt-9 w-full border-collapse text-left">
+          <caption className={`pb-3 text-left ${TITULO_DE_ITEM}`}>Os níveis</caption>
+          <thead className="sr-only">
+            <tr>
+              <th scope="col">Nível</th>
+              <th scope="col">Pontos</th>
+              <th scope="col">O que dá</th>
+            </tr>
+          </thead>
+          <tbody>
+            {NIVEIS.map((n) => {
+              const atual = n.nome === nivel.nome;
+              return (
+                <tr
+                  key={n.nome}
+                  className={`border-t hairline align-baseline ${atual ? "text-[var(--accent)]" : "text-muted"}`}
+                >
+                  <th scope="row" className="py-3 pr-6 font-semibold">
+                    {n.nome}
+                    {atual && <span className="block text-sm font-normal">você está aqui</span>}
+                  </th>
+                  <td className="font-mono-tech whitespace-nowrap py-3 pr-6">{n.minimo}</td>
+                  <td className="py-3">{n.beneficio}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+
+        {conta.eventos.length > 0 && (
+          <div className="mt-9">
+            <h3 className={TITULO_DE_ITEM}>Como você somou</h3>
+            <ul className="mt-3 border-b hairline">
+              {conta.eventos.slice(0, 8).map((e, i) => (
+                <li key={i} className="flex items-baseline justify-between gap-4 border-t hairline py-3">
+                  <span className="min-w-0 text-muted">
+                    {ROTULOS[e.tipo] ?? e.tipo}
+                    {/* Extratos antigos têm aqui o nome de quem se cadastrou. */}
+                    {e.nota && e.tipo !== "indicacaoConfirmada" && `: ${e.nota}`}
+                  </span>
+                  <span className="font-mono-tech shrink-0">+{e.pontos}</span>
+                </li>
+              ))}
+            </ul>
           </div>
-          <p className="mt-2 text-[0.8rem] text-faint">
-            Faltam <strong className="text-[var(--fg)]">{nivel.faltam} pontos</strong> para{" "}
-            {nivel.proximo.nome} — {nivel.proximo.beneficio.toLowerCase()}.
-          </p>
-        </div>
-      )}
+        )}
 
-      {/* ---------------------------------------------------- indicação */}
-      <div className="mt-7 border-t hairline pt-6">
-        <p className="font-display text-[0.95rem] font-semibold">Seu link de indicação</p>
-        <p className="mt-1.5 text-[0.86rem] leading-relaxed text-muted">
-          Quem se cadastrar por este link soma pontos para você. O link é seu e
-          não muda.
+        {children}
+
+        <p className="mt-9 leading-relaxed text-muted">
+          Os pontos são uma cortesia do consultório e{" "}
+          <strong className="text-[var(--fg)]">valem só dentro deste site</strong>. Não são
+          dinheiro, não podem ser vendidos, trocados nem transferidos, e não dão prioridade na
+          agenda nem vantagem no atendimento. A tabela pode mudar, mas ponto lançado não é
+          retirado.
         </p>
-        <p className="font-mono-tech mt-3 break-all rounded-xl border hairline px-4 py-3 text-[0.86rem]">
-          {link}
+      </SecaoDupla>
+
+      <SecaoDupla titulo="Seu link de indicação">
+        <p className="leading-relaxed text-muted">
+          Cada cadastro feito por este link soma 50 pontos para você. O extrato mostra os pontos,
+          sem dizer quem se cadastrou.
         </p>
+        <p className="mt-4 break-all rounded-lg border hairline px-4 py-3">{link}</p>
         <CopiarLink link={link} />
-      </div>
-
-      {/* ---------------------------------------------------- extrato */}
-      {conta.eventos.length > 0 && (
-        <div className="mt-7 border-t hairline pt-6">
-          <p className="font-display text-[0.95rem] font-semibold">Como você somou</p>
-          <ul className="mt-3 space-y-2">
-            {conta.eventos.slice(0, 8).map((e, i) => (
-              <li key={i} className="flex items-baseline justify-between gap-4 text-[0.86rem]">
-                <span className="min-w-0 text-muted">
-                  {ROTULOS[e.tipo] ?? e.tipo}
-                  {e.nota && <span className="text-faint"> · {e.nota}</span>}
-                </span>
-                <span className="font-mono-tech shrink-0 text-[0.78rem] text-[var(--accent)]">
-                  +{e.pontos}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-
-      {/* ---------------------------------------------------- os níveis */}
-      <div className="mt-7 border-t hairline pt-6">
-        <p className="font-display text-[0.95rem] font-semibold">Os níveis</p>
-        {/*
-          Grade de duas colunas, e não `flex` com largura fixa no rótulo.
-
-          Era `w-16` — 64 px. "CADASTRADO" em maiúsculas, com o espaçamento de
-          letra da fonte técnica, passa disso e vazava por cima do benefício:
-          as duas colunas ficavam escritas uma sobre a outra.
-
-          Aumentar o número resolveria hoje e quebraria de novo no dia em que
-          um nível tiver nome mais comprido — sem aviso, porque nada falha, só
-          fica ilegível. `max-content` mede a própria coluna pelo rótulo mais
-          largo que existir, e continua alinhando todas as linhas.
-
-          O `display: contents` no `<li>` é o que deixa os dois `<span>` serem
-          células da grade do `<ul>`, mantendo a lista como lista para o leitor
-          de tela.
-        */}
-        <ul className="mt-3 grid grid-cols-[max-content_1fr] gap-x-3 gap-y-2.5">
-          {NIVEIS.map((n) => (
-            <li key={n.nome} className="contents text-[0.84rem] leading-relaxed">
-              <span
-                className={`font-mono-tech text-[0.88rem] leading-relaxed ${
-                  conta.total >= n.minimo ? "text-[var(--accent)]" : "text-faint"
-                }`}
-              >
-                {n.nome}
-              </span>
-              <span className="text-[0.84rem] leading-relaxed text-muted">{n.beneficio}</span>
-            </li>
-          ))}
-        </ul>
-      </div>
-
-      <p className="mt-6 rounded-xl border hairline p-4 text-[0.8rem] leading-relaxed text-muted">
-        Os pontos são uma cortesia do consultório e{" "}
-        <strong className="text-[var(--fg)]">
-          valem apenas dentro deste site
-        </strong>
-        . Não são dinheiro, não têm valor de troca, não podem ser vendidos,
-        transferidos ou convertidos, e não geram direito a atendimento,
-        prioridade de agenda ou qualquer vantagem clínica. As recompensas são
-        de conteúdo. O consultório pode ajustar a tabela a qualquer momento —
-        pontos já lançados nunca são retirados.
-      </p>
-    </section>
+      </SecaoDupla>
+    </>
   );
 }
 
 const ROTULOS: Record<string, string> = {
   contaCriada: "Conta criada",
   cadastroCompleto: "Cadastro preenchido",
-  indicacaoConfirmada: "Indicação confirmada",
+  indicacaoConfirmada: "Cadastro feito pelo seu link",
   cursoConcluido: "Curso concluído",
   reconhecimento: "Reconhecimento do consultório",
 };

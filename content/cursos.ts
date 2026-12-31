@@ -123,7 +123,7 @@ export type Curso = {
   /** Endereço na URL: /cursos/<slug>. */
   slug: string;
   titulo: string;
-  /** Uma frase, usada no cartão do catálogo e na busca do Google. */
+  /** Uma frase, usada no catálogo e na busca do Google. */
   resumo: string;
   /** Parágrafos da página do curso. */
   descricao: string[];
@@ -158,7 +158,7 @@ export type Curso = {
    * que quem entrou antes.
    *
    * Um número aqui precisa aparecer na página de venda antes da compra, e
-   * aparece: o cartão do catálogo e a página do curso dizem "acesso por N
+   * aparece: o catálogo e a página do curso dizem "acesso por N
    * meses" ou "acesso vitalício". Vender acesso limitado sem dizer é problema
    * de Código de Defesa do Consumidor, não de interface.
    */
@@ -221,18 +221,14 @@ export const CURSOS: Curso[] = [
     slug: "reflexoes",
     titulo: "Reflexões sobre viver",
     resumo:
-      "Conversas em vídeo sobre escolhas, sentido e as ideias que mudam o jeito de olhar o dia.",
+      "Conversas em vídeo sobre escolhas, sentido e ideias que mudam o jeito de olhar o dia.",
     descricao: [
       "Uma série pessoal, gravada fora do consultório. Aqui o Dr. José Victor fala como leitor e escritor, não como médico: são reflexões sobre filosofia, comportamento e as perguntas que a gente evita fazer.",
       "Não há orientação clínica nesta série, e nada aqui substitui uma consulta. Se você procura informação sobre um sintoma ou um tratamento, as páginas de atuação e o blog são o lugar certo.",
-      "Assista na ordem que quiser — cada vídeo se sustenta sozinho.",
+      "Assista na ordem que quiser: um vídeo não depende do outro.",
     ],
     acesso: "livre",
     publicado: true,
-    paraQuem: [
-      "Quem gosta de filosofia e de conversa sem pressa",
-      "Quem acompanha o canal e quer tudo reunido em um lugar",
-    ],
     modulos: [
       {
         titulo: "Os vídeos",
@@ -345,17 +341,13 @@ export const CURSOS: Curso[] = [
     slug: "leituras",
     titulo: "Leituras autorais",
     resumo:
-      "O Dr. José Victor lendo o que escreveu — poemas e páginas de diário, na própria voz.",
+      "O Dr. José Victor lê o que escreveu: poemas do audiobook e páginas do diário da formação médica.",
     descricao: [
       "Leituras em voz alta de textos autorais: os poemas do audiobook e trechos do diário escrito durante a formação médica.",
-      "É a mesma produção literária que está reunida na página de Poemas, agora em áudio e vídeo. Conteúdo autoral, sem finalidade clínica.",
+      "É a mesma produção literária da página de Poemas, em áudio e vídeo. Não tem finalidade clínica.",
     ],
     acesso: "livre",
     publicado: true,
-    paraQuem: [
-      "Quem leu os poemas e quer ouvir na voz do autor",
-      "Quem prefere ouvir a ler",
-    ],
     modulos: [
       {
         titulo: "As leituras",

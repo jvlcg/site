@@ -162,6 +162,14 @@ export async function cancelarMatricula(email: string, curso: string): Promise<b
   return (await comandoRedis("HDEL", CHAVE_MATRICULAS, campoDe(email, curso))) !== null;
 }
 
+/** Apaga todas as matrículas de um e-mail. `false` quando o banco não respondeu. */
+export async function apagarMatriculas(email: string): Promise<boolean> {
+  const campos = await comandoRedis<string[]>("HKEYS", CHAVE_MATRICULAS);
+  if (!campos) return false;
+  const dele = campos.filter((c) => c.startsWith(campoDe(email, "")));
+  return dele.length === 0 || (await comandoRedis("HDEL", CHAVE_MATRICULAS, ...dele)) !== null;
+}
+
 /** Todas as matrículas, da mais recente para a mais antiga. Só para a área restrita. */
 export async function listarMatriculas(): Promise<Matricula[]> {
   const bruto = await comandoRedis<Record<string, string> | string[]>(

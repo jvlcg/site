@@ -53,7 +53,8 @@ async function cancelar(req: Request) {
     return responde({ erro: "Link inválido ou expirado." }, 400);
   }
 
-  await cancelarEmail(email);
+  /* Com o banco fora do ar, dizer "cancelado" deixaria a pessoa na lista. */
+  if (!(await cancelarEmail(email))) return responde({ erro: "indisponivel" }, 503);
   return responde({ cancelado: true });
 }
 

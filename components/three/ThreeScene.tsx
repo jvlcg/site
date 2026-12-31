@@ -7,6 +7,7 @@ const ParticlesCanvas = dynamic(() => import("./ParticlesCanvas"), { ssr: false 
 const NetworkCanvas = dynamic(() => import("./NetworkCanvas"), { ssr: false });
 const WaveCanvas = dynamic(() => import("./WaveCanvas"), { ssr: false });
 const NeuralCanvas = dynamic(() => import("./NeuralCanvas"), { ssr: false });
+const GyroPrompt = dynamic(() => import("./GyroPrompt").then((m) => m.GyroPrompt), { ssr: false });
 
 type SceneKind = "particles" | "network" | "wave" | "neural";
 
@@ -14,7 +15,7 @@ type SceneKind = "particles" | "network" | "wave" | "neural";
  * Monta a cena WebGL apenas quando: (1) o usuário não prefere movimento
  * reduzido, (2) WebGL está disponível e (3) o container se aproxima do
  * viewport. Antes disso, nada é baixado — o Three.js fica fora do bundle
- * inicial. O fundo em mesh gradient (CSS) serve de fallback visual.
+ * inicial. O degradê do fundo (CSS) aparece no lugar.
  */
 export function ThreeScene({ kind, className = "" }: { kind: SceneKind; className?: string }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -199,11 +200,14 @@ export function ThreeScene({ kind, className = "" }: { kind: SceneKind; classNam
   }, []);
 
   return (
-    <div ref={ref} className={className} aria-hidden="true">
-      {ready && kind === "particles" && <ParticlesCanvas />}
-      {ready && kind === "network" && <NetworkCanvas />}
-      {ready && kind === "wave" && <WaveCanvas />}
-      {ready && kind === "neural" && <NeuralCanvas />}
-    </div>
+    <>
+      <div ref={ref} className={className} aria-hidden="true">
+        {ready && kind === "particles" && <ParticlesCanvas />}
+        {ready && kind === "network" && <NetworkCanvas />}
+        {ready && kind === "wave" && <WaveCanvas />}
+        {ready && kind === "neural" && <NeuralCanvas />}
+      </div>
+      {ready && <GyroPrompt />}
+    </>
   );
 }

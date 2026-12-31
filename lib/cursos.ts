@@ -31,13 +31,6 @@ export function getAula(curso: Curso, slug: string): Aula | undefined {
   return aulasDo(curso).find((a) => a.slug === slug);
 }
 
-/** Aula anterior e seguinte, para a navegação no fim do player. */
-export function vizinhas(curso: Curso, slug: string) {
-  const todas = aulasDo(curso);
-  const i = todas.findIndex((a) => a.slug === slug);
-  return { anterior: todas[i - 1], proxima: todas[i + 1] };
-}
-
 export const totalDeAulas = (curso: Curso) => aulasDo(curso).length;
 
 // ─────────────────────────────────────────────────────────── tempo

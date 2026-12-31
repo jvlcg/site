@@ -15,7 +15,9 @@ import {
   senhaConfere,
 } from "@/lib/area-restrita";
 import { sessaoConfigurada } from "@/lib/aluno";
+import { avisosConfigurados, cancelarEmail } from "@/lib/avisos-email";
 import { apagarFicha, cadastroConfigurado, lerFichas } from "@/lib/cadastro";
+import { apagarConta } from "@/lib/pontos";
 import { bancoResponde, nomeDaVariavelEncontrada, redisConfigurado } from "@/lib/redis";
 
 /**
@@ -43,7 +45,7 @@ function autenticado(req: Request): boolean {
 /** Entrar (senha) ou sair (`{ sair: true }`). */
 export async function POST(req: Request) {
   if (!mesmaOrigem(req)) return naoEncontrado();
-  if (!areaConfigurada()) return responde({ erro: "area nao configurada" }, 503);
+  if (!areaConfigurada()) return responde({ erro: "A área restrita ainda não foi configurada." }, 503);
 
   const corpo = (await corpoLimitado(req, 1_000)) as { senha?: unknown; sair?: unknown } | null;
 
@@ -90,12 +92,23 @@ export async function GET(req: Request) {
        * visível do lado de cá.
        */
       sessaoDeAluno: sessaoConfigurada(),
+      /** Sem `AVISOS_CHAVE`, o cadastro nem oferece receber os avisos. */
+      avisosPorEmail: avisosConfigurados(),
       versao: process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7) ?? "local",
     },
   });
 }
 
-/** Apaga uma ficha — atende ao direito de exclusão previsto na LGPD. */
+/**
+ * Apaga uma ficha e o que o cadastro criou fora dela: a conta de pontos e a
+ * inscrição nos avisos. Atende ao direito de exclusão previsto na LGPD.
+ *
+ * Quando há duas fichas com o mesmo e-mail, os dois últimos ficam até sair a
+ * última: são da pessoa, não da ficha.
+ *
+ * A ficha sai por último. Se algo falhar antes, ela continua na lista e apagar
+ * de novo termina o serviço; na ordem inversa, o resto ficaria sem dono.
+ */
 export async function DELETE(req: Request) {
   if (!mesmaOrigem(req)) return naoEncontrado();
   if (!autenticado(req)) return responde({ erro: "nao autorizado" }, 401);
@@ -103,6 +116,15 @@ export async function DELETE(req: Request) {
   const corpo = (await corpoLimitado(req, 1_000)) as { id?: unknown } | null;
   if (typeof corpo?.id !== "string" || !corpo.id) return responde({ erro: "id ausente" }, 400);
 
-  await apagarFicha(corpo.id);
-  return responde({ apagada: true });
+  const fichas = await lerFichas();
+  const ficha = fichas.find((f) => f.id === corpo.id);
+  const temOutra = fichas.some((f) => f.id !== corpo.id && f.email === ficha?.email);
+
+  const apagou =
+    ficha &&
+    (temOutra || ((await cancelarEmail(ficha.email)) && (await apagarConta(ficha.email)))) &&
+    (await apagarFicha(ficha.id));
+  return apagou
+    ? responde({ apagada: true })
+    : responde({ erro: "nao foi possivel apagar" }, 503);
 }

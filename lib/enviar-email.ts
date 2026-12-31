@@ -19,6 +19,12 @@ export type Email = {
 
 export const emailConfigurado = () => Boolean(process.env.RESEND_API_KEY);
 
+/* Escrito aqui, e não importado, porque este arquivo também roda fora do Next,
+   nos scripts, onde o atalho `@/` não existe. */
+const ENDERECO = "Clínica Fisiogyn, Rua 94, nº 408, Setor Sul, Goiânia, GO.";
+/** Vai em todo aviso: é divulgação do médico, e o CFM exige nome e CRM nela. */
+const QUEM = "Dr. José Victor Lisboa Cardoso Gomes, médico, CRM-GO 38508.";
+
 /** Remetente. Precisa ser de um domínio verificado no Resend. */
 const remetente = () => process.env.EMAIL_REMETENTE ?? "avisos@drjosevictor.com";
 
@@ -77,18 +83,19 @@ export function modeloAviso(opcoes: {
 
   const html = `<!doctype html>
 <html lang="pt-BR"><body style="margin:0;padding:24px;background:#f4f6f6;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#0f172a">
-  <div style="max-width:560px;margin:0 auto;background:#ffffff;border-radius:16px;padding:32px">
-    <p style="margin:0;font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:#0f766e">Novo no blog</p>
+  <div style="max-width:560px;margin:0 auto;background:#ffffff;border-radius:8px;padding:32px">
+    <p style="margin:0;font-size:14px;color:#0b5d47">Novo no blog</p>
     <h1 style="margin:12px 0 0;font-size:23px;line-height:1.3;color:#0f172a">${escapar(titulo)}</h1>
     <p style="margin:16px 0 0;font-size:15px;line-height:1.6;color:#475569">Olá, ${escapar(nome)}. ${escapar(resumo)}</p>
     <p style="margin:28px 0 0">
-      <a href="${url}" style="display:inline-block;background:#0f766e;color:#ffffff;text-decoration:none;padding:13px 26px;border-radius:999px;font-size:15px;font-weight:600">Ler o artigo</a>
+      <a href="${url}" style="display:inline-block;background:#0b5d47;color:#ffffff;text-decoration:none;padding:13px 26px;border-radius:8px;font-size:15px;font-weight:600">Ler o artigo</a>
     </p>
     <hr style="margin:32px 0 0;border:none;border-top:1px solid #e2e8f0">
-    <p style="margin:16px 0 0;font-size:12px;line-height:1.6;color:#94a3b8">
+    <p style="margin:16px 0 0;font-size:12px;line-height:1.6;color:#5c6964">
+      ${QUEM}<br>
       Você recebe este aviso porque pediu, ao se cadastrar no site.
       Este e-mail é informativo e <strong>não substitui consulta médica</strong>.<br>
-      <a href="${linkCancelar}" style="color:#94a3b8">Não quero mais receber</a>
+      <a href="${linkCancelar}" style="color:#5c6964">Não quero mais receber</a>
     </p>
   </div>
 </body></html>`;
@@ -101,6 +108,7 @@ export function modeloAviso(opcoes: {
     `Leia em: ${url}`,
     "",
     "---",
+    QUEM,
     "Você recebe este aviso porque pediu, ao se cadastrar no site.",
     "Este e-mail é informativo e não substitui consulta médica.",
     `Para sair da lista: ${linkCancelar}`,
@@ -150,23 +158,23 @@ export function modeloCadastro(opcoes: { nome: string; whatsapp: string }) {
 
   const html = `<!doctype html>
 <html lang="pt-BR"><body style="margin:0;padding:24px;background:#f4f6f6;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#0f172a">
-  <div style="max-width:560px;margin:0 auto;background:#ffffff;border-radius:16px;padding:32px">
-    <p style="margin:0;font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:#0f766e">Cadastro recebido</p>
+  <div style="max-width:560px;margin:0 auto;background:#ffffff;border-radius:8px;padding:32px">
+    <p style="margin:0;font-size:14px;color:#0b5d47">Cadastro recebido</p>
     <h1 style="margin:12px 0 0;font-size:23px;line-height:1.3;color:#0f172a">Tudo certo, ${primeiro}</h1>
     <p style="margin:16px 0 0;font-size:15px;line-height:1.6;color:#475569">
       Seus dados chegaram ao consultório do Dr. José Victor Lisboa Cardoso Gomes (CRM-GO 38508).
       Guarde este e-mail: nas próximas vezes você não precisa preencher nada de novo.
     </p>
     <p style="margin:20px 0 0;font-size:15px;line-height:1.6;color:#475569">
-      <strong>Para marcar consulta</strong>, é só falar com a gente no WhatsApp — o cadastro
+      <strong>Para marcar consulta</strong>, é só falar com a gente no WhatsApp. O cadastro
       não agenda sozinho.
     </p>
     <p style="margin:28px 0 0">
-      <a href="${whatsapp}" style="display:inline-block;background:#0f766e;color:#ffffff;text-decoration:none;padding:13px 26px;border-radius:999px;font-size:15px;font-weight:600">Falar com o consultório</a>
+      <a href="${whatsapp}" style="display:inline-block;background:#0b5d47;color:#ffffff;text-decoration:none;padding:13px 26px;border-radius:8px;font-size:15px;font-weight:600">Falar com o consultório</a>
     </p>
     <hr style="margin:32px 0 0;border:none;border-top:1px solid #e2e8f0">
-    <p style="margin:16px 0 0;font-size:12px;line-height:1.6;color:#94a3b8">
-      Clínica Fisiogyn — Rua 94, Setor Sul, Goiânia-GO.<br>
+    <p style="margin:16px 0 0;font-size:12px;line-height:1.6;color:#5c6964">
+      ${ENDERECO}<br>
       Este e-mail confirma um cadastro e <strong>não substitui consulta médica</strong>.
       Se não foi você quem se cadastrou, basta ignorar.
     </p>
@@ -174,16 +182,16 @@ export function modeloCadastro(opcoes: { nome: string; whatsapp: string }) {
 </body></html>`;
 
   const texto = [
-    `Cadastro recebido — tudo certo, ${nome.trim().split(/\s+/)[0] ?? ""}`,
+    `Cadastro recebido. Tudo certo, ${nome.trim().split(/\s+/)[0] ?? ""}`,
     "",
     "Seus dados chegaram ao consultório do Dr. José Victor Lisboa Cardoso Gomes (CRM-GO 38508).",
     "Guarde este e-mail: nas próximas vezes você não precisa preencher nada de novo.",
     "",
-    "Para marcar consulta, fale com a gente no WhatsApp — o cadastro não agenda sozinho:",
+    "Para marcar consulta, fale com a gente no WhatsApp. O cadastro não agenda sozinho:",
     whatsapp,
     "",
     "---",
-    "Clínica Fisiogyn — Rua 94, Setor Sul, Goiânia-GO.",
+    ENDERECO,
     "Este e-mail confirma um cadastro e não substitui consulta médica.",
     "Se não foi você quem se cadastrou, basta ignorar.",
   ].join("\n");

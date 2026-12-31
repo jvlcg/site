@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { ListaSimples } from "./ListaDeFios";
+import { SecaoDupla } from "./SecaoDupla";
 
 /**
  * O bloco que oferece o material de apoio em troca do cadastro gratuito.
@@ -33,7 +35,7 @@ import { useEffect, useState } from "react";
 const TOPICOS = [
   "A ordem de importância: o que pesa muito e o que quase não pesa",
   "Quanto treinar, e por que força deixa de ser opcional depois dos 30",
-  "Proteína, fibras e o que não precisa — incluindo suplementos",
+  "Proteína, fibras e o que não precisa, incluindo suplementos",
   "Quando procurar um médico antes de começar",
 ];
 
@@ -52,69 +54,49 @@ export function MaterialGratuito() {
   }, []);
 
   return (
-    <section className="glass rounded-3xl p-7 sm:p-9">
-      <p className="font-mono-tech text-[0.88rem] text-[var(--accent)]">
-        Material gratuito
+    <SecaoDupla
+      titulo="Material gratuito sobre treino e alimentação"
+      lede="Um guia de quatro páginas com o que vale para quase todo mundo: o que tem evidência e o que não tem. Traz as faixas de proteína por dia, que muita gente não alcança, e os sinais que pedem para parar o exercício e procurar atendimento."
+      apoio={
+        /*
+          Altura reservada com `min-h` no celular. Sem ela, o botão trocando de
+          rótulo quando a resposta chega empurraria o que vem abaixo — salto de
+          layout numa página que o Google mede.
+        */
+        <div className="mt-7 min-h-[11rem] lg:min-h-0">
+          {temConta ? (
+            <a
+              href="/api/material/treino-e-alimentacao"
+              className="btn-primary"
+              /*
+                `download` é dica, não garantia — o `Content-Disposition` da rota
+                é quem manda. Está aqui para o navegador não abrir o PDF numa
+                aba, o que no celular costuma dar em tela branca.
+              */
+              download
+            >
+              Baixar o PDF
+            </a>
+          ) : (
+            <>
+              <Link href="/minha-conta" className="btn-primary">
+                {temConta === null ? "Baixar o material" : "Criar conta e baixar"}
+              </Link>
+              <p className="mt-4 max-w-md text-sm leading-relaxed text-faint">
+                A conta é gratuita, com a sua conta do Google. O site guarda o seu nome, o seu
+                e-mail e os pontos. Não é agendamento e não dá acesso a nenhum dado clínico.
+              </p>
+            </>
+          )}
+        </div>
+      }
+    >
+      <ListaSimples itens={TOPICOS} />
+      <p className="mt-6 text-sm leading-relaxed text-faint">
+        Conteúdo educativo. Não é prescrição, não avalia caso individual e não substitui consulta.
+        Se você tem doença crônica, usa medicação contínua, está grávida ou sente dor ao se
+        exercitar, converse com um médico antes de mudar a rotina de treino ou de alimentação.
       </p>
-      <h2 className="font-display mt-3 text-2xl font-semibold tracking-tight">
-        Treino e alimentação: princípios que valem para quase todo mundo
-      </h2>
-      <p className="mt-3 max-w-2xl leading-relaxed text-muted">
-        Um guia de quatro páginas sobre o que a evidência sustenta — e sobre o
-        que ela não sustenta. Sem dieta pronta, sem plano de treino e sem
-        promessa: a hierarquia do que realmente muda resultado, as faixas de
-        referência que costumam ser erradas para baixo, e os sinais que pedem
-        para parar o exercício e procurar atendimento.
-      </p>
-
-      <ul className="mt-5 space-y-2">
-        {TOPICOS.map((item) => (
-          <li key={item} className="flex gap-3 text-[0.92rem] leading-relaxed text-muted">
-            <span aria-hidden="true" className="mt-2 h-1 w-1 shrink-0 rounded-full bg-[var(--accent)]" />
-            {item}
-          </li>
-        ))}
-      </ul>
-
-      {/*
-        Altura reservada com `min-h`. Sem ela, o botão trocando de rótulo
-        quando a resposta chega empurraria o aviso de baixo — salto de layout
-        numa página que o Google mede.
-      */}
-      <div className="mt-7 min-h-[92px]">
-        {temConta ? (
-          <a
-            href="/api/material/treino-e-alimentacao"
-            className="btn-primary"
-            /*
-              `download` é dica, não garantia — o `Content-Disposition` da rota
-              é quem manda. Está aqui para o navegador não abrir o PDF numa
-              aba, o que no celular costuma dar em tela branca.
-            */
-            download
-          >
-            Baixar o PDF <span aria-hidden="true">↓</span>
-          </a>
-        ) : (
-          <>
-            <Link href="/minha-conta" className="btn-primary">
-              {temConta === null ? "Baixar o material" : "Criar conta e baixar"}{" "}
-            </Link>
-            <p className="mt-4 text-[0.8rem] leading-relaxed text-faint">
-              A conta é gratuita e leva um toque — entra com a sua conta do
-              Google, e o site guarda só nome e e-mail. Não dá acesso a nenhum
-              dado clínico e não é agendamento.
-            </p>
-          </>
-        )}
-      </div>
-
-      <p className="mt-6 border-t hairline pt-5 text-[0.8rem] leading-relaxed text-faint">
-        Conteúdo educativo. Não é prescrição, não avalia caso individual e não
-        substitui consulta. Se você tem doença crônica, usa medicação contínua,
-        está grávida ou sente dor ao se exercitar, converse com um médico antes
-        de mudar rotina de treino ou de alimentação.
-      </p>
-    </section>
+    </SecaoDupla>
   );
 }

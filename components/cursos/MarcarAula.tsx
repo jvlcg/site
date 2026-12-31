@@ -42,12 +42,12 @@ export function MarcarAula({ curso, aula }: { curso: string; aula: string }) {
 
   if (marcada) {
     return (
-      <p className="font-mono-tech mt-6 flex items-center gap-2 text-[0.88rem] text-[var(--accent)]">
+      <p className="mt-6 flex items-center gap-2 font-semibold text-[var(--accent)]">
         <svg viewBox="0 0 24 24" aria-hidden="true" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
           <path d="M20 6 9 17l-5-5" />
         </svg>
         Aula assistida
-        {concluiu && <span className="text-muted"> · curso concluído, +40 pontos</span>}
+        {concluiu && <span className="font-normal text-muted">Curso concluído: 40 pontos</span>}
       </p>
     );
   }
@@ -72,7 +72,7 @@ export function MarcarAula({ curso, aula }: { curso: string; aula: string }) {
           setSalvando(false);
         }
       }}
-      className="btn-ghost mt-6 !py-2.5 text-sm"
+      className="btn-ghost btn-menor mt-6"
     >
       {salvando ? "Marcando…" : "Marcar como assistida"}
     </button>

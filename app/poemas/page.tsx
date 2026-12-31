@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
-import { PageHero } from "@/components/ui/PageHero";
-import { Reveal } from "@/components/ui/Reveal";
 import { AnalisePoema } from "@/components/ui/AnalisePoema";
+import { TITULO_DE_ITEM } from "@/components/ui/ListaDeFios";
+import { PageHero } from "@/components/ui/PageHero";
+import { Versos } from "@/components/ui/Versos";
 import { POEMAS } from "@/content/poemas";
 import { JsonLd, breadcrumbSchema } from "@/lib/schema";
-import { site } from "@/lib/site-config";
+import { site, ogBase } from "@/lib/site-config";
 
 export const metadata: Metadata = {
   title: "Poemas",
@@ -17,7 +19,7 @@ export const metadata: Metadata = {
    * local: esta página não disputa nada com o resto do site, e não deve
    * confundir quem procura consultório.
    */
-  openGraph: { title: "Poemas", description: "Escrita pessoal de José Victor." },
+  openGraph: { ...ogBase, title: "Poemas", description: "Escrita pessoal de José Victor." },
 };
 
 export default function PoemasPage() {
@@ -27,65 +29,58 @@ export default function PoemasPage() {
   return (
     <>
       <PageHero
+        compacto
         fundo="cintila"
         semente="/poemas"
-        eyebrow="Escrita"
-        title={
-          <>
-            Poemas
-          </>
-        }
-        lede="Escrita pessoal, sem relação com a atividade clínica. Também publicados em @poemas.mortos. Cada poema traz uma leitura crítica, que abre logo abaixo do texto."
+        title="Poemas"
+        lede="Escrita pessoal, sem relação com a atividade clínica, publicada também em @poemas.mortos. Cada poema tem uma análise logo abaixo do texto."
         breadcrumbs={[
           { name: "Início", path: "/" },
           { name: "Poemas", path: "/poemas" },
         ]}
       />
 
-      <section className="mx-auto mb-24 max-w-2xl px-5 sm:px-8">
-        <div className="space-y-16">
-          {POEMAS.map((p, i) => (
-            <Reveal key={p.slug} delay={(i % 3) * 60}>
-              <article id={p.slug} className="scroll-mt-28">
-                <h2 className="font-display text-2xl font-semibold">{p.titulo}</h2>
-                {p.data && (
-                  <p className="font-mono-tech mt-1 text-[0.88rem] text-faint">
-                    {p.data}
-                  </p>
-                )}
-                {/*
-                  `whitespace-pre-line` é o que faz um poema ser um poema.
-                  Sem isso o navegador junta os versos num parágrafo corrido e
-                  a forma — que em poesia é metade do sentido — se perde.
+      <section className="mx-auto grid max-w-7xl gap-x-20 px-5 sm:px-8 lg:grid-cols-[0.8fr_1.2fr]">
+        <nav aria-label="Índice dos poemas" className="fixa-lateral hidden lg:block">
+          <h2 className={TITULO_DE_ITEM}>Índice</h2>
+          <Indice className="mt-4 columns-2 gap-x-8 border-t hairline pt-5" />
+        </nav>
+        {/* No celular o índice aberto empurraria o primeiro poema para fora da tela. */}
+        <details className="mb-12 border-y hairline lg:hidden">
+          <summary className="flex min-h-14 cursor-pointer items-center font-semibold">
+            <span className="flex-1">Índice dos {POEMAS.length} poemas</span>
+          </summary>
+          <Indice className="pb-5 sm:columns-2" />
+        </details>
 
-                  Fonte um pouco maior e entrelinha mais aberta que o resto do
-                  site: verso pede ar em volta.
-                */}
-                <p className="mt-5 whitespace-pre-line text-[1.05rem] leading-[1.9] text-muted">
-                  {p.texto}
-                </p>
-                {p.dedicatoria && (
-                  <p className="mt-5 text-[0.9rem] italic leading-relaxed text-faint">
-                    {p.dedicatoria}
-                  </p>
+        <div className="max-w-2xl space-y-16">
+          {POEMAS.map((p) => (
+            <article key={p.slug} id={p.slug}>
+              <h2 className={TITULO_DE_ITEM}>
+                {p.analise ? (
+                  <Link href={`/poemas/${p.slug}`} className="underline-offset-4 hover:underline">
+                    {p.titulo}
+                  </Link>
+                ) : (
+                  p.titulo
                 )}
-                {p.analise && (
-                  <AnalisePoema
-                    slug={p.slug}
-                    titulo={p.titulo}
-                    paragrafos={p.analise}
-                  />
-                )}
-              </article>
-            </Reveal>
+              </h2>
+              {p.data && <p className="font-mono-tech mt-1 text-sm text-faint">{p.data}</p>}
+              <div className="mt-5">
+                <Versos texto={p.texto} />
+              </div>
+              {p.dedicatoria && (
+                <p className="mt-5 italic leading-relaxed text-faint">{p.dedicatoria}</p>
+              )}
+              {p.analise && <AnalisePoema slug={p.slug} titulo={p.titulo} paragrafos={p.analise} />}
+            </article>
           ))}
-        </div>
 
-        <p className="mt-20 border-t hairline pt-8 text-[0.82rem] leading-relaxed text-faint">
-          Textos de {site.name}. Publicação pessoal, sem conteúdo médico e sem
-          relação com a atividade clínica. As análises são leituras críticas dos
-          próprios poemas, escritas para esta página.
-        </p>
+          <p className="border-t hairline pt-8 text-sm leading-relaxed text-faint">
+            Textos do {site.name}. Publicação pessoal, sem conteúdo médico. As análises foram
+            escritas para esta página.
+          </p>
+        </div>
       </section>
 
       <JsonLd
@@ -95,5 +90,22 @@ export default function PoemasPage() {
         ])}
       />
     </>
+  );
+}
+
+function Indice({ className }: { className: string }) {
+  return (
+    <ul className={className}>
+      {POEMAS.map((p) => (
+        <li key={p.slug} className="break-inside-avoid">
+          <a
+            href={`#${p.slug}`}
+            className="block py-1.5 text-muted underline-offset-4 hover:text-[var(--accent)] hover:underline"
+          >
+            {p.titulo}
+          </a>
+        </li>
+      ))}
+    </ul>
   );
 }

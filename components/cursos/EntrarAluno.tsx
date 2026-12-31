@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useTheme } from "next-themes";
+import { CONTA_MUDOU } from "@/components/ui/ContaAluno";
 import { EntrarComGoogle } from "@/components/ui/EntrarComGoogle";
 
 /**
@@ -23,38 +24,18 @@ export function EntrarAluno({ curso, motivo }: { curso: string; motivo: string }
   const [estado, setEstado] = useState<"parado" | "entrando" | "erro">("parado");
 
   return (
-    <div className="glass rounded-2xl p-6 sm:p-7">
-      <p className="font-mono-tech text-[0.88rem] text-faint">
-        Conteúdo de aluno
-      </p>
-      <h2 className="font-display mt-2.5 text-xl font-semibold">{motivo}</h2>
-      <p className="mt-2.5 text-[0.92rem] leading-relaxed text-muted">
-        A conta serve só para o curso: guarda seu nome e e-mail, e nada mais.
-        Ela <strong className="text-[var(--fg)]">não dá acesso a dados de
-        paciente</strong> e não tem relação com o seu atendimento no
-        consultório.
+    <div>
+      <h2 className="font-display text-2xl font-medium">{motivo}</h2>
+      <p className="mt-3 leading-relaxed text-muted">
+        A conta guarda seu nome, seu e-mail{curso ? ", as aulas que você marcar como assistidas" : ""}{" "}
+        e os seus pontos. Ela é separada do cadastro de pacientes e não dá acesso a nenhum dado de
+        atendimento.
       </p>
 
-      <div className="mt-5">
+      <div className="mt-4">
         <EntrarComGoogle
+          uso="entrada"
           escuro={resolvedTheme === "dark"}
-          /*
-            Mensagem própria: aqui o Google é o único caminho, e a padrão manda
-            preencher campos que não existem nesta tela. Aponta a causa mais
-            comum, que é bloqueador de anúncio ou extensão de privacidade
-            barrando `accounts.google.com` — e dá duas saídas que a pessoa
-            consegue tentar sozinha.
-          */
-          alternativa={
-            <>
-              O botão do Google não carregou. Quase sempre é{" "}
-              <strong className="text-[var(--fg)]">bloqueador de anúncios ou
-              extensão de privacidade</strong> barrando o acesso ao Google
-              nesta página. Tente desativar a extensão só para este site, ou
-              abrir numa janela anônima. Se continuar, me chame pelo WhatsApp
-              que eu libero seu acesso na mão.
-            </>
-          }
           aoIdentificar={async ({ credencial }) => {
             setEstado("entrando");
             try {
@@ -64,6 +45,7 @@ export function EntrarAluno({ curso, motivo }: { curso: string; motivo: string }
                 body: JSON.stringify({ credencial, curso }),
               });
               if (!r.ok) return setEstado("erro");
+              window.dispatchEvent(new Event(CONTA_MUDOU));
               router.refresh();
             } catch {
               setEstado("erro");
@@ -72,9 +54,9 @@ export function EntrarAluno({ curso, motivo }: { curso: string; motivo: string }
         />
       </div>
 
-      {estado === "entrando" && <p className="mt-3 text-[0.84rem] text-faint">Entrando…</p>}
+      {estado === "entrando" && <p className="mt-3 text-sm text-faint">Entrando…</p>}
       {estado === "erro" && (
-        <p role="alert" className="mt-3 text-[0.84rem] text-red-400">
+        <p role="alert" className="texto-erro mt-3">
           Não foi possível entrar agora. Tente de novo daqui a pouco.
         </p>
       )}

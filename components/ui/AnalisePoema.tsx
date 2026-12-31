@@ -24,11 +24,8 @@ export function AnalisePoema({ slug, titulo, paragrafos }: Props) {
   if (paragrafos.length === 0) return null;
 
   return (
-    <details className="group mt-7">
-      <summary
-        className="glass inline-flex cursor-pointer list-none items-center gap-2.5 rounded-full px-5 py-2.5 text-sm font-medium text-[var(--fg)] transition-colors marker:content-none hover:text-[var(--accent)] [&::-webkit-details-marker]:hidden"
-        aria-label={`Ler a análise de ${titulo}`}
-      >
+    <details className="group mt-6">
+      <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-2 font-semibold text-[var(--accent)] underline-offset-4 marker:content-none hover:underline [&::-webkit-details-marker]:hidden">
         {/*
           Uma seta só, girando. Dois ícones trocados por CSS piscariam no
           instante da troca; um único glifo com `rotate` transiciona limpo.
@@ -36,7 +33,7 @@ export function AnalisePoema({ slug, titulo, paragrafos }: Props) {
         <svg
           viewBox="0 0 16 16"
           aria-hidden="true"
-          className="h-3.5 w-3.5 transition-transform duration-300 group-open:rotate-90"
+          className="h-4 w-4 transition-transform duration-200 group-open:rotate-90"
         >
           <path
             d="M6 3.5 10.5 8 6 12.5"
@@ -47,24 +44,25 @@ export function AnalisePoema({ slug, titulo, paragrafos }: Props) {
             strokeLinejoin="round"
           />
         </svg>
-        <span className="group-open:hidden">Ler a análise</span>
-        <span className="hidden group-open:inline">Fechar a análise</span>
+        <span>
+          <span className="group-open:hidden">Ler a análise</span>
+          <span className="hidden group-open:inline">Fechar a análise</span>
+          {/* o que está escrito no botão faz parte do nome dele: quem usa a voz diz o que vê */}
+          <span className="sr-only"> de {titulo}</span>
+        </span>
       </summary>
 
-      <div className="mt-5 border-l-2 border-[color-mix(in_oklab,var(--accent)_45%,transparent)] pl-5 sm:pl-6">
-        <p className="font-mono-tech text-[0.88rem] text-faint">
-          Análise literária
-        </p>
-        <div className="mt-4 space-y-4 text-[0.95rem] leading-[1.75] text-muted">
+      <div className="mt-3 border-t hairline pt-5">
+        <div className="space-y-4 leading-relaxed text-muted">
           {paragrafos.map((p, i) => (
             <p key={i}>{p}</p>
           ))}
         </div>
         <Link
           href={`/poemas/${slug}`}
-          className="mt-5 inline-block text-sm font-medium text-[var(--accent)] transition-opacity hover:opacity-80"
+          className="mt-4 inline-block font-medium text-[var(--accent)] underline-offset-4 hover:underline"
         >
-          Abrir a página do poema
+          Abrir a página deste poema
         </Link>
       </div>
     </details>

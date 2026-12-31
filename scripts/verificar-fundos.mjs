@@ -146,9 +146,13 @@ async function todosOsEnderecos(page, lista, prefixo) {
  * variação da página (duração, fase, espelho, onde nascem as manchas). Duas
  * páginas com a mesma impressão são, para quem olha, a mesma página.
  */
-async function medir(page, rota) {
-  await page.goto(`${BASE}${rota}`, { waitUntil: "domcontentloaded" });
-  await page.waitForTimeout(600);
+async function medir(page, rota, { movimento = true } = {}) {
+  /*
+    A impressão sai do HTML e do CSS: basta esperar os dois chegarem. Só o
+    movimento precisa de tempo para começar.
+  */
+  await page.goto(`${BASE}${rota}`, { waitUntil: movimento ? "domcontentloaded" : "load" });
+  if (movimento) await page.waitForTimeout(600);
 
   return page.evaluate(() => {
     const aurora = document.querySelector(".aurora[data-fundo]");
@@ -382,7 +386,7 @@ try {
       const impressoes = new Map();
 
       for (const endereco of enderecos) {
-        const { impressao } = await medir(page, endereco);
+        const { impressao } = await medir(page, endereco, { movimento: false });
         if (!impressao) {
           problemas.push(`${endereco} — sem fundo nenhum`);
           continue;

@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 
 /**
@@ -7,28 +8,31 @@ import { useEffect, useRef, useState } from "react";
  *
  * ## Por que ela precisa de um plano B
  *
- * A imagem vem de `i.ytimg.com`. Bloqueador de anúncios, extensão de
- * privacidade e DNS filtrado em rede corporativa barram esse domínio junto com
- * o resto do Google — e o navegador não avisa: fica um retângulo vazio, ou o
- * ícone de imagem quebrada, exatamente onde deveria haver o convite para
- * assistir.
+ * A aula sem capa própria usa a de `i.ytimg.com`. Bloqueador de anúncios,
+ * extensão de privacidade e DNS filtrado em rede corporativa barram esse
+ * domínio junto com o resto do Google — e o navegador não avisa: fica um
+ * retângulo vazio, ou o ícone de imagem quebrada, exatamente onde deveria haver
+ * o convite para assistir.
  *
  * Com o `onError`, a falha vira um cartaz desenhado pelo próprio site: mesmo
  * formato, mesma moldura, com o título da aula escrito. Quem não consegue ver
  * a miniatura ainda entende o que tem ali e continua navegando.
  *
- * `<img>` puro, e não `next/image`: a miniatura vem de domínio externo e passar
- * pelo otimizador da Vercel custaria uma transformação cobrada por imagem,
- * para encolher um arquivo que já é pequeno e já vem da CDN do Google.
+ * A capa do próprio site passa pelo `next/image`, no tamanho em que aparece: a
+ * lista de 18 aulas baixava 1,2 MB para mostrar miniaturas de 128 px. A do
+ * YouTube vai em `<img>` puro, porque já é pequena e já vem da CDN do Google.
  */
 export function Capa({
   src,
   titulo,
+  sizes,
   className = "",
   eager = false,
 }: {
   src?: string;
   titulo: string;
+  /** Largura real na tela, para o navegador baixar o tamanho certo. */
+  sizes: string;
   className?: string;
   /** `true` na capa principal da aula, que é o maior elemento da tela. */
   eager?: boolean;
@@ -60,10 +64,26 @@ export function Capa({
       <div
         className={`flex items-center justify-center bg-[color-mix(in_srgb,var(--fg)_7%,var(--bg))] p-4 ${className}`}
       >
-        <span className="line-clamp-3 text-center text-[0.72rem] font-medium leading-snug text-faint">
+        <span className="line-clamp-3 text-center text-sm font-medium leading-snug text-faint">
           {titulo}
         </span>
       </div>
+    );
+  }
+
+  if (src.startsWith("/")) {
+    return (
+      <Image
+        ref={img}
+        src={src}
+        alt=""
+        onError={() => setFalhou(true)}
+        priority={eager}
+        sizes={sizes}
+        width={960}
+        height={540}
+        className={className}
+      />
     );
   }
 

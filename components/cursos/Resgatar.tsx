@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { TITULO_DE_ITEM } from "@/components/ui/ListaDeFios";
 
 /**
  * Resgatar um curso pago com o nível conquistado.
@@ -31,22 +32,21 @@ export function Resgatar({
   const titulo = cursos.find((c) => c.slug === escolhido)?.titulo ?? "";
 
   return (
-    <div className="mt-7 border-t hairline pt-6">
-      <p className="font-display text-[0.95rem] font-semibold">
+    <div className="mt-9">
+      <h3 className={TITULO_DE_ITEM}>
+        {restantes === "todos" ? "Você pode liberar todos os cursos pagos" : "Você pode liberar um curso pago"}
+      </h3>
+      <label htmlFor="curso-do-resgate" className="mt-2 block leading-relaxed text-muted">
         {restantes === "todos"
-          ? "Você tem acesso a todos os cursos pagos"
-          : "Você pode resgatar um curso"}
-      </p>
-      <p className="mt-1.5 text-[0.86rem] leading-relaxed text-muted">
-        {restantes === "todos"
-          ? "Escolha qual quer liberar agora — pode voltar depois e liberar os outros."
-          : "Escolha com calma: o nível Prata dá um resgate. O Ouro libera todos."}
-      </p>
+          ? "Escolha qual liberar agora. Dá para voltar depois e liberar os outros."
+          : "O nível Prata dá um curso só, e a escolha não pode ser desfeita."}
+      </label>
 
       <select
+        id="curso-do-resgate"
         value={escolhido}
         onChange={(e) => setEscolhido(e.target.value)}
-        className="glass mt-3 w-full rounded-2xl px-4 py-3 text-[0.92rem] outline-none ring-1 ring-[color-mix(in_srgb,var(--fg)_14%,transparent)] focus:ring-2 focus:ring-[var(--accent)]"
+        className="campo mt-3"
       >
         {cursos.map((c) => (
           <option key={c.slug} value={c.slug}>
@@ -55,13 +55,17 @@ export function Resgatar({
         ))}
       </select>
 
-      {erro && <p className="mt-3 text-[0.84rem] text-red-400">{erro}</p>}
+      {erro && (
+        <p role="alert" className="texto-erro mt-3">
+          {erro}
+        </p>
+      )}
 
       <button
         type="button"
         disabled={estado === "enviando" || !escolhido}
         onClick={async () => {
-          if (!confirm(`Resgatar "${titulo}"?${restantes === "todos" ? "" : " Você tem apenas um resgate."}`)) return;
+          if (!confirm(`Liberar "${titulo}"?${restantes === "todos" ? "" : " Você só pode liberar um."}`)) return;
           setEstado("enviando");
           setErro("");
           try {
@@ -71,7 +75,7 @@ export function Resgatar({
               body: JSON.stringify({ curso: escolhido }),
             });
             const d = await r.json().catch(() => ({}));
-            if (!r.ok) return setErro(d.erro ?? "Não foi possível resgatar.");
+            if (!r.ok) return setErro(d.erro ?? "Não foi possível liberar agora.");
             router.refresh();
           } catch {
             setErro("Sem conexão com o servidor.");
@@ -79,9 +83,9 @@ export function Resgatar({
             setEstado("parado");
           }
         }}
-        className="btn-primary mt-4 !py-2.5 text-sm"
+        className="btn-primary btn-menor mt-4"
       >
-        {estado === "enviando" ? "Liberando…" : "Resgatar este curso"}
+        {estado === "enviando" ? "Liberando…" : "Liberar este curso"}
       </button>
     </div>
   );

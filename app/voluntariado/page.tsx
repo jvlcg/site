@@ -1,47 +1,20 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHero } from "@/components/ui/PageHero";
-import { Reveal } from "@/components/ui/Reveal";
-import { SectionHeading } from "@/components/ui/SectionHeading";
-import { PLANEJADOS, REALIZADOS, type Acao } from "@/content/voluntariado";
+import { ListaComMargem, ListaDeFios } from "@/components/ui/ListaDeFios";
+import { SecaoDupla } from "@/components/ui/SecaoDupla";
+import { PLANEJADOS, REALIZADOS } from "@/content/voluntariado";
 import { JsonLd, breadcrumbSchema } from "@/lib/schema";
 import { site } from "@/lib/site-config";
 
 export const metadata: Metadata = {
   title: "Projetos voluntários",
   description:
-    "Trabalho voluntário do Dr. José Victor: internato na rede pública, campanha de vacinação contra a COVID-19, extensão universitária e projetos novos.",
+    "Trabalho voluntário do Dr. José Victor: campanha de vacinação contra a COVID-19, extensão universitária, liga acadêmica e projetos em planejamento.",
   alternates: { canonical: "/voluntariado" },
 };
 
-function Cartao({ acao, futuro = false }: { acao: Acao; futuro?: boolean }) {
-  return (
-    <article id={acao.slug} className="glass card-hover h-full scroll-mt-28 rounded-2xl p-6 sm:p-7">
-      <div className="flex flex-wrap items-center gap-3">
-        {futuro ? (
-          /*
-            O selo de "em breve" é o que separa intenção de realização.
-            Sem ele a lista inteira se lê como coisa feita, e anunciar como
-            existente um projeto que ainda não começou é propaganda — o oposto
-            do que esta página deveria ser.
-          */
-          <span className="font-mono-tech rounded-full border border-[color-mix(in_oklab,var(--accent)_45%,transparent)] px-2.5 py-1 text-[0.88rem] text-[var(--accent)]">
-            Em breve
-          </span>
-        ) : (
-          acao.periodo && (
-            <span className="font-mono-tech text-[0.88rem] text-faint">
-              {acao.periodo}
-            </span>
-          )
-        )}
-      </div>
-      <h3 className="font-display mt-3 text-lg font-semibold leading-snug">{acao.titulo}</h3>
-      {acao.local && <p className="mt-1.5 text-[0.82rem] text-faint">{acao.local}</p>}
-      <p className="mt-3 text-[0.92rem] leading-relaxed text-muted">{acao.texto}</p>
-    </article>
-  );
-}
+const LINK = "text-[var(--accent)] underline underline-offset-4";
 
 export default function VoluntariadoPage() {
   return (
@@ -49,82 +22,64 @@ export default function VoluntariadoPage() {
       <PageHero
         fundo="semear"
         semente="/voluntariado"
-        eyebrow="Comunidade"
-        title={
-          <>
-            Projetos voluntários
-          </>
-        }
-        lede="Registro do trabalho comunitário já realizado e das iniciativas em preparação. Esta página é atualizada conforme cada projeto avança."
+        title="Projetos voluntários"
+        lede="O trabalho comunitário já realizado e as iniciativas que ainda vão começar."
         breadcrumbs={[
           { name: "Início", path: "/" },
-          { name: "Voluntariado", path: "/voluntariado" },
+          { name: "Projetos voluntários", path: "/voluntariado" },
         ]}
       />
 
-      <section className="mx-auto max-w-6xl px-5 sm:px-8">
-        <SectionHeading
-          title="O que já foi feito"
-          lede="Atividades concluídas, com período e local. Cada item descreve a atividade — não quem a realizou."
+      <SecaoDupla titulo="Já realizados" lede="Atividades concluídas, com período e local." className="">
+        <ListaComMargem
+          itens={REALIZADOS.map((a) => ({
+            id: a.slug,
+            margem: a.periodo,
+            title: a.titulo,
+            local: a.local,
+            text: a.texto,
+          }))}
         />
-        <div className="mt-10 grid gap-5 sm:grid-cols-2">
-          {REALIZADOS.map((a, i) => (
-            <Reveal key={a.slug} delay={(i % 2) * 70}>
-              <Cartao acao={a} />
-            </Reveal>
-          ))}
-        </div>
-      </section>
+      </SecaoDupla>
 
-      <section className="mx-auto mt-24 max-w-6xl px-5 sm:px-8">
-        <SectionHeading
-          title="O que vem a seguir"
-          lede="Iniciativas ainda em planejamento. Nenhuma delas começou — quando começar, o projeto sai desta lista e passa para o histórico acima, com data."
+      {/*
+        O título da seção é o que separa intenção de realização. Sem ele a
+        lista se leria como coisa feita, e anunciar como existente um projeto
+        que ainda não começou é propaganda.
+      */}
+      <SecaoDupla titulo="Em planejamento" lede="Ainda sem data. Nenhuma destas iniciativas começou.">
+        <ListaDeFios
+          itens={PLANEJADOS.map((a) => ({ id: a.slug, title: a.titulo, text: a.texto }))}
+          colunas={1}
         />
-        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {PLANEJADOS.map((a, i) => (
-            <Reveal key={a.slug} delay={(i % 3) * 70}>
-              <Cartao acao={a} futuro />
-            </Reveal>
-          ))}
+      </SecaoDupla>
+
+      <SecaoDupla titulo="Participar ou propor uma ação">
+        <div className="max-w-[65ch] space-y-5 text-lg leading-relaxed text-muted">
+          <p>
+            Instituições, associações de bairro e coletivos que queiram propor uma parceria
+            podem escrever para{" "}
+            <a href={`mailto:${site.email}`} className={LINK}>
+              {site.email}
+            </a>
+            .
+          </p>
+          <p>
+            Esta página registra atividades sociais e educativas do {site.name} (
+            <span className="whitespace-nowrap">{site.crm}</span>). Ela não descreve tratamento nem
+            resultado, e não substitui consulta. A formação e as publicações estão em{" "}
+            <Link href="/sobre" className={LINK}>
+              Sobre
+            </Link>
+            .
+          </p>
         </div>
-
-        <Reveal>
-          <div className="glass mt-10 rounded-2xl p-6 sm:p-7">
-            <p className="font-mono-tech text-[0.88rem] text-faint">
-              Quer participar ou propor uma ação?
-            </p>
-            <p className="mt-3 leading-relaxed text-muted">
-              Instituições, associações de bairro e coletivos que queiram propor uma
-              parceria podem escrever para{" "}
-              <a
-                href={`mailto:${site.email}`}
-                className="text-[var(--accent)] underline underline-offset-4"
-              >
-                {site.email}
-              </a>
-              . Propostas de ação comunitária têm prioridade de resposta.
-            </p>
-          </div>
-        </Reveal>
-      </section>
-
-      <section className="mx-auto mt-20 mb-24 max-w-6xl px-5 sm:px-8">
-        <p className="border-t hairline pt-8 text-[0.82rem] leading-relaxed text-faint">
-          Esta página registra atividades de caráter social e educativo de {site.name} (
-          {site.crm}). Não é publicidade de serviço médico, não descreve resultados de
-          tratamento e não substitui consulta.{" "}
-          <Link href="/sobre" className="underline underline-offset-4">
-            Formação e produção científica
-          </Link>{" "}
-          ficam na página Sobre.
-        </p>
-      </section>
+      </SecaoDupla>
 
       <JsonLd
         data={breadcrumbSchema([
           { name: "Início", path: "/" },
-          { name: "Voluntariado", path: "/voluntariado" },
+          { name: "Projetos voluntários", path: "/voluntariado" },
         ])}
       />
     </>

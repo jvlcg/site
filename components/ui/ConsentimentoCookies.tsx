@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { guardar, lerGuardado } from "@/lib/guardado";
 
 /**
  * Aviso de cookies e medição de audiência.
@@ -56,13 +57,8 @@ export type Escolha = "aceito" | "recusado";
 
 /** Lê a escolha guardada. `null` = ainda não respondeu. */
 export function escolhaGuardada(): Escolha | null {
-  try {
-    const v = localStorage.getItem(CHAVE);
-    return v === "aceito" || v === "recusado" ? v : null;
-  } catch {
-    // navegação anônima com armazenamento bloqueado: trata como "não respondeu"
-    return null;
-  }
+  const v = lerGuardado(CHAVE);
+  return v === "aceito" || v === "recusado" ? v : null;
 }
 
 /**
@@ -76,17 +72,54 @@ export const EVENTO = "consentimento-mudou";
 
 export function ConsentimentoCookies() {
   const [mostrar, setMostrar] = useState(false);
+  const caixa = useRef<HTMLDivElement>(null);
 
+  /*
+    No celular ele espera a pessoa rolar. Aberto de cara, cobria inteiros os
+    dois botões da primeira tela, "Agendar consulta" e "Conhecer". Esperar não
+    tem custo: nada é medido antes da resposta.
+  */
   useEffect(() => {
-    if (escolhaGuardada() === null) setMostrar(true);
+    if (escolhaGuardada() !== null) return;
+    if (window.matchMedia("(min-width: 640px)").matches) return setMostrar(true);
+
+    const aoRolar = () => {
+      if (window.scrollY > window.innerHeight * 0.4) setMostrar(true);
+    };
+    window.addEventListener("scroll", aoRolar, { passive: true });
+    // página que cabe na tela não tem o que rolar
+    const curta = setTimeout(() => {
+      if (document.documentElement.scrollHeight - window.innerHeight < 80) setMostrar(true);
+    }, 1500);
+    return () => {
+      window.removeEventListener("scroll", aoRolar);
+      clearTimeout(curta);
+    };
   }, []);
 
+  /*
+    Conta à folha de estilo a altura que ele ocupa. É o que impede o foco do
+    teclado de parar embaixo dele e, no celular, o que levanta o botão do
+    WhatsApp (ver `--aviso` em globals.css).
+  */
+  useEffect(() => {
+    const aviso = caixa.current;
+    if (!mostrar || !aviso) return;
+    const raiz = document.documentElement;
+    const vigia = new ResizeObserver(() =>
+      raiz.style.setProperty("--aviso", `${aviso.offsetHeight + 16}px`)
+    );
+    vigia.observe(aviso);
+    raiz.dataset.aviso = "aberto";
+    return () => {
+      vigia.disconnect();
+      raiz.style.removeProperty("--aviso");
+      delete raiz.dataset.aviso;
+    };
+  }, [mostrar]);
+
   const responder = useCallback((escolha: Escolha) => {
-    try {
-      localStorage.setItem(CHAVE, escolha);
-    } catch {
-      /* sem armazenamento, a escolha vale só nesta página */
-    }
+    guardar(CHAVE, escolha);
     window.dispatchEvent(new CustomEvent(EVENTO, { detail: escolha }));
     setMostrar(false);
   }, []);
@@ -101,26 +134,27 @@ export function ConsentimentoCookies() {
 
       `z-[70]`: acima dos mascotes e do WhatsApp, porque em celular ele divide
       a faixa de baixo com eles e precisa ser o que se lê primeiro.
+
+      Uma barra baixa e larga, e não um cartão alto no canto: em notebook o
+      cartão tapava os botões do início de cada página. Começa na margem do
+      site, e à direita sobra a coluna do WhatsApp e do assistente.
     */
     <div
+      ref={caixa}
       data-flutuante=""
       role="dialog"
       aria-label="Aviso sobre medição de audiência"
-      className="glass-solido fixed inset-x-3 bottom-3 z-[70] rounded-2xl border hairline p-5 shadow-lg sm:inset-x-auto sm:bottom-6 sm:left-6 sm:max-w-md"
+      className="glass-solido fixed inset-x-3 bottom-3 z-[70] flex flex-wrap items-center gap-x-8 gap-y-3 rounded-xl border hairline px-5 py-3.5 shadow-lg sm:bottom-4 sm:left-[max(2rem,calc(50vw-38rem))] sm:right-28 sm:max-w-4xl md:flex-nowrap"
     >
-      <p className="text-[0.92rem] leading-relaxed">
-        Este site usa uma ferramenta de medição para saber quais páginas ajudam mais.
-        Ela não recebe seu nome nem nada que você escreva aqui.
-      </p>
-      <p className="mt-2 text-xs leading-relaxed text-faint">
-        O que o site precisa para funcionar — tema, som e sua conta — não depende desta
-        escolha.{" "}
+      <p className="text-sm leading-relaxed">
+        Uma ferramenta mede quais páginas são mais lidas. Ela não recebe seu nome nem o que você
+        escreve, e o site funciona igual se você recusar.{" "}
         <Link href="/politica-de-privacidade" className="underline underline-offset-2">
           Política de privacidade
         </Link>
       </p>
-      <div className="mt-4 flex flex-wrap gap-2.5">
-        <button type="button" onClick={() => responder("aceito")} className="btn-primary !py-2.5 text-sm">
+      <div className="flex shrink-0 gap-2.5">
+        <button type="button" onClick={() => responder("aceito")} className="btn-primary btn-menor">
           Aceitar
         </button>
         {/*
@@ -129,7 +163,7 @@ export function ConsentimentoCookies() {
           consentimento livre — e é exatamente o que a ANPD aponta como vício
           nos avisos que vê por aí.
         */}
-        <button type="button" onClick={() => responder("recusado")} className="btn-ghost !py-2.5 text-sm">
+        <button type="button" onClick={() => responder("recusado")} className="btn-ghost btn-menor">
           Recusar
         </button>
       </div>

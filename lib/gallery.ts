@@ -3,157 +3,87 @@ import { site } from "./site-config";
 export type Photo = {
   src: string;
   alt: string;
-  /** Legenda exibida sobre a foto (curta). */
   caption: string;
   width: number;
   height: number;
-  kind: "clinica" | "medico";
 };
 
 /**
- * Catálogo central de imagens. Concentrar aqui garante textos alternativos
- * descritivos e consistentes (bons para SEO de imagem e acessibilidade),
- * além de permitir alternar as fotos ao longo do site a partir de um só lugar.
+ * As fotos da clínica.
+ *
+ * `width` e `height` são as medidas reais do arquivo: a home e a galeria
+ * decidem por elas o que é foto em pé e o que é deitada, e mostram tudo sem
+ * cortar. Três destas fotos passaram meses gravadas de lado, com medida de
+ * foto deitada, e pareciam mal recortadas. Foto nova: conferir se está de pé.
+ *
+ * Ao trocar uma foto, troque também o nome do arquivo. A Vercel guarda a
+ * versão otimizada pelo endereço, e com o nome antigo a foto antiga continua
+ * no ar.
  */
-
-const L = "Goiânia";
-
-export const clinicPhotos: Photo[] = [
-  {
-    src: "/images/clinica/fachada.jpg",
-    alt: `Fachada da Clínica Fisiogyn, onde o ${site.shortName} atende, na Rua 94, Setor Sul, ${L}`,
-    caption: "Fachada · Rua 94, Setor Sul",
+const FOTOS = {
+  fachada: {
+    alt: `Fachada da Clínica Fisiogyn, onde o ${site.shortName} atende, na Rua 94, Setor Sul, Goiânia`,
+    caption: "Fachada, na Rua 94",
     width: 1600,
     height: 1067,
-    kind: "clinica",
   },
-  {
-    src: "/images/clinica/recepcao.jpg",
-    alt: `Recepção da clínica onde o ${site.shortName} realiza consultas em ${L}`,
-    caption: "Recepção",
-    width: 1600,
-    height: 1067,
-    kind: "clinica",
+  entrada: {
+    alt: "Entrada da clínica, com porta de vidro e um vaso de planta ao lado",
+    caption: "Entrada",
+    width: 1067,
+    height: 1600,
   },
-  {
-    src: "/images/clinica/sala-espera.jpg",
-    alt: `Sala de espera climatizada do consultório médico no Setor Sul, ${L}`,
+  "recepcao-clinica": {
+    alt: "Sala de espera da clínica vista de lado, com cadeiras pretas e quadros de flores na parede",
+    caption: "Sala de espera, outro ângulo",
+    width: 1067,
+    height: 1600,
+  },
+  "sala-de-espera": {
+    alt: "Sala de espera da clínica, com cadeiras e portas dos consultórios ao fundo",
     caption: "Sala de espera",
     width: 1600,
     height: 1067,
-    kind: "clinica",
   },
-  {
-    src: "/images/clinica/consultorio-porta.jpg",
-    alt: `Entrada do consultório onde são realizadas as consultas de clínica médica em ${L}`,
+  "consultorio-porta": {
+    alt: "Corredor da clínica com cadeiras de espera e a porta de um consultório ao fundo",
+    caption: "Corredor dos consultórios",
+    width: 1600,
+    height: 2400,
+  },
+  "sala-de-atendimento": {
+    alt: "Consultório com mesa, computador, cadeiras e janela com persiana",
     caption: "Consultório",
-    width: 1600,
-    height: 2400,
-    kind: "clinica",
+    width: 1067,
+    height: 1600,
   },
-  {
-    src: "/images/clinica/corredor.jpg",
-    alt: `Corredor interno da clínica de atendimento médico no Setor Sul, ${L}`,
-    caption: "Ambiente interno",
-    width: 1600,
-    height: 2400,
-    kind: "clinica",
-  },
-  {
-    src: "/images/clinica/recepcao-2.jpg",
-    alt: `Área de recepção e atendimento da clínica em ${L}`,
-    caption: "Atendimento",
+  "estrutura-diagnostico": {
+    alt: "Sala de raio X da Clínica Fisiogyn, com a mesa de exame e o aparelho",
+    caption: "Sala de raio X",
     width: 1600,
     height: 1067,
-    kind: "clinica",
   },
-  {
-    src: "/images/clinica/sala-atendimento.jpg",
-    alt: `Sala de atendimento equipada e climatizada da clínica em ${L}`,
-    caption: "Sala de atendimento",
-    width: 1600,
-    height: 1067,
-    kind: "clinica",
-  },
-  {
-    src: "/images/clinica/estrutura-diagnostico.jpg",
-    alt: `Estrutura de apoio diagnóstico disponível na Clínica Fisiogyn, ${L}`,
-    caption: "Estrutura de apoio diagnóstico da clínica",
-    width: 1600,
-    height: 1067,
-    kind: "clinica",
-  },
-  {
-    src: "/images/clinica/detalhe-ambiente.jpg",
-    alt: `Detalhe da decoração do ambiente de atendimento médico em ${L}`,
-    caption: "Detalhe do ambiente",
-    width: 1600,
-    height: 1067,
-    kind: "clinica",
-  },
-  {
-    src: "/images/clinica/sala-exame.jpg",
-    alt: `Sala de exames da clínica onde o ${site.shortName} atende em ${L}`,
-    caption: "Sala de exames",
-    width: 1600,
-    height: 1067,
-    kind: "clinica",
-  },
-];
+} satisfies Record<string, Omit<Photo, "src">>;
 
-export const doctorPhotos: Photo[] = [
-  {
-    src: "/images/dr-jaleco-classico.jpg",
-    alt: `${site.name}, médico ${site.crm}, de jaleco no consultório em ${L}`,
-    caption: `${site.shortName} · ${site.crm}`,
-    width: 1300,
-    height: 1950,
-    kind: "medico",
-  },
-  {
-    src: "/images/dr-jaleco-braco.jpg",
-    alt: `${site.name} sorrindo, com o jaleco médico no braço`,
-    caption: "Atendimento humanizado",
-    width: 1300,
-    height: 1950,
-    kind: "medico",
-  },
-  {
-    src: "/images/dr-poltrona-autoridade.jpg",
-    alt: `${site.name} sentado, em traje social — clínica médica e medicina esportiva em ${L}`,
-    caption: "Consultas aprofundadas",
-    width: 1300,
-    height: 1950,
-    kind: "medico",
-  },
-  {
-    src: "/images/dr-terno-azul.jpg",
-    alt: `${site.name}, médico em ${L}, atendimento presencial e por telemedicina`,
-    caption: "Presencial e telemedicina",
-    width: 1300,
-    height: 1950,
-    kind: "medico",
-  },
-];
+export function fotoDa(nome: keyof typeof FOTOS): Photo {
+  return { src: `/images/clinica/${nome}.jpg`, ...FOTOS[nome] };
+}
 
 /**
- * Galeria intercalada: fotos da unidade e do médico se alternam, para que o
- * paciente veja ambos ao longo da navegação.
+ * A galeria de `/consultorio`, em fileiras de em pé, deitada, em pé. É essa
+ * ordem que deixa as fileiras com a mesma altura e sem buraco no fim; ver
+ * `components/ui/Triptico.tsx`.
  */
-export const galleryPhotos: Photo[] = (() => {
-  const mix: Photo[] = [];
-  const maxLen = Math.max(clinicPhotos.length, doctorPhotos.length);
-  let d = 0;
-  for (let i = 0; i < maxLen; i++) {
-    if (clinicPhotos[i]) mix.push(clinicPhotos[i]);
-    // insere um retrato a cada 3 fotos da clínica
-    if (i > 0 && i % 3 === 0 && doctorPhotos[d]) mix.push(doctorPhotos[d++]);
-  }
-  while (doctorPhotos[d]) mix.push(doctorPhotos[d++]);
-  return mix;
-})();
+export const galeria: Photo[] = [
+  fotoDa("entrada"),
+  fotoDa("sala-de-espera"),
+  fotoDa("recepcao-clinica"),
+  fotoDa("consultorio-porta"),
+  fotoDa("estrutura-diagnostico"),
+  fotoDa("sala-de-atendimento"),
+];
 
-/** URLs absolutas — usadas no sitemap de imagens e no Schema. */
+/** URLs absolutas, para o sitemap de imagens e o Schema. */
 export function galleryImageUrls(): string[] {
-  return galleryPhotos.map((p) => `${site.url}${p.src}`);
+  return [fotoDa("fachada"), ...galeria].map((p) => `${site.url}${p.src}`);
 }

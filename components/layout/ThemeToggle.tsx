@@ -6,12 +6,11 @@ import { useEffect, useState } from "react";
 /**
  * Alternador de tema.
  *
- * `variant="row"` é a versão do menu no celular: linha larga com rótulo
- * escrito. O ícone sozinho basta no desktop, onde existe a dica ao passar o
- * mouse — mas em tela de toque não há hover, e sem o texto o botão passa
- * despercebido.
+ * `variant="linha"` é a versão do menu no celular, com o nome escrito. O ícone
+ * sozinho basta no desktop, onde existe a dica ao passar o mouse; em tela de
+ * toque não há dica, e sem o texto o botão passa despercebido.
  */
-export function ThemeToggle({ variant = "icon" }: { variant?: "icon" | "row" }) {
+export function ThemeToggle({ variant = "icon" }: { variant?: "icon" | "linha" }) {
   const { resolvedTheme, setTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
 
@@ -52,21 +51,11 @@ export function ThemeToggle({ variant = "icon" }: { variant?: "icon" | "row" }) 
     </>
   );
 
-  if (variant === "row") {
+  if (variant === "linha") {
     return (
-      <button
-        type="button"
-        onClick={alternar}
-        aria-label={acao}
-        className="hairline flex w-full items-center justify-between border-b py-4 font-display text-2xl font-medium"
-      >
-        <span>{mounted && isDark ? "Modo claro" : "Modo escuro"}</span>
-        <span
-          aria-hidden="true"
-          className="glass relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full sm:h-10 sm:w-10"
-        >
-          {icones}
-        </span>
+      <button type="button" onClick={alternar} className="inline-flex min-h-12 items-center gap-2">
+        <span className="relative flex h-5 w-5 items-center justify-center">{icones}</span>
+        {mounted && isDark ? "Modo claro" : "Modo escuro"}
       </button>
     );
   }
@@ -78,7 +67,7 @@ export function ThemeToggle({ variant = "icon" }: { variant?: "icon" | "row" }) 
       /* dica nativa ao passar o mouse — jeito mais barato de revelar o que o ícone faz */
       title={acao}
       onClick={alternar}
-      className="glass relative flex h-10 w-10 items-center justify-center rounded-full ring-1 ring-[color-mix(in_srgb,var(--fg)_20%,transparent)] transition-all hover:scale-105 hover:ring-[var(--accent)]"
+      className="botao-icone"
     >
       {icones}
     </button>

@@ -1,14 +1,13 @@
-import { imagemOg, TAMANHO_OG } from "@/lib/og";
+import { cartaoDePagina, TAMANHO_OG, TIPO_OG } from "@/lib/og";
 
-export const alt = "Check-up e acompanhamento — Dr. José Victor";
+export const alt = "Clínica médica e check-up com o Dr. José Victor, CRM-GO 38508";
 export const size = TAMANHO_OG;
-export const contentType = "image/png";
+export const contentType = TIPO_OG;
 
-/* Ver `lib/og.tsx`: uma imagem por página, gerada do mesmo dado do site. */
 export default function Og() {
-  return imagemOg({
-    eyebrow: "Clínica médica",
-    titulo: "Check-up e acompanhamento",
-    linha: "Avaliação completa, prevenção e um médico de referência ao longo do tempo",
+  return cartaoDePagina({
+    titulo: "Clínica médica e check-up",
+    linha: "Prevenção conforme o risco de cada pessoa e acompanhamento contínuo, a partir dos 14 anos.",
+    retrato: "/images/dr-jaleco-de-frente.jpg",
   });
 }

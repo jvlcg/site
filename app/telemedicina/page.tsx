@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
 import { PageHero } from "@/components/ui/PageHero";
-import { Reveal } from "@/components/ui/Reveal";
-import { SectionHeading } from "@/components/ui/SectionHeading";
-import { FaqAccordion, type FaqItem } from "@/components/ui/FaqAccordion";
+import { ListaComMargem, ListaSimples } from "@/components/ui/ListaDeFios";
+import { SecaoDupla } from "@/components/ui/SecaoDupla";
+import { SecaoPerguntas, type FaqItem } from "@/components/ui/FaqAccordion";
 import { CtaSection } from "@/components/ui/CtaSection";
-import { PortraitSection } from "@/components/ui/PortraitSection";
 import { JsonLd, breadcrumbSchema, faqSchema, medicalWebPageSchema } from "@/lib/schema";
-import { FaixaFoto } from "@/components/ui/FaixaFoto";
+import { whatsappLink } from "@/lib/site-config";
 
 export const metadata: Metadata = {
   title: "Telemedicina para todo o Brasil",
@@ -17,56 +16,54 @@ export const metadata: Metadata = {
 
 const steps = [
   {
-    n: "01",
     title: "Agende pelo WhatsApp",
-    text: "Você fala com o consultório, escolhe data e horário e recebe as orientações de preparo — tudo em poucos minutos.",
+    text: "A secretaria combina data e horário com você e envia as orientações de preparo.",
   },
   {
-    n: "02",
-    title: "Receba o link seguro",
-    text: "Antes da consulta, você recebe o link da videochamada. Basta um celular ou computador com câmera e internet estável.",
+    title: "Receba o link",
+    text: "Antes da consulta chega o link da videochamada. Basta um celular ou computador com câmera e internet estável.",
   },
   {
-    n: "03",
-    title: "Consulta por vídeo",
-    text: "Conversa detalhada, análise de exames e plano de conduta explicado com clareza.",
+    title: "Faça a consulta por vídeo",
+    text: "Conversa detalhada, análise dos exames e plano explicado passo a passo.",
   },
   {
-    n: "04",
-    title: "Documentos digitais",
-    text: "Prescrições, solicitações de exames e atestados são emitidos com assinatura digital certificada, válida em farmácias e laboratórios de todo o Brasil.",
+    title: "Receba os documentos",
+    text: "Receitas, pedidos de exame e atestados chegam com assinatura digital certificada, válida em farmácias e laboratórios de todo o Brasil.",
   },
 ];
 
-const benefits = [
-  "Atendimento de qualquer cidade do Brasil, sem deslocamento",
-  "Continuidade do acompanhamento em viagens ou mudanças",
-  "Prescrição digital aceita em todo o território nacional",
-  "Privacidade e sigilo médico garantidos, conforme LGPD e Código de Ética Médica",
+const quandoAjuda = [
+  "Acompanhamento de condições crônicas já em tratamento",
+  "Revisão de exames e ajuste de medicação",
+  "Orientação sobre sono, ansiedade e hábitos",
+  "Consultas de quem viaja muito ou mudou de cidade",
 ];
 
 const faq: FaqItem[] = [
   {
-    question: "Teleconsulta é permitida e regulamentada?",
+    question: "A teleconsulta é regulamentada?",
     answer:
-      "Sim. A telemedicina é regulamentada no Brasil pelo Conselho Federal de Medicina, com validade em todo o território nacional. A teleconsulta segue os mesmos deveres éticos da consulta presencial, incluindo sigilo e registro em prontuário.",
+      "Sim. O Conselho Federal de Medicina regulamenta a telemedicina no Brasil. A teleconsulta segue os mesmos deveres éticos da consulta presencial, com sigilo e registro em prontuário.",
   },
   {
-    question: "A prescrição online funciona na farmácia?",
+    question: "A receita digital vale na farmácia?",
     answer:
-      "Sim. As prescrições são emitidas com assinatura digital certificada (padrão ICP-Brasil) e podem ser validadas eletronicamente por qualquer farmácia do país. O mesmo vale para solicitações de exames e atestados.",
+      "Sim. As receitas têm assinatura digital certificada, no padrão ICP\u2011Brasil, e a farmácia confere a validade pela internet. O mesmo vale para pedidos de exame e atestados.",
   },
   {
-    question: "E se o meu caso precisar de avaliação presencial?",
+    question: "E se o meu caso precisar de exame físico?",
     answer:
-      "A honestidade clínica vem primeiro: se durante a teleconsulta ficar claro que o seu caso exige exame físico, você será orientado a agendar atendimento presencial em Goiânia ou com um serviço de referência na sua cidade.",
+      "Você é orientado a marcar uma consulta presencial em Goiânia ou a procurar um serviço na sua cidade.",
   },
   {
     question: "Quais formas de pagamento são aceitas?",
     answer:
-      "As condições de pagamento são informadas no agendamento pelo WhatsApp, antes da confirmação da consulta, com total transparência.",
+      "A secretaria informa as condições de pagamento pelo WhatsApp, antes de confirmar a consulta.",
   },
 ];
+
+const mensagem = "Olá! Gostaria de agendar uma teleconsulta com o Dr. José Victor.";
 
 export default function TelemedicinaPage() {
   return (
@@ -74,92 +71,41 @@ export default function TelemedicinaPage() {
       <PageHero
         fundo="varredura"
         semente="/telemedicina"
-        eyebrow="Telemedicina"
-        title={
-          <>
-            O consultório onde você estiver
-          </>
-        }
-        lede="Consulta por vídeo com tempo de escuta, análise dos seus exames e documentos digitais válidos em todo o Brasil. Se o caso pedir exame físico, você é orientado a vir ao consultório."
+        title="Telemedicina para todo o Brasil"
+        lede="Consulta por vídeo, de qualquer cidade do país, com análise dos seus exames, receita digital e o mesmo sigilo da consulta presencial."
         scene="particles"
         breadcrumbs={[
           { name: "Início", path: "/" },
           { name: "Telemedicina", path: "/telemedicina" },
         ]}
-      />
-
-      <section className="mx-auto max-w-7xl px-5 sm:px-8">
-        <SectionHeading title="Como funciona a teleconsulta" />
-        <ol className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {steps.map((step, i) => (
-            <Reveal as="li" key={step.n} delay={i * 80}>
-              <div className="glass card-hover h-full rounded-3xl p-7">
-                <span className="font-display text-sm font-semibold text-[var(--accent)]">
-                  {step.n}
-                </span>
-                <h3 className="font-display mt-4 text-lg font-semibold tracking-tight">
-                  {step.title}
-                </h3>
-                <p className="mt-3 text-[0.92rem] leading-relaxed text-muted">{step.text}</p>
-              </div>
-            </Reveal>
-          ))}
-        </ol>
-      </section>
-
-      <section className="relative mt-28 overflow-hidden py-24">
-        <div className="mesh-bg opacity-60" />
-        <div className="relative mx-auto max-w-7xl px-5 sm:px-8">
-          <div className="grid items-center gap-14 lg:grid-cols-2">
-            <SectionHeading
-              title="Distância não precisa ser barreira para um bom acompanhamento"
-            />
-            <ul className="space-y-4">
-              {benefits.map((item, i) => (
-                <Reveal as="li" key={i} delay={i * 70} className="glass flex items-start gap-4 rounded-2xl p-5">
-                  <span
-                    aria-hidden="true"
-                    className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--accent-soft)] text-xs font-bold text-[var(--accent)]"
-                  >
-                    ✓
-                  </span>
-                  <span className="leading-relaxed text-muted">{item}</span>
-                </Reveal>
-              ))}
-            </ul>
-          </div>
+        foto={{
+          src: "/images/dr-bracos-cruzados.jpg",
+          alt: "Dr. José Victor sorrindo, de terno, com os braços cruzados",
+          width: 1200,
+          height: 1800,
+        }}
+      >
+        <div className="botoes">
+          <a href={whatsappLink("particular", mensagem)} target="_blank" rel="noopener noreferrer" className="btn-primary">
+            Agendar consulta
+          </a>
         </div>
-      </section>
+      </PageHero>
 
-      <PortraitSection
-        title={
-          <>
-            Atenção integral pela tela
-          </>
-        }
-        lede="A teleconsulta não é uma versão reduzida do atendimento: é a mesma anamnese detalhada, a mesma análise de exames e o mesmo tempo dedicado a explicar o raciocínio clínico. Muda apenas o meio — e, quando o seu caso exigir exame físico, você será orientado a fazê-lo presencialmente."
-        image="/images/dr-terno-punho.jpg"
-        alt="Dr. José Victor em traje social, sorrindo, ajustando o punho da camisa"
-      />
+      <SecaoDupla titulo="Como funciona a teleconsulta" className="">
+        <ListaComMargem itens={steps} numerada />
+      </SecaoDupla>
 
-      <section className="mx-auto mt-32 max-w-4xl px-5 sm:px-8">
-        <SectionHeading title="Dúvidas comuns" align="center" />
-        <div className="mt-12">
-          <FaqAccordion items={faq} />
-        </div>
-      </section>
+      <SecaoDupla faixa titulo="Quando a teleconsulta ajuda">
+        <ListaSimples itens={quandoAjuda} />
+      </SecaoDupla>
 
-      <FaixaFoto
-        src="/images/dr-jose-victor-terno.jpg"
-        alt="Dr. José Victor Lisboa Cardoso Gomes"
-        legenda="A mesma consulta, sem a viagem até o consultório."
-        altura="media"
-      />
+      <SecaoPerguntas itens={faq} />
 
       <CtaSection
         title="Agende sua teleconsulta"
-        lede="Atendimento por vídeo para todo o Brasil, com agendamento direto pelo WhatsApp."
-        message="Olá! Gostaria de agendar uma teleconsulta com o Dr. José Victor."
+        lede="Atendimento por vídeo para todo o Brasil. O agendamento é feito pelo WhatsApp, com a secretaria."
+        message={mensagem}
       />
 
       <JsonLd
