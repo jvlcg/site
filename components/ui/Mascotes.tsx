@@ -3,6 +3,7 @@
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { ESTETO, TERMO } from "@/content/mascotes";
+import { guardar, lerGuardado } from "@/lib/guardado";
 import { EVENTO, escolhaGuardada } from "./ConsentimentoCookies";
 import { Estetoscopio } from "./Estetoscopio";
 import { Mascote } from "./Mascote";
@@ -34,7 +35,7 @@ import { Termometro } from "./Termometro";
  *
  * ## Quantos aparecem: depende do tamanho da tela
  *
- * **No computador, os dois juntos**, empilhados no canto, em toda página. Cabe
+ * **No computador, os dois juntos**, lado a lado no canto, em toda página. Cabe
  * folgado e é o que o Dr. José Victor quer: quem chega vê os dois.
  *
  * **Mas um balão por vez.** O primeiro fala, espera uma resposta e cala; só
@@ -45,7 +46,8 @@ import { Termometro } from "./Termometro";
  * Ali um balão já ocupa boa parte da largura; dois seriam uma parede na frente
  * do conteúdo, e é justamente o que se pediu para evitar.
  *
- * Os dois saem de cima da galeria de fotos enquanto ela está na tela.
+ * Os dois saem de cima da galeria de fotos enquanto ela está na tela, e não
+ * aparecem na primeira tela de cada página, onde ficam os botões.
  *
  * **E só entram depois de respondido o aviso de medição**, na primeira visita.
  * Os dois usam o mesmo canto, e o aviso os cobria: a pessoa ouvia uma conversa
@@ -62,24 +64,10 @@ type Nome = "esteto" | "termo";
  * atalho do cadastro — mais um ali viraria uma parede de botões.
  */
 const CANTO =
-  "mascotes fixed bottom-4 left-4 z-[60] flex flex-col items-start gap-3 sm:bottom-6 sm:left-6";
+  "mascotes fixed bottom-4 left-4 z-[60] flex items-end gap-3 transition-[opacity,visibility] duration-500 sm:bottom-6 sm:left-6";
 
-function lerNegados(): Nome[] {
-  try {
-    return (sessionStorage.getItem(CHAVE_NEGADOS) ?? "").split(",").filter(Boolean) as Nome[];
-  } catch {
-    // navegação anônima com armazenamento bloqueado: ninguém recusou nada
-    return [];
-  }
-}
-
-function gravarNegados(lista: Nome[]) {
-  try {
-    sessionStorage.setItem(CHAVE_NEGADOS, lista.join(","));
-  } catch {
-    /* sem armazenamento, a recusa vale só até a próxima página */
-  }
-}
+const lerNegados = () =>
+  (lerGuardado(CHAVE_NEGADOS, "visita") ?? "").split(",").filter(Boolean) as Nome[];
 
 /**
  * De quem é a vez, contado no navegador.
@@ -92,22 +80,16 @@ function gravarNegados(lista: Nome[]) {
  * É um número, sem nada que identifique ninguém.
  */
 function proximaVez(): Nome {
-  try {
-    const anterior = Number(localStorage.getItem(CHAVE_VEZ) ?? "");
-    /**
-     * Quem chega pela primeira vez começa em um dos dois, por sorteio.
-     * Começar sempre no Estetô faria o Termô nunca aparecer para quem visita
-     * o site uma vez só — que é a maioria.
-     */
-    const n =
-      Number.isFinite(anterior) && anterior > 0
-        ? anterior + 1
-        : Math.floor(Math.random() * 2) + 1;
-    localStorage.setItem(CHAVE_VEZ, String(n));
-    return n % 2 === 1 ? "esteto" : "termo";
-  } catch {
-    return Math.random() < 0.5 ? "esteto" : "termo";
-  }
+  const anterior = Number(lerGuardado(CHAVE_VEZ) ?? "");
+  /**
+   * Quem chega pela primeira vez começa em um dos dois, por sorteio.
+   * Começar sempre no Estetô faria o Termô nunca aparecer para quem visita
+   * o site uma vez só — que é a maioria.
+   */
+  const n =
+    Number.isFinite(anterior) && anterior > 0 ? anterior + 1 : Math.floor(Math.random() * 2) + 1;
+  guardar(CHAVE_VEZ, String(n));
+  return n % 2 === 1 ? "esteto" : "termo";
 }
 
 /**
@@ -135,7 +117,7 @@ function OsDois({ agenda, aoNegar }: { agenda: Nome; aoNegar: (quem: Nome) => vo
   return (
     <div
       data-flutuante=""
-      className={`${CANTO} transition-[opacity,visibility] duration-500 ${acabou ? "invisible opacity-0" : ""}`}
+      className={`${CANTO} ${acabou ? "invisible opacity-0" : ""}`}
     >
       {elenco.map((nome, ordem) => (
         <Mascote
@@ -149,6 +131,7 @@ function OsDois({ agenda, aoNegar }: { agenda: Nome; aoNegar: (quem: Nome) => vo
             senão repetiria o mesmo assunto a visita inteira.
           */
           missaoFixa={elenco.length === 2 ? (nome === agenda ? "agenda" : "propria") : undefined}
+          lugar={ordem}
           calado={ordem !== vez}
           aoCalar={passar}
           esperaResposta={ordem === elenco.length - 1 ? 30 : 12}
@@ -200,12 +183,34 @@ export function Mascotes() {
     return () => consulta.removeEventListener("change", aplicar);
   }, []);
 
+  /*
+    Conta à folha de estilo que a primeira tela está à vista. Enquanto está, os
+    personagens não aparecem nem falam. Página que não rola não tem outra tela:
+    ali eles entram.
+  */
+  useEffect(() => {
+    const raiz = document.documentElement;
+    const conferir = () => {
+      const rola = raiz.scrollHeight - window.innerHeight >= 80;
+      if (rola && window.scrollY < window.innerHeight * 0.5) raiz.dataset.topo = "visivel";
+      else delete raiz.dataset.topo;
+    };
+    conferir();
+    window.addEventListener("scroll", conferir, { passive: true });
+    window.addEventListener("resize", conferir);
+    return () => {
+      window.removeEventListener("scroll", conferir);
+      window.removeEventListener("resize", conferir);
+      delete raiz.dataset.topo;
+    };
+  }, [caminho]);
+
   const negar = useCallback((quem: Nome) => {
     setNegados((atual) => {
       const lista = atual ?? [];
       if (lista.includes(quem)) return lista;
       const nova = [...lista, quem];
-      gravarNegados(nova);
+      guardar(CHAVE_NEGADOS, nova.join(","), "visita");
       return nova;
     });
   }, []);

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { guardar, lerGuardado } from "@/lib/guardado";
 
 /**
  * Aviso de cookies e medição de audiência.
@@ -56,13 +57,8 @@ export type Escolha = "aceito" | "recusado";
 
 /** Lê a escolha guardada. `null` = ainda não respondeu. */
 export function escolhaGuardada(): Escolha | null {
-  try {
-    const v = localStorage.getItem(CHAVE);
-    return v === "aceito" || v === "recusado" ? v : null;
-  } catch {
-    // navegação anônima com armazenamento bloqueado: trata como "não respondeu"
-    return null;
-  }
+  const v = lerGuardado(CHAVE);
+  return v === "aceito" || v === "recusado" ? v : null;
 }
 
 /**
@@ -123,11 +119,7 @@ export function ConsentimentoCookies() {
   }, [mostrar]);
 
   const responder = useCallback((escolha: Escolha) => {
-    try {
-      localStorage.setItem(CHAVE, escolha);
-    } catch {
-      /* sem armazenamento, a escolha vale só nesta página */
-    }
+    guardar(CHAVE, escolha);
     window.dispatchEvent(new CustomEvent(EVENTO, { detail: escolha }));
     setMostrar(false);
   }, []);
@@ -144,15 +136,15 @@ export function ConsentimentoCookies() {
       a faixa de baixo com eles e precisa ser o que se lê primeiro.
 
       Uma barra baixa e larga, e não um cartão alto no canto: em notebook o
-      cartão tapava os botões do início de cada página. À direita sobra a coluna
-      do WhatsApp e do assistente.
+      cartão tapava os botões do início de cada página. Começa na margem do
+      site, e à direita sobra a coluna do WhatsApp e do assistente.
     */
     <div
       ref={caixa}
       data-flutuante=""
       role="dialog"
       aria-label="Aviso sobre medição de audiência"
-      className="glass-solido fixed inset-x-3 bottom-3 z-[70] flex flex-wrap items-center gap-x-8 gap-y-3 rounded-xl border hairline px-5 py-3.5 shadow-lg sm:bottom-4 sm:left-8 sm:right-28 sm:max-w-4xl md:flex-nowrap"
+      className="glass-solido fixed inset-x-3 bottom-3 z-[70] flex flex-wrap items-center gap-x-8 gap-y-3 rounded-xl border hairline px-5 py-3.5 shadow-lg sm:bottom-4 sm:left-[max(2rem,calc(50vw-38rem))] sm:right-28 sm:max-w-4xl md:flex-nowrap"
     >
       <p className="text-sm leading-relaxed">
         Uma ferramenta mede quais páginas são mais lidas. Ela não recebe seu nome nem o que você

@@ -25,8 +25,9 @@ import type { Humor } from "./Estetoscopio";
  *
  * O que sobra do cuidado original, e que segue valendo:
  *
- * 1. **Não aparece no instante em que a página abre.** Espera a pessoa começar
- *    a ler — meia tela de rolagem, ou alguns segundos.
+ * 1. **Não aparece por cima da primeira tela**, onde estão o título e os botões
+ *    de cada página: em notebook, o balão tapava "Agendar consulta" inteiro.
+ *    Quem sabe onde a página está é o pai (`data-topo`, em `Mascotes`).
  * 2. **Fala e se cala.** Diz o que tem para dizer, faz o convite e some
  *    sozinho se ninguém responder.
  * 3. **Nunca prende ninguém.** O X está lá desde o primeiro instante, e um
@@ -69,21 +70,13 @@ const tempoDeLeitura = (frase: string) => Math.max(2500, frase.length * 60);
 const vezes = new Map<string, number>();
 
 /**
- * Espera padrão da **primeira** entrada da página, em segundos.
- *
- * É constante, e não o literal `4` no valor padrão, porque o efeito precisa
- * distinguir "ninguém passou espera" de "o pai pediu uma espera curta". Ver o
- * cálculo do atraso, mais abaixo.
- */
-const PADRAO_ESPERA = 4;
-
-/**
- * O menu, o assistente ou a galeria estão na frente? É o mesmo que a folha de
- * estilo consulta para esconder os personagens (`app/globals.css`).
+ * O menu, o assistente, a galeria ou a primeira tela estão na frente? É o mesmo
+ * que a folha de estilo consulta para esconder os personagens
+ * (`app/globals.css`).
  */
 function escondido() {
-  const { menu, chat, galeria } = document.documentElement.dataset;
-  return menu === "aberto" || chat === "aberto" || galeria === "visivel";
+  const { menu, chat, galeria, topo } = document.documentElement.dataset;
+  return menu === "aberto" || chat === "aberto" || galeria === "visivel" || topo === "visivel";
 }
 
 type Props = {
@@ -92,8 +85,10 @@ type Props = {
   Desenho: (p: { humor?: Humor; tamanho?: number; className?: string }) => React.ReactNode;
   /** Quando `false`, ele não entra em cena. Quem coordena os dois é o pai. */
   ativo?: boolean;
-  /** Segundos até aparecer, no computador. */
+  /** Segundos até aparecer, depois que a página abre ou que o outro sai. */
   esperaSegundos?: number;
+  /** O lugar na fila, no computador. É para onde o bico do balão aponta. */
+  lugar?: number;
   /**
    * Força a missão desta aparição, em vez de deixar a alternância decidir.
    *
@@ -138,7 +133,8 @@ export function Mascote({
   personagem,
   Desenho,
   ativo = true,
-  esperaSegundos = PADRAO_ESPERA,
+  esperaSegundos = 4,
+  lugar = 0,
   missaoFixa,
   calado = false,
   aoCalar,
@@ -173,7 +169,6 @@ export function Mascote({
    */
   const [semAnimacao, setSemAnimacao] = useState(false);
 
-  const jaMostrou = useRef(false);
   const textoRef = useRef<HTMLParagraphElement>(null);
   /** Guardada pelo efeito de digitação; um toque no balão a chama. */
   const pular = useRef<(() => void) | null>(null);
@@ -217,11 +212,9 @@ export function Mascote({
   // ---- quando aparecer (recomeça a cada página)
   useEffect(() => {
     /**
-     * Zera tudo na troca de rota. O componente vive no layout e não é
-     * desmontado ao navegar, então sem isto ele guardaria o estado da página
-     * anterior — teria "já mostrado", e não apareceria mais.
+     * Zera tudo na troca de rota. No celular o componente não é desmontado ao
+     * navegar, e sem isto continuaria a conversa da página anterior.
      */
-    jaMostrou.current = false;
     avisou.current = false;
     setVisivel(false);
     setSaindo(false);
@@ -237,10 +230,11 @@ export function Mascote({
     const reduzido = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     setSemAnimacao(reduzido);
 
-    const mostrar = () => {
-      if (jaMostrou.current) return;
-      jaMostrou.current = true;
-
+    /*
+      Vencido o prazo, ele entra. Se a primeira tela ainda estiver à vista,
+      entra escondido e calado, e só começa a falar depois que ela passa.
+    */
+    const relogio = setTimeout(() => {
       /**
        * Alterna a missão e sorteia a conversa dentro dela.
        *
@@ -258,116 +252,8 @@ export function Mascote({
       setMissao(alvo);
       setConversa(alvo.conversas[Math.floor(Math.random() * alvo.conversas.length)]);
       setVisivel(true);
-    };
-
-    /**
-     * Meia tela de rolagem basta — distingue "está lendo" de "abriu e saiu",
-     * sem adiar tanto que a pessoa clique antes de ele aparecer.
-     */
-    const porRolagem = () => {
-      const total = document.documentElement.scrollHeight - window.innerHeight;
-      if (window.scrollY > window.innerHeight * 0.5) return mostrar();
-      if (total > 0 && window.scrollY / total > 0.1) mostrar();
-    };
-
-    window.addEventListener("scroll", porRolagem, { passive: true });
-
-    /**
-     * No celular ele espera um sinal de vida — toque, rolagem, clique — ou
-     * dez segundos.
-     *
-     * A fala escreve uma letra a cada 26 ms durante uns quatro segundos. Num
-     * aparelho modesto isso é a thread ocupada justamente enquanto a pessoa lê
-     * o título, e foi o que o Lighthouse mediu como página travada. No
-     * computador continua nos poucos segundos: lá a digitação não disputa com
-     * nada.
-     */
-    const noCelular = window.matchMedia("(pointer: coarse)").matches;
-    let soltarGesto: (() => void) | null = null;
-    /*
-      Rolagem, e não toque.
-
-      Os sinais eram `pointerdown` e `touchstart`, que acontecem com a pessoa
-      ainda parada no topo — e o mascote é fixo no canto inferior esquerdo,
-      onde ficam os botões da primeira tela. Medido em 390 px na home: o balão
-      cobria inteiro o "Conhecer o Dr. José Victor".
-
-      Um link tapado por um balão publicitário é pior do que o balão não
-      existir, e o prejuízo é invisível: ninguém reclama de um botão que não
-      viu.
-
-      Exigindo rolagem, ele nunca fala por cima da primeira tela — e é
-      justamente ali que mora o botão principal de toda página. Quem rolou já
-      passou dele.
-    */
-    const sinais = ["scroll", "keydown"] as const;
-
-    if (noCelular) {
-      soltarGesto = () => {
-        sinais.forEach((s) => window.removeEventListener(s, soltarGesto!));
-        mostrar();
-      };
-      sinais.forEach((s) => window.addEventListener(s, soltarGesto!, { once: true, passive: true }));
-    }
-
-    /**
-     * Os dez segundos do celular valem para quem **abre a página**, e não para
-     * quem entra depois de outro personagem já ter falado.
-     *
-     * A razão dos dez segundos é não disputar a thread com o carregamento e a
-     * leitura do título. Quando o segundo entra, a página está assentada há
-     * muito tempo e essa razão não existe mais — aplicá-la ali só produzia dez
-     * segundos de canto vazio entre um e outro, que é o que fazia parecer que
-     * só o primeiro aparecia.
-     *
-     * `esperaSegundos` explícito é o sinal de que é uma troca, e não a
-     * primeira entrada. O padrão de 4 s continua virando 10 s no celular.
-     */
-    const primeiraEntrada = esperaSegundos === PADRAO_ESPERA;
-    const atraso = noCelular && primeiraEntrada ? 10_000 : esperaSegundos * 1000;
-    /**
-     * No celular, o relógio **não** basta para entrar: é preciso ter saído do
-     * topo.
-     *
-     * Trocar só os sinais de gesto não resolveu o problema do balão em cima do
-     * botão — medido: parado no topo, o mascote aparecia assim mesmo aos 10 s,
-     * porque este temporizador dispara sozinho. O balão continuava cobrindo o
-     * "Conhecer o Dr. José Victor" em 390 px.
-     *
-     * Agora, se o prazo vence com a pessoa ainda na primeira tela, ele não
-     * entra: fica esperando a rolagem, que os ouvintes acima já vigiam. Quem
-     * rolar vê o mascote no instante seguinte; quem ficar parado lendo a
-     * primeira tela não tem o botão principal tapado.
-     *
-     * A regra vale para **qualquer** entrada, e não só para a primeira da
-     * página. Tentei antes restringi-la à primeira, usando `esperaSegundos`
-     * como sinal de "é uma troca" — e não funcionou, por um motivo que só
-     * apareceu no teste: quando a vez cai no Termô, o pai o renderiza com
-     * `esperaSegundos={2}` mesmo sendo a estreia na página. O filho não tem
-     * como distinguir estreia de troca por esse dado.
-     *
-     * E não precisa distinguir: se a pessoa não rolou, o botão principal
-     * continua na tela, seja o primeiro mascote ou o segundo.
-     *
-     * A exceção é a página que não rola (curta demais para ter primeira tela
-     * separada do resto). Ali não há para onde rolar, e esperar por isso seria
-     * esperar para sempre.
-     */
-    const podeEntrarNoTopo = () => {
-      if (!noCelular) return true;
-      if (window.scrollY > 24) return true;
-      const rolavel = document.documentElement.scrollHeight - window.innerHeight;
-      return rolavel < 80;
-    };
-    const porTempo = setTimeout(() => {
-      if (podeEntrarNoTopo()) mostrar();
-    }, atraso);
-
-    return () => {
-      window.removeEventListener("scroll", porRolagem);
-      clearTimeout(porTempo);
-      if (soltarGesto) sinais.forEach((s) => window.removeEventListener(s, soltarGesto!));
-    };
+    }, esperaSegundos * 1000);
+    return () => clearTimeout(relogio);
   }, [caminho, ativo, esperaSegundos, personagem, missaoFixa]);
 
   /**
@@ -391,27 +277,18 @@ export function Mascote({
 
     const texto = falaAtual.texto;
     let relogio = 0;
-    setAnuncio(texto);
+    let i = 0;
 
     const avancar = () => {
       if (indice < conversa.length - 1) setIndice((n) => n + 1);
       else setTerminou(true);
     };
 
-    if (semAnimacao) {
-      alvo.textContent = texto;
-      relogio = window.setTimeout(avancar, tempoDeLeitura(texto));
-      return () => clearTimeout(relogio);
-    }
-
-    let i = 0;
-    setFalando(true);
-
     const encerrarFala = () => {
       alvo.textContent = texto;
       setFalando(false);
       pular.current = null;
-      relogio = window.setTimeout(avancar, PAUSA);
+      relogio = window.setTimeout(avancar, semAnimacao ? tempoDeLeitura(texto) : PAUSA);
     };
 
     const escrever = () => {
@@ -419,6 +296,11 @@ export function Mascote({
       if (escondido()) {
         relogio = window.setTimeout(escrever, 400);
         return;
+      }
+      if (i === 0) {
+        setAnuncio(texto);
+        if (semAnimacao) return encerrarFala();
+        setFalando(true);
       }
       i += 1;
       alvo.textContent = texto.slice(0, i);
@@ -482,9 +364,17 @@ export function Mascote({
   const acao = missao.acao;
 
   return (
+    /*
+      Do celular ao tablet, o balão fica ao lado do personagem. No computador,
+      em cima dos dois, e mais estreito: assim ele cabe na margem dos artigos,
+      a partir de 1280 px. Ao lado, cobria o começo das linhas.
+
+      Sem `translate` parado aqui: ele faria o balão se medir por este bloco, e
+      não pelo canto onde os dois estão.
+    */
     <div
-      className={`flex w-[min(16.5rem,calc(100vw-5.5rem))] items-end gap-1.5 transition-all duration-450 sm:w-[min(21rem,calc(100vw-3rem))] sm:gap-2 ${
-        saindo ? "pointer-events-none translate-y-4 opacity-0" : "translate-y-0 opacity-100"
+      className={`flex w-[min(16.5rem,calc(100vw-5.5rem))] items-end gap-1.5 transition-all duration-450 sm:w-[min(21rem,calc(100vw-3rem))] sm:gap-2 lg:w-auto ${
+        saindo ? "pointer-events-none translate-y-4 opacity-0" : "opacity-100"
       } ${calado ? "pointer-events-none" : ""}`}
       style={{
         animation: saindo || semAnimacao ? undefined : "est-entrada 0.55s cubic-bezier(0.22,1,0.36,1)",
@@ -514,14 +404,14 @@ export function Mascote({
           — e como o texto nasce com uma letra e cresce até a frase inteira, a
           caixa aparecia do tamanho de um caractere e ia inchando.
         */
-        className="hairline relative min-w-0 flex-1 rounded-xl rounded-bl-sm border p-3 shadow-lg sm:p-4"
+        className="hairline relative min-w-0 flex-1 rounded-xl rounded-bl-sm border p-3 shadow-lg sm:p-4 lg:absolute lg:bottom-[calc(100%+0.75rem)] lg:left-0 lg:w-60 lg:rounded-bl-xl"
         style={{ background: "var(--bg)", animation: semAnimacao ? undefined : "est-balao 0.3s ease-out" }}
       >
         {/* bico do balão, apontando para o personagem */}
         <span
           aria-hidden="true"
-          className="hairline absolute -left-1.5 bottom-3 h-3 w-3 rotate-45 border-b border-l"
-          style={{ background: "var(--bg)" }}
+          className="hairline absolute -left-1.5 bottom-3 h-3 w-3 rotate-45 border-b border-l lg:-bottom-1.5 lg:left-[var(--bico)] lg:-rotate-45"
+          style={{ background: "var(--bg)", "--bico": `${1.75 + lugar * 5}rem` } as React.CSSProperties}
         />
         <button
           type="button"

@@ -86,9 +86,9 @@ export function PainelModeracao() {
 
   if (!disponivel) {
     return (
-      <div className="rounded-2xl border border-amber-500/40 bg-amber-500/5 p-5">
-        <p className="font-display font-semibold text-amber-400">Banco não configurado</p>
-        <p className="mt-1.5 text-[0.86rem] leading-relaxed text-muted">
+      <div className="rounded-xl border hairline p-5">
+        <p className="font-display text-lg font-medium texto-erro">Banco não configurado</p>
+        <p className="mt-1.5 text-[0.9rem] leading-relaxed text-muted">
           Sem o Redis, o bloco de reações e comentários não aparece nos artigos. Nada
           quebra no site — o recurso apenas não existe até o banco ser ligado.
         </p>
@@ -108,8 +108,8 @@ export function PainelModeracao() {
     <div className="space-y-4">
       {aviso}
       {pendentes.length === 0 ? (
-        <div className="rounded-2xl border hairline p-8 text-center">
-          <p className="font-display font-semibold">Nada na fila</p>
+        <div className="rounded-xl border hairline p-5">
+          <p className="font-display text-lg font-medium">Nada na fila</p>
           <p className="mt-1.5 text-sm text-muted">
             Comentários novos aparecem aqui antes de ficarem públicos.
           </p>
@@ -167,15 +167,13 @@ export function PainelModeracao() {
 
 function Item({ comentario: c, children }: { comentario: Comentario; children: ReactNode }) {
   return (
-    <article className="rounded-2xl border hairline p-6">
+    <article className="rounded-xl border hairline p-6">
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
         <span className="font-semibold">{c.nome || "Anônimo"}</span>
         {c.aluno && (
-          <span className="font-mono-tech rounded-full border hairline px-2 py-0.5 text-[0.88rem] text-[var(--accent)]">
-            com conta
-          </span>
+          <span className="text-[0.9rem] text-[var(--accent)]">com conta</span>
         )}
-        <time dateTime={c.criadoEm} className="text-xs text-faint">
+        <time dateTime={c.criadoEm} className="text-[0.9rem] text-faint">
           {new Date(c.criadoEm).toLocaleString("pt-BR")}
         </time>
         {/*
@@ -184,12 +182,10 @@ function Item({ comentario: c, children }: { comentario: Comentario; children: R
           legítima de paciente, por isso não foi recusado.
         */}
         {c.suspeito && (
-          <span className="font-mono-tech rounded-full border border-amber-500/50 px-2 py-0.5 text-[0.88rem] text-amber-500">
-            ler com atenção
-          </span>
+          <span className="texto-erro text-[0.9rem]">ler com atenção</span>
         )}
       </div>
-      <p className="mt-1 text-xs text-faint">
+      <p className="mt-1 text-[0.9rem] text-faint">
         em <strong className="font-medium">{c.titulo}</strong>
       </p>
       <p className="mt-4 whitespace-pre-line text-[0.95rem] leading-relaxed">{c.texto}</p>

@@ -24,8 +24,8 @@ const EXEMPLOS = ["insônia", "dor crônica", "check-up", "telemedicina", "cansa
  * **O termo vai para a URL.** `/busca?q=insonia` pode ser compartilhado,
  * guardado e encontrado no histórico, e o botão "voltar" faz o que se espera.
  * Sem isso a busca existiria só enquanto a aba estivesse aberta. Na volta, o
- * Next devolve a página como ela foi aberta, sem o termo: por isso o campo
- * começa pelo endereço quando `inicial` vem vazio.
+ * Next devolve a página como ela foi aberta, com o termo antigo ou sem nenhum:
+ * por isso, no navegador, quem manda é o endereço, e não `inicial`.
  *
  * **O resultado é anunciado.** Quem usa leitor de tela não vê a lista mudar;
  * o `aria-live` diz quantos resultados apareceram. Sem ele, digitar no campo
@@ -34,9 +34,8 @@ const EXEMPLOS = ["insônia", "dor crônica", "check-up", "telemedicina", "cansa
 export function Busca({ itens, inicial = "" }: { itens: ItemBusca[]; inicial?: string }) {
   const [consulta, setConsulta] = useState(
     () =>
-      inicial ||
-      (typeof window === "undefined" ? "" : new URLSearchParams(window.location.search).get("q")) ||
-      ""
+      (typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get("q")) ??
+      inicial
   );
   const [todos, setTodos] = useState(false);
   const campo = useRef<HTMLInputElement>(null);

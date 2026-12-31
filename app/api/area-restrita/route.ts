@@ -15,7 +15,7 @@ import {
   senhaConfere,
 } from "@/lib/area-restrita";
 import { sessaoConfigurada } from "@/lib/aluno";
-import { cancelarEmail } from "@/lib/avisos-email";
+import { avisosConfigurados, cancelarEmail } from "@/lib/avisos-email";
 import { apagarFicha, cadastroConfigurado, lerFichas } from "@/lib/cadastro";
 import { apagarConta } from "@/lib/pontos";
 import { bancoResponde, nomeDaVariavelEncontrada, redisConfigurado } from "@/lib/redis";
@@ -45,7 +45,7 @@ function autenticado(req: Request): boolean {
 /** Entrar (senha) ou sair (`{ sair: true }`). */
 export async function POST(req: Request) {
   if (!mesmaOrigem(req)) return naoEncontrado();
-  if (!areaConfigurada()) return responde({ erro: "area nao configurada" }, 503);
+  if (!areaConfigurada()) return responde({ erro: "A área restrita ainda não foi configurada." }, 503);
 
   const corpo = (await corpoLimitado(req, 1_000)) as { senha?: unknown; sair?: unknown } | null;
 
@@ -92,6 +92,8 @@ export async function GET(req: Request) {
        * visível do lado de cá.
        */
       sessaoDeAluno: sessaoConfigurada(),
+      /** Sem `AVISOS_CHAVE`, o cadastro nem oferece receber os avisos. */
+      avisosPorEmail: avisosConfigurados(),
       versao: process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7) ?? "local",
     },
   });

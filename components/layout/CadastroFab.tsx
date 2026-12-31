@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { guardar, lerGuardado } from "@/lib/guardado";
+import { useDescendo } from "./useDescendo";
 
 /**
  * Atalho flutuante para o cadastro de pacientes.
@@ -24,6 +26,7 @@ const CHAVE = "cadastro-convite-visto";
 export function CadastroFab() {
   const caminho = usePathname();
   const [visivel, setVisivel] = useState(false);
+  const descendo = useDescendo();
   const [rotulo, setRotulo] = useState(false);
 
   useEffect(() => {
@@ -35,7 +38,7 @@ export function CadastroFab() {
   }, []);
 
   useEffect(() => {
-    if (!visivel || localStorage.getItem(CHAVE) === "1") return;
+    if (!visivel || lerGuardado(CHAVE) === "1") return;
     const abre = setTimeout(() => setRotulo(true), 2500);
     const fecha = setTimeout(() => setRotulo(false), 11000);
     return () => {
@@ -53,7 +56,7 @@ export function CadastroFab() {
       data-flutuante=""
       className={`fixed bottom-[11rem] right-6 z-40 hidden items-center gap-3 transition-all duration-500 md:flex ${
         visivel ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-6 opacity-0"
-      }`}
+      } ${descendo ? "max-[1375px]:invisible max-[1375px]:opacity-0" : ""}`}
     >
       <span
         aria-hidden="true"
@@ -71,7 +74,7 @@ export function CadastroFab() {
         /* invisível, sai também do Tab e do leitor de tela, como o do WhatsApp */
         tabIndex={visivel ? undefined : -1}
         aria-hidden={visivel ? undefined : true}
-        onClick={() => localStorage.setItem(CHAVE, "1")}
+        onClick={() => guardar(CHAVE, "1")}
         className="glass flex h-14 w-14 items-center justify-center rounded-full shadow-[0_6px_18px_-8px_rgba(0,0,0,0.45)]"
       >
         <svg

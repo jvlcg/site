@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
+import { guardar, lerGuardado } from "@/lib/guardado";
 import { Soundscape, type Efeito } from "@/lib/soundscape";
 import { PADROES, vibrar } from "@/lib/vibrar";
 
@@ -52,7 +53,7 @@ export function SoundProvider({ children }: { children: React.ReactNode }) {
   const motor = useCallback(() => (som.current ??= new Soundscape()), []);
 
   useEffect(() => {
-    if (localStorage.getItem(CHAVE) === "0") setAtivo(false);
+    if (lerGuardado(CHAVE) === "0") setAtivo(false);
   }, []);
 
   /**
@@ -94,7 +95,7 @@ export function SoundProvider({ children }: { children: React.ReactNode }) {
   const alternar = useCallback(() => {
     setAtivo((v) => {
       const novo = !v;
-      localStorage.setItem(CHAVE, novo ? "1" : "0");
+      guardar(CHAVE, novo ? "1" : "0");
       motor().efeito(novo ? "ligar" : "desligar");
       return novo;
     });

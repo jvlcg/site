@@ -46,8 +46,16 @@ type Config = {
   bancoResponde: boolean;
   variavelEncontrada: string | null;
   sessaoDeAluno: boolean;
+  avisosPorEmail: boolean;
   versao: string;
 };
+
+const ABAS = [
+  ["cadastros", "Cadastros"],
+  ["cursos", "Cursos"],
+  ["pontos", "Pontos"],
+  ["comentarios", "Comentários"],
+] as const;
 
 export function PainelRestrito() {
   const [dentro, setDentro] = useState(false);
@@ -97,7 +105,9 @@ export function PainelRestrito() {
         return;
       }
       setSenha("");
-      await carregar();
+      if (!(await carregar())) setErro("A senha está certa, mas a lista não abriu. Recarregue a página.");
+    } catch {
+      setErro("Sem conexão com o site. Tente de novo.");
     } finally {
       setOcupado(false);
     }
@@ -160,8 +170,8 @@ export function PainelRestrito() {
 
   if (!dentro) {
     return (
-      <form onSubmit={entrar} className="glass max-w-md rounded-3xl p-7">
-        <label htmlFor="senha" className="font-mono-tech mb-2 block text-[0.88rem] text-faint">
+      <form onSubmit={entrar} className="max-w-md">
+        <label htmlFor="senha" className="mb-2 block font-medium">
           Senha
         </label>
         <input
@@ -170,13 +180,13 @@ export function PainelRestrito() {
           autoComplete="current-password"
           value={senha}
           onChange={(e) => setSenha(e.target.value)}
-          className="glass w-full rounded-2xl px-4 py-3.5 outline-none ring-1 ring-[color-mix(in_srgb,var(--fg)_14%,transparent)] transition-all focus:ring-2 focus:ring-[var(--accent)]"
+          className="campo"
         />
-        {erro && <p className="mt-3 text-[0.85rem] text-red-400">{erro}</p>}
-        <button type="submit" disabled={ocupado || !senha} className="btn-primary mt-6 w-full justify-center">
+        {erro && <p role="alert" className="texto-erro mt-3">{erro}</p>}
+        <button type="submit" disabled={ocupado || !senha} className="btn-primary mt-6">
           {ocupado ? "Verificando…" : "Entrar"}
         </button>
-        <p className="mt-5 text-[0.78rem] leading-relaxed text-faint">
+        <p className="mt-5 text-[0.9rem] leading-relaxed text-faint">
           Cinco tentativas por hora. Os cadastros ficam cifrados no banco: sem a chave, nem o
           provedor de hospedagem consegue lê-los.
         </p>
@@ -193,41 +203,37 @@ export function PainelRestrito() {
       )
     : fichas;
 
-  const classeAba = (qual: typeof aba) =>
-    `font-mono-tech rounded-full px-4 py-2 text-[0.88rem] transition-colors ${
-      aba === qual
-        ? "bg-[var(--accent)] text-[var(--bg)]"
-        : "text-faint hover:text-[var(--fg)]"
-    }`;
-
   return (
     <>
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <div className="glass flex gap-1 rounded-full p-1">
-          <button type="button" onClick={() => setAba("cadastros")} className={classeAba("cadastros")}>
-            Cadastros
-          </button>
-          <button type="button" onClick={() => setAba("cursos")} className={classeAba("cursos")}>
-            Cursos
-          </button>
-          <button type="button" onClick={() => setAba("pontos")} className={classeAba("pontos")}>
-            Pontos
-          </button>
-          {/*
-            A moderação fica aqui, atrás da mesma senha, e não numa página com
-            senha própria: mais um segredo para guardar é mais um segredo para
-            perder, e quem entra aqui já alcança dados mais sensíveis que um
-            comentário.
-          */}
-          <button
-            type="button"
-            onClick={() => setAba("comentarios")}
-            className={classeAba("comentarios")}
-          >
-            Comentários
-          </button>
+      <div className="mb-8 flex flex-wrap items-center justify-between gap-x-6 border-b hairline">
+        {/*
+          A moderação fica aqui, atrás da mesma senha, e não numa página com
+          senha própria: mais um segredo para guardar é mais um segredo para
+          perder, e quem entra aqui já alcança dados mais sensíveis que um
+          comentário.
+        */}
+        <div role="group" aria-label="Seções" className="flex flex-wrap gap-x-6">
+          {ABAS.map(([id, nome]) => (
+            <button
+              key={id}
+              type="button"
+              aria-pressed={aba === id}
+              onClick={() => setAba(id)}
+              className={`-mb-px min-h-11 border-b-2 font-medium transition-colors ${
+                aba === id
+                  ? "border-[var(--accent)] text-[var(--accent)]"
+                  : "border-transparent text-muted hover:text-[var(--fg)]"
+              }`}
+            >
+              {nome}
+            </button>
+          ))}
         </div>
-        <button type="button" onClick={sair} className="btn-ghost btn-menor">
+        <button
+          type="button"
+          onClick={sair}
+          className="min-h-11 text-[var(--accent)] underline underline-offset-4"
+        >
           Sair
         </button>
       </div>
@@ -239,17 +245,17 @@ export function PainelRestrito() {
       {aba === "cursos" && (
         <>
           {config && !config.sessaoDeAluno && (
-            <div className="mb-5 rounded-2xl border border-amber-500/40 bg-amber-500/5 p-5">
-              <p className="font-display font-semibold text-amber-400">
+            <div className="mb-5 rounded-xl border hairline p-5">
+              <p className="font-display text-lg font-medium texto-erro">
                 Ninguém consegue entrar como aluno
               </p>
-              <p className="mt-1.5 text-[0.86rem] leading-relaxed text-muted">
+              <p className="mt-1.5 text-[0.9rem] leading-relaxed text-muted">
                 Falta a variável <strong>SESSAO_CHAVE</strong> na Vercel. Sem ela
                 o servidor não consegue assinar o cookie de sessão: o botão de
                 entrar aceita o clique e não acontece nada — a pessoa não vê
                 erro, só não entra.
               </p>
-              <p className="mt-3 text-[0.82rem] leading-relaxed text-faint">
+              <p className="mt-3 text-[0.9rem] leading-relaxed text-faint">
                 Gere 64 caracteres no console do navegador (F12), crie a
                 variável em <strong>Settings → Environment Variables</strong>{" "}
                 marcando só <em>Production</em>, e faça um{" "}
@@ -269,7 +275,7 @@ export function PainelRestrito() {
           placeholder="Buscar por nome, telefone, cidade…"
           value={busca}
           onChange={(e) => setBusca(e.target.value)}
-          className="glass min-w-0 flex-1 rounded-full px-4 py-2.5 text-[0.9rem] outline-none ring-1 ring-[color-mix(in_srgb,var(--fg)_14%,transparent)] focus:ring-2 focus:ring-[var(--accent)]"
+          className="campo flex-1"
         />
         <button type="button" onClick={exportar} disabled={fichas.length === 0} className="btn-ghost btn-menor">
           Baixar CSV
@@ -277,41 +283,41 @@ export function PainelRestrito() {
       </div>
 
       {config && !(config.chaveDeCriptografia && config.bancoResponde) && (
-        <div className="mt-5 rounded-2xl border border-amber-500/40 bg-amber-500/5 p-5">
-          <p className="font-display font-semibold text-amber-400">
+        <div className="mt-5 rounded-xl border hairline p-5">
+          <p className="font-display text-lg font-medium texto-erro">
             O formulário de cadastro está fora do ar
           </p>
-          <p className="mt-1.5 text-[0.86rem] leading-relaxed text-muted">
+          <p className="mt-1.5 text-[0.9rem] leading-relaxed text-muted">
             Quem entrar na página de cadastro consegue preencher, mas o envio é recusado. Falta:
           </p>
-          <ul className="mt-3 space-y-1.5 text-[0.86rem]">
+          <ul className="mt-3 space-y-1.5 text-[0.9rem]">
             {!config.chaveDeCriptografia && (
               <li>
-                ❌ <strong>CADASTRO_CHAVE</strong> — criar na Vercel, em Environment Variables,
+                <strong>CADASTRO_CHAVE</strong> — criar na Vercel, em Environment Variables,
                 marcando <em>Production</em>.
               </li>
             )}
             {!config.bancoConfigurado && (
               <li>
-                ❌ <strong>Banco de dados</strong> — instalar o Redis em Storage e conectar ao
+                <strong>Banco de dados</strong> — instalar o Redis em Storage e conectar ao
                 projeto, com <em>Production</em> marcado.
               </li>
             )}
             {config.bancoConfigurado && !config.bancoResponde && (
               <li>
-                ⚠️ <strong>O banco está configurado mas não respondeu</strong> — o token pode
+                <strong>O banco está configurado mas não respondeu</strong> — o token pode
                 estar errado ou o banco, pausado.
               </li>
             )}
           </ul>
-          <p className="mt-3 text-[0.8rem] leading-relaxed text-faint">
+          <p className="mt-3 text-[0.9rem] leading-relaxed text-faint">
             Depois de criar, é preciso um <strong>Redeploy</strong>: variáveis novas só valem em
             um deploy novo.
           </p>
         </div>
       )}
 
-      <p className="font-mono-tech mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[0.88rem] text-faint">
+      <p className="font-mono-tech mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[0.9rem] text-faint">
         <span>
           {filtradas.length} de {fichas.length} cadastro(s)
         </span>
@@ -319,7 +325,7 @@ export function PainelRestrito() {
           <span title={`variável do banco: ${config.variavelEncontrada ?? "nenhuma"}`}>
             · chave {config.chaveDeCriptografia ? "ok" : "ausente"} · banco{" "}
             {config.bancoResponde ? "ok" : config.bancoConfigurado ? "sem resposta" : "ausente"} ·
-            versão {config.versao}
+            avisos por e-mail {config.avisosPorEmail ? "ok" : "desligados"} · versão {config.versao}
           </span>
         )}
       </p>
@@ -329,24 +335,24 @@ export function PainelRestrito() {
       ) : (
         <div className="mt-5 space-y-3">
           {filtradas.map((f) => (
-            <div key={f.id} className="glass rounded-2xl p-5">
+            <div key={f.id} className="glass rounded-xl p-5">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                  <p className="font-display font-semibold">{f.nome}</p>
-                  <p className="mt-0.5 text-[0.78rem] text-faint">
+                  <p className="font-display text-lg font-medium">{f.nome}</p>
+                  <p className="mt-0.5 text-[0.9rem] text-faint">
                     {dataBonita(f.criadoEm)} · {f.origem}
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => apagar(f)}
-                  className="text-[0.8rem] text-faint underline underline-offset-2 transition-colors hover:text-red-400"
+                  className="text-[0.9rem] text-faint underline underline-offset-2 transition-colors hover:text-[var(--erro)]"
                 >
                   Apagar
                 </button>
               </div>
 
-              <dl className="mt-4 grid gap-x-6 gap-y-2 text-[0.88rem] sm:grid-cols-2">
+              <dl className="mt-4 grid gap-x-6 gap-y-2 text-[0.9rem] sm:grid-cols-2">
                 {[
                   ["Telefone", telefoneBonito(f.telefone), `https://wa.me/55${f.telefone}`],
                   [
@@ -377,7 +383,7 @@ export function PainelRestrito() {
               </dl>
 
               {f.observacao && (
-                <p className="mt-3 rounded-xl border hairline p-3 text-[0.86rem] leading-relaxed text-muted">
+                <p className="mt-3 rounded-xl border hairline p-3 text-[0.9rem] leading-relaxed text-muted">
                   {f.observacao}
                 </p>
               )}

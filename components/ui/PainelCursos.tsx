@@ -92,11 +92,15 @@ export function PainelCursos() {
 
   async function cancelar(m: Matricula) {
     if (!confirm(`Tirar o acesso de ${m.email} ao curso "${m.curso}"?`)) return;
-    await fetch("/api/matriculas", {
+    const r = await fetch("/api/matriculas", {
       method: "DELETE",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ email: m.email, curso: m.curso }),
-    });
+    }).catch(() => null);
+    if (!r?.ok) {
+      alert("Não foi possível tirar o acesso agora. Tente de novo.");
+      return;
+    }
     setMatriculas((l) => l.filter((x) => !(x.email === m.email && x.curso === m.curso)));
   }
 
@@ -106,18 +110,15 @@ export function PainelCursos() {
       )
     : matriculas;
 
-  const campo =
-    "glass w-full rounded-2xl px-4 py-3 text-[0.92rem] outline-none ring-1 ring-[color-mix(in_srgb,var(--fg)_14%,transparent)] transition-all focus:ring-2 focus:ring-[var(--accent)]";
-
   if (CURSOS_COM_MATRICULA.length === 0) {
     return (
-      <div className="glass rounded-2xl p-6">
-        <p className="font-display font-semibold">Nenhum curso com matrícula ainda</p>
-        <p className="mt-2 text-[0.88rem] leading-relaxed text-muted">
+      <div className="glass rounded-xl p-6">
+        <p className="font-display text-lg font-medium">Nenhum curso com matrícula ainda</p>
+        <p className="mt-2 text-[0.9rem] leading-relaxed text-muted">
           Cursos abertos não têm matrícula — qualquer pessoa assiste. Este painel
           passa a valer quando existir um curso <strong>pago</strong> ou{" "}
           <strong>gratuito com conta</strong> em{" "}
-          <code className="font-mono-tech text-[0.84rem]">content/cursos.ts</code>.
+          <code className="font-mono-tech text-[0.9rem]">content/cursos.ts</code>.
         </p>
       </div>
     );
@@ -125,9 +126,9 @@ export function PainelCursos() {
 
   return (
     <>
-      <form onSubmit={liberar} className="glass rounded-2xl p-5 sm:p-6">
-        <p className="font-display font-semibold">Liberar acesso</p>
-        <p className="mt-1.5 text-[0.84rem] leading-relaxed text-muted">
+      <form onSubmit={liberar} className="glass rounded-xl p-5 sm:p-6">
+        <p className="font-display text-lg font-medium">Liberar acesso</p>
+        <p className="mt-1.5 text-[0.9rem] leading-relaxed text-muted">
           Use o <strong>mesmo e-mail</strong> que a pessoa vai usar para entrar
           com o Google. E-mail diferente é a causa de quase todo “paguei e não
           consigo assistir”.
@@ -139,16 +140,16 @@ export function PainelCursos() {
             placeholder="e-mail da pessoa"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className={campo}
+            className="campo"
           />
           <input
             type="text"
             placeholder="nome (opcional)"
             value={nome}
             onChange={(e) => setNome(e.target.value)}
-            className={campo}
+            className="campo"
           />
-          <select value={curso} onChange={(e) => setCurso(e.target.value)} className={`${campo} sm:col-span-2`}>
+          <select value={curso} onChange={(e) => setCurso(e.target.value)} className="campo sm:col-span-2">
             {CURSOS_COM_MATRICULA.map((c) => (
               <option key={c.slug} value={c.slug}>
                 {c.titulo} {c.acesso === "pago" ? "(pago)" : "(gratuito com conta)"}
@@ -156,7 +157,7 @@ export function PainelCursos() {
             ))}
           </select>
         </div>
-        {aviso && <p className="mt-3 text-[0.84rem] text-[var(--accent)]">{aviso}</p>}
+        {aviso && <p className="mt-3 text-[0.9rem] text-[var(--accent)]">{aviso}</p>}
         <button type="submit" disabled={salvando || !email} className="btn-primary btn-menor mt-4">
           {salvando ? "Liberando…" : "Liberar acesso"}
         </button>
@@ -168,34 +169,34 @@ export function PainelCursos() {
           placeholder="Buscar por e-mail, nome ou curso…"
           value={busca}
           onChange={(e) => setBusca(e.target.value)}
-          className="glass min-w-0 flex-1 rounded-full px-4 py-2.5 text-[0.9rem] outline-none ring-1 ring-[color-mix(in_srgb,var(--fg)_14%,transparent)] focus:ring-2 focus:ring-[var(--accent)]"
+          className="campo flex-1"
         />
         <button type="button" onClick={carregar} className="btn-ghost btn-menor">
           Atualizar
         </button>
       </div>
 
-      {erro && <p className="mt-4 text-[0.85rem] text-red-400">{erro}</p>}
+      {erro && <p className="mt-4 text-[0.9rem] texto-erro">{erro}</p>}
 
-      <p className="font-mono-tech mt-4 text-[0.88rem] text-faint">
+      <p className="font-mono-tech mt-4 text-[0.9rem] text-faint">
         {carregando ? "carregando…" : `${filtradas.length} de ${matriculas.length} matrícula(s)`}
       </p>
 
       <div className="mt-4 space-y-3">
         {filtradas.map((m) => (
-          <div key={`${m.email}:${m.curso}`} className="glass rounded-2xl p-5">
+          <div key={`${m.email}:${m.curso}`} className="glass rounded-xl p-5">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div className="min-w-0">
-                <p className="font-display font-semibold">{m.nome || m.email}</p>
-                <p className="mt-0.5 break-all text-[0.84rem] text-muted">{m.email}</p>
-                <p className="mt-1 text-[0.76rem] text-faint">
+                <p className="font-display text-lg font-medium">{m.nome || m.email}</p>
+                <p className="mt-0.5 break-all text-[0.9rem] text-muted">{m.email}</p>
+                <p className="mt-1 text-[0.9rem] text-faint">
                   {m.curso} · {dataBonita(m.criadoEm)} · {ORIGEM[m.origem] ?? m.origem}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => cancelar(m)}
-                className="text-[0.8rem] text-faint underline underline-offset-2 transition-colors hover:text-red-400"
+                className="text-[0.9rem] text-faint underline underline-offset-2 transition-colors hover:text-[var(--erro)]"
               >
                 Tirar acesso
               </button>

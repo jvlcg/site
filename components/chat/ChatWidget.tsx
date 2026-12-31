@@ -4,9 +4,11 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Estetoscopio } from "@/components/ui/Estetoscopio";
 import { site, whatsappLink } from "@/lib/site-config";
+import { useDescendo } from "@/components/layout/useDescendo";
 import { desligarAtras } from "@/lib/atras-do-painel";
 import { FAQ_CHAT, CATEGORIAS, pedacos, recuoDaLinha, type FaqEntry } from "@/lib/chat-faq";
 import { recortar, type Mensagem as Msg } from "@/lib/chat-limites";
+import { guardar, lerGuardado } from "@/lib/guardado";
 
 /**
  * O assistente tem nome e cara: é o Estetô, o mesmo que convida ao cadastro.
@@ -60,7 +62,7 @@ export function ChatWidget() {
   const [unread, setUnread] = useState(false);
   const [cat, setCat] = useState<(typeof CATEGORIAS)[number]>("Agendamento");
   const [showFaq, setShowFaq] = useState(true);
-  const [descendo, setDescendo] = useState(false);
+  const descendo = useDescendo();
   /** A resposta escrita é anunciada; a pronta recebe o foco, e seria lida duas vezes. */
   const [anunciar, setAnunciar] = useState(true);
   /** Para onde o foco vai quando o botão que a pessoa apertou some. */
@@ -75,27 +77,9 @@ export function ChatWidget() {
 
   // convite discreto após alguns segundos (uma vez por sessão)
   useEffect(() => {
-    if (sessionStorage.getItem("chat-visto")) return;
+    if (lerGuardado("chat-visto", "visita")) return;
     const t = setTimeout(() => setUnread(true), 12_000);
     return () => clearTimeout(t);
-  }, []);
-
-  /*
-    No celular o botão recolhe enquanto a pessoa desce lendo, para não cobrir o
-    fim das linhas, e volta quando ela sobe ou chega ao fim da página. O do
-    WhatsApp fica: é por ele que se marca consulta.
-  */
-  useEffect(() => {
-    let anterior = window.scrollY;
-    const aoRolar = () => {
-      const y = window.scrollY;
-      if (Math.abs(y - anterior) < 8) return;
-      const noFim = y + window.innerHeight > document.documentElement.scrollHeight - 200;
-      setDescendo(y > anterior && y > 420 && !noFim);
-      anterior = y;
-    };
-    window.addEventListener("scroll", aoRolar, { passive: true });
-    return () => window.removeEventListener("scroll", aoRolar);
   }, []);
 
   /*
@@ -124,7 +108,7 @@ export function ChatWidget() {
 
   useEffect(() => {
     if (!open) return;
-    sessionStorage.setItem("chat-visto", "1");
+    guardar("chat-visto", "1", "visita");
     setUnread(false);
     // tira os outros botões e balões da frente, ver globals.css
     document.documentElement.dataset.chat = "aberto";
@@ -229,7 +213,7 @@ export function ChatWidget() {
         data-assistente=""
         className={`fixed bottom-[6.25rem] right-6 z-[70] h-14 w-14 items-center justify-center rounded-full border hairline bg-[var(--bg-elevated)] shadow-[0_6px_18px_-8px_rgba(0,0,0,0.45)] transition-[opacity,visibility] duration-200 ${
           open ? "hidden" : "flex"
-        } ${descendo ? "max-sm:invisible max-sm:opacity-0" : ""}`}
+        } ${descendo ? "max-[1375px]:invisible max-[1375px]:opacity-0" : ""}`}
       >
         <span aria-hidden="true" className="translate-y-[1px]">
           <Estetoscopio tamanho={34} recorte="cabeca" humor="feliz" />

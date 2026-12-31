@@ -115,6 +115,9 @@ export function buscar(itens: ItemBusca[], consulta: string): ItemBusca[] {
       if (noCorpo) pontos += 1;
     }
 
+    // quem escreve o nome de uma página quer a página
+    if (titulo === termos.join(" ")) pontos += 6;
+
     if (serve) pontuados.push({ item, pontos });
   }
 

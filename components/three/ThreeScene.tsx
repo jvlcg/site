@@ -7,6 +7,7 @@ const ParticlesCanvas = dynamic(() => import("./ParticlesCanvas"), { ssr: false 
 const NetworkCanvas = dynamic(() => import("./NetworkCanvas"), { ssr: false });
 const WaveCanvas = dynamic(() => import("./WaveCanvas"), { ssr: false });
 const NeuralCanvas = dynamic(() => import("./NeuralCanvas"), { ssr: false });
+const GyroPrompt = dynamic(() => import("./GyroPrompt").then((m) => m.GyroPrompt), { ssr: false });
 
 type SceneKind = "particles" | "network" | "wave" | "neural";
 
@@ -199,11 +200,14 @@ export function ThreeScene({ kind, className = "" }: { kind: SceneKind; classNam
   }, []);
 
   return (
-    <div ref={ref} className={className} aria-hidden="true">
-      {ready && kind === "particles" && <ParticlesCanvas />}
-      {ready && kind === "network" && <NetworkCanvas />}
-      {ready && kind === "wave" && <WaveCanvas />}
-      {ready && kind === "neural" && <NeuralCanvas />}
-    </div>
+    <>
+      <div ref={ref} className={className} aria-hidden="true">
+        {ready && kind === "particles" && <ParticlesCanvas />}
+        {ready && kind === "network" && <NetworkCanvas />}
+        {ready && kind === "wave" && <WaveCanvas />}
+        {ready && kind === "neural" && <NeuralCanvas />}
+      </div>
+      {ready && <GyroPrompt />}
+    </>
   );
 }

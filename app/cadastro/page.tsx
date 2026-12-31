@@ -4,6 +4,7 @@ import { SecaoDupla } from "@/components/ui/SecaoDupla";
 import { ListaDeFios } from "@/components/ui/ListaDeFios";
 import { FormularioCadastro } from "@/components/ui/FormularioCadastro";
 import { Estetoscopio } from "@/components/ui/Estetoscopio";
+import { avisosConfigurados } from "@/lib/avisos-email";
 import { JsonLd, breadcrumbSchema } from "@/lib/schema";
 
 export const metadata: Metadata = {
@@ -19,18 +20,25 @@ export const metadata: Metadata = {
   é quem te atende": o formulário não abre conversa nenhuma, ninguém é avisado
   quando ele chega, e quem responde é a secretaria.
 */
-const PARA_QUE_SERVE = [
+const PARA_QUE_SERVE = (avisos: boolean) => [
   {
     title: "Dados conferidos",
     text: "Nome, contato e CPF ficam prontos para o prontuário e para o recibo. Na consulta, não é preciso repetir.",
   },
-  {
-    title: "Avisos do consultório",
-    text: "Se você marcar a opção no formulário, recebe por e-mail os artigos novos e as mudanças de horário, os períodos de ausência e a abertura de agenda.",
-  },
+  ...(avisos
+    ? [
+        {
+          title: "Avisos do consultório",
+          text: "Se você marcar a opção no formulário, recebe por e-mail os artigos novos e as mudanças de horário, os períodos de ausência e a abertura de agenda.",
+        },
+      ]
+    : []),
 ];
 
 export default function CadastroPage() {
+  /* Sem a chave da lista, ninguém é inscrito: a página não oferece os avisos. */
+  const avisos = avisosConfigurados();
+
   return (
     <>
       <PageHero
@@ -78,12 +86,12 @@ export default function CadastroPage() {
         </div>
 
         <div className="min-w-0">
-          <FormularioCadastro />
+          <FormularioCadastro avisos={avisos} />
         </div>
       </section>
 
       <SecaoDupla titulo="Para que serve o cadastro">
-        <ListaDeFios colunas={2} itens={PARA_QUE_SERVE} />
+        <ListaDeFios colunas={avisos ? 2 : 1} itens={PARA_QUE_SERVE(avisos)} />
       </SecaoDupla>
 
       <JsonLd

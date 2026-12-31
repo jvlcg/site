@@ -85,7 +85,7 @@ export default function HomePage() {
   return (
     <>
       {/* ---------- HERO ---------- */}
-      <section className="relative flex min-h-[100svh] items-center overflow-hidden pt-28 pb-16">
+      <section className="relative flex min-h-[100svh] items-center overflow-hidden pt-28 pb-20 lg:pb-16">
         {/*
           Três camadas de fundo em velocidades diferentes, da mais distante à
           mais próxima: aurora, cena neural, véu. A paralaxe entre

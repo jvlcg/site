@@ -398,8 +398,8 @@ node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 `EMAIL_REMETENTE` (ex.: `avisos@drjosevictor.com`) e `NEXT_PUBLIC_SITE_URL`.
 
 Sem `RESEND_API_KEY`, o robô manda só pelo navegador e segue funcionando; sem
-`AVISOS_CHAVE`, a caixa do formulário não grava ninguém. Um canal nunca derruba
-o outro.
+`AVISOS_CHAVE`, o cadastro nem oferece receber os avisos (a página lê a variável
+na publicação, então ligar pede um Redeploy). Um canal nunca derruba o outro.
 
 ### Limitação do iPhone
 

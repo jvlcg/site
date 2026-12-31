@@ -87,7 +87,8 @@ function mascarar(campo: string, valor: string): string {
   return valor;
 }
 
-export function FormularioCadastro() {
+/** `avisos`: a lista de e-mails está ligada, e dá para oferecer a inscrição. */
+export function FormularioCadastro({ avisos }: { avisos: boolean }) {
   const [dados, setDados] = useState({ ...VAZIO });
   const [aceito, setAceito] = useState(false);
   const { resolvedTheme } = useTheme();
@@ -350,18 +351,20 @@ export function FormularioCadastro() {
       </label>
       {apoio("consentimento")}
 
-      <label className="mt-4 flex cursor-pointer items-start gap-3 leading-relaxed text-muted">
-        <input
-          type="checkbox"
-          checked={querAvisos}
-          onChange={(e) => setQuerAvisos(e.target.checked)}
-          className="mt-1 h-5 w-5 shrink-0 accent-[var(--accent)]"
-        />
-        <span>
-          Quero receber por e-mail os artigos novos e os comunicados do consultório. Todo e-mail
-          traz o link para sair da lista.
-        </span>
-      </label>
+      {avisos && (
+        <label className="mt-4 flex cursor-pointer items-start gap-3 leading-relaxed text-muted">
+          <input
+            type="checkbox"
+            checked={querAvisos}
+            onChange={(e) => setQuerAvisos(e.target.checked)}
+            className="mt-1 h-5 w-5 shrink-0 accent-[var(--accent)]"
+          />
+          <span>
+            Quero receber por e-mail os artigos novos e os comunicados do consultório. Todo e-mail
+            traz o link para sair da lista.
+          </span>
+        </label>
+      )}
 
       {falha && (
         <p role="alert" className="texto-erro mt-5">

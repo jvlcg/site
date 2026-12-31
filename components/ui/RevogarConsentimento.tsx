@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { guardar } from "@/lib/guardado";
 import { EVENTO, escolhaGuardada, type Escolha } from "./ConsentimentoCookies";
 
 /**
@@ -29,11 +30,7 @@ export function RevogarConsentimento() {
 
   const alternar = useCallback(() => {
     const nova: Escolha = escolha === "aceito" ? "recusado" : "aceito";
-    try {
-      localStorage.setItem("consentimento-medicao", nova);
-    } catch {
-      /* sem armazenamento, vale só nesta página */
-    }
+    guardar("consentimento-medicao", nova);
     window.dispatchEvent(new CustomEvent(EVENTO, { detail: nova }));
     /*
       Recarrega ao DESLIGAR, e só nesse caso.

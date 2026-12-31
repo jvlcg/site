@@ -73,9 +73,9 @@ export const ESTETO: Mascote = {
         { texto: "O horário continua sendo combinado com a secretaria, no WhatsApp." },
       ],
       [
-        { texto: "Posso avisar uma coisa?", humor: "aceno" },
-        { texto: "No cadastro existe uma opção para receber por e-mail os artigos novos e os comunicados do consultório." },
-        { texto: "Você marca se quiser, e sai da lista quando quiser." },
+        { texto: "Posso dar uma dica?", humor: "aceno" },
+        { texto: "Dá para fazer o cadastro em casa, com os documentos por perto." },
+        { texto: "No dia da consulta, você não precisa repetir nada disso." },
       ],
       [
         { texto: "Ei! Gostou do que leu?", humor: "aceno" },
