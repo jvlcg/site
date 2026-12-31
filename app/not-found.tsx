@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { ListaDeFios } from "@/components/ui/ListaDeFios";
+import { PageHero } from "@/components/ui/PageHero";
+import { SectionHeading } from "@/components/ui/SectionHeading";
 import { PAGINAS_FIXAS } from "@/content/paginas";
 
 /**
@@ -41,25 +43,30 @@ const ATALHOS = ["/contato", "/clinica-medica", "/blog", "/consultorio"]
 
 export default function NotFound() {
   return (
-    <section className="mx-auto max-w-7xl px-5 pt-32 sm:px-8 sm:pt-36">
-      <p className="eyebrow">Erro 404</p>
-      <h1 className="display-apple mt-4 text-[2.4rem] sm:text-5xl">Esta página não existe</h1>
-      <p className="mt-6 max-w-2xl text-lg leading-relaxed text-muted">
-        O endereço pode ter mudado de nome ou sido digitado com um caractere a
-        mais. O conteúdo do site continua todo no ar — abaixo estão as formas
-        de chegar até ele.
-      </p>
-      <div className="botoes mt-8">
-        <Link href="/busca" className="btn-primary">
-          Buscar por assunto
-        </Link>
-        <Link href="/mapa-do-site" className="btn-ghost">
-          Ver todas as páginas
-        </Link>
-      </div>
+    <>
+      <PageHero
+        compacto
+        title="Esta página não existe"
+        lede="O endereço pode ter mudado de nome ou ter sido digitado errado. Procure pelo assunto ou veja a lista de páginas."
+        breadcrumbs={[
+          { name: "Início", path: "/" },
+          { name: "Página não encontrada", path: "/404" },
+        ]}
+      >
+        <div className="botoes">
+          <Link href="/busca" className="btn-primary">
+            Buscar por assunto
+          </Link>
+          <Link href="/mapa-do-site" className="btn-ghost">
+            Ver todas as páginas
+          </Link>
+        </div>
+      </PageHero>
 
-      <h2 className="font-display mt-16 text-2xl font-medium">Ou vá direto para</h2>
-      <ListaDeFios itens={ATALHOS} colunas={4} className="mt-6" />
-    </section>
+      <section className="mx-auto max-w-7xl px-5 sm:px-8">
+        <SectionHeading title="Páginas principais" />
+        <ListaDeFios itens={ATALHOS} colunas={4} className="mt-10" />
+      </section>
+    </>
   );
 }

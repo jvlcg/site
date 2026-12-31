@@ -28,10 +28,11 @@ export default async function BuscaPage({ searchParams }: Props) {
   return (
     <>
       <PageHero
+        compacto
         fundo="foco"
         semente="busca"
         title="O que você procura?"
-        lede={`Artigos, aulas, poemas e páginas — ${itens.length} endereços, por assunto.`}
+        lede="Procure por assunto nos artigos, nas aulas e nas páginas do site."
         breadcrumbs={[
           { name: "Início", path: "/" },
           { name: "Busca", path: "/busca" },

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { CancelarAvisos } from "@/components/ui/CancelarAvisos";
+import { Trilha } from "@/components/ui/PageHero";
 
 export const metadata: Metadata = {
   title: "Cancelar avisos por e-mail",
@@ -21,7 +22,13 @@ export default async function CancelarAvisosPage({
   const { e = "", a = "" } = await searchParams;
 
   return (
-    <section className="mx-auto min-h-[60vh] max-w-7xl px-5 pt-36 sm:px-8">
+    <section className="mx-auto max-w-7xl px-5 pt-32 sm:px-8 sm:pt-36">
+      <Trilha
+        itens={[
+          { name: "Início", path: "/" },
+          { name: "Cancelar avisos", path: "/cancelar-avisos" },
+        ]}
+      />
       <CancelarAvisos email={e} assinatura={a} />
     </section>
   );
