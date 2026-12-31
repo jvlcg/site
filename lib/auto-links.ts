@@ -1,3 +1,5 @@
+import { temAplicativos } from "@/content/aplicativos";
+
 /**
  * Hiperlinks internos automáticos.
  *
@@ -126,14 +128,10 @@ export const DESTINOS: Destino[] = [
       "voluntariado",
     ],
   },
-  {
-    href: "/aplicativos",
-    termos: [
-      "aplicativos recomendados",
-      "catálogo de aplicativos",
-      "aplicativos",
-    ],
-  },
+  // Só quando houver aplicativo publicado: a página vazia não é destino.
+  ...(temAplicativos()
+    ? [{ href: "/aplicativos", termos: ["aplicativos recomendados", "catálogo de aplicativos", "aplicativos"] }]
+    : []),
   {
     href: "/blog",
     termos: [

@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { PageHero } from "@/components/ui/PageHero";
 import { ListaDeFios } from "@/components/ui/ListaDeFios";
-import { SecaoDupla } from "@/components/ui/SecaoDupla";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { PhotoGallery } from "@/components/ui/PhotoGallery";
+import { ComoChegar } from "@/components/ui/ComoChegar";
 import { CtaSection } from "@/components/ui/CtaSection";
 import { fotoDa, galeria, galleryImageUrls } from "@/lib/gallery";
 import { site, whatsappLink } from "@/lib/site-config";
@@ -43,7 +43,6 @@ const clinica = [
   },
 ];
 
-const mapEmbed = `https://www.google.com/maps?q=${site.geo.lat},${site.geo.lng}&z=17&output=embed`;
 
 const mensagem =
   "Olá! Vi as fotos do consultório no site e gostaria de agendar uma consulta presencial em Goiânia.";
@@ -84,38 +83,7 @@ export default function ConsultorioPage() {
         </div>
       </section>
 
-      <SecaoDupla
-        titulo="Localização"
-        apoio={
-          <>
-            <address className="mt-5 text-lg not-italic leading-relaxed text-muted">
-              {site.address.clinic}
-              <br />
-              {site.address.street}
-              <br />
-              {site.address.cityLine}
-            </address>
-            <div className="botoes mt-7">
-              <a
-                href={site.address.mapsUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn-ghost btn-menor"
-              >
-                Traçar rota
-              </a>
-            </div>
-          </>
-        }
-      >
-        <iframe
-          title={`Mapa da localização do consultório na ${site.address.clinic}, ${site.address.street}, ${site.address.city}`}
-          src={mapEmbed}
-          className="mapa h-[360px] w-full rounded-xl border hairline lg:h-[440px]"
-          loading="lazy"
-          referrerPolicy="no-referrer-when-downgrade"
-        />
-      </SecaoDupla>
+      <ComoChegar titulo="Localização" />
 
       <CtaSection
         title="Agende sua consulta em Goiânia"

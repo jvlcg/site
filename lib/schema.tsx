@@ -40,7 +40,7 @@ export function physicianSchema() {
     },
     email: site.email,
     telephone,
-    priceRange: "$$$",
+    /* Sem `priceRange`: preço de consulta não se anuncia, e "$$$" era isso. */
     /**
      * NÃO declaramos `medicalSpecialty`: anunciar especialidade exige Registro
      * de Qualificação de Especialista (RQE) no CFM. As áreas abaixo são temas
@@ -98,7 +98,6 @@ export function medicalClinicSchema() {
     },
     telephone,
     email: site.email,
-    priceRange: "$$$",
     currenciesAccepted: "BRL",
     address: postalAddress,
     geo: {

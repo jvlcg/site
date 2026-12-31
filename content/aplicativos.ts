@@ -29,7 +29,7 @@
  * - **Nada que substitua avaliação.** App que mede pressão, conta calorias ou
  *   sugere diagnóstico entra só com a ressalva escrita, no campo `alerta`.
  * - **Sem patrocínio disfarçado.** Se houver qualquer relação comercial com o
- *   aplicativo, o campo `vinculo` é obrigatório e aparece no cartão. Publicidade
+ *   aplicativo, o campo `vinculo` é obrigatório e aparece na página. Publicidade
  *   de terceiro sem identificação é infração de publicidade médica, e é também
  *   a coisa que mais rápido queima a confiança de quem lê.
  * - **`publico` diz para quem é.** Um app de prescrição não deve ser oferecido
@@ -46,11 +46,11 @@ export type Aplicativo = {
   colecao: Colecao;
   /** Uma ou duas frases sobre o que ele faz. Sem promessa de resultado. */
   resumo: string;
-  /** Para quem serve. Aparece como etiqueta no cartão. */
+  /** Para quem serve. Aparece ao lado do nome. */
   publico?: Publico;
   /** Categoria livre: "Agenda", "Cálculo", "Leitura", "Estudo". */
   categoria?: string;
-  /** Onde baixar ou usar. Sem link, o cartão aparece sem botão. */
+  /** Onde baixar ou usar. Sem link, o aplicativo aparece sem botão. */
   links?: { rotulo: string; url: string }[];
   /** Plataformas: "iPhone", "Android", "Navegador". */
   plataformas?: string[];
@@ -58,12 +58,12 @@ export type Aplicativo = {
   preco?: string;
   /**
    * Relação comercial com o aplicativo, se houver — patrocínio, afiliação,
-   * sociedade. Aparece em destaque no cartão. Ausente = nenhuma.
+   * sociedade. Aparece em destaque. Ausente = nenhuma.
    */
   vinculo?: string;
   /**
-   * Ressalva que precisa ser lida junto do aplicativo. Aparece dentro do
-   * cartão, e não em letra miúda no rodapé.
+   * Ressalva que precisa ser lida junto do aplicativo. Aparece ao lado dele, e
+   * não em letra miúda no rodapé.
    */
   alerta?: string;
   /** Enquanto `false`, não aparece em lugar nenhum. */
@@ -95,28 +95,22 @@ export const COLECOES: {
   id: Colecao;
   titulo: string;
   descricao: string;
-  vazio: string;
 }[] = [
   {
     id: "autoral",
     titulo: "Feitos por mim",
-    descricao:
-      "Aplicativos que eu mesmo desenvolvi. Cada um nasceu de um problema que encontrei na prática — minha ou de quem atendo.",
-    vazio: "Ainda estou finalizando o primeiro. Em breve aparece aqui.",
+    descricao: "Aplicativos que eu mesmo desenvolvi.",
   },
   {
     id: "recomendado",
     titulo: "Recomendados",
     descricao:
-      "Aplicativos de terceiros que uso ou indico, separados por quem se beneficia deles. Recomendação não é prescrição: nenhum substitui avaliação médica, e a escolha final é sempre sua.",
-    vazio: "A lista está sendo montada com calma — prefiro indicar o que uso.",
+      "Aplicativos de terceiros que uso ou indico, com a indicação de para quem servem.",
   },
   {
     id: "diversos",
     titulo: "Fora do tema",
-    descricao:
-      "Coisas que não têm nada a ver com medicina e que valem a pena mesmo assim. Leitura, música, produtividade, curiosidade.",
-    vazio: "Em breve.",
+    descricao: "Sem relação com medicina: leitura, música, produtividade.",
   },
 ];
 

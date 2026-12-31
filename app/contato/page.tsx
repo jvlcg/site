@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ComoChegar } from "@/components/ui/ComoChegar";
 import { PageHero } from "@/components/ui/PageHero";
 import { GoogleReviews } from "@/components/ui/GoogleReviews";
 import { SecaoDupla } from "@/components/ui/SecaoDupla";
@@ -49,7 +50,7 @@ export default function ContatoPage() {
               {/* a célula inteira é o link: alvo grande para o dedo */}
               <a
                 href={c.href}
-                {...(c.href.startsWith("http") && { target: "_blank", rel: "noopener noreferrer" })}
+                {...(!c.href.startsWith("mailto:") && { target: "_blank", rel: "noopener noreferrer" })}
                 className="group block pt-5 pb-7"
               >
                 <span className="block text-sm text-faint">{c.rotulo}</span>
@@ -62,41 +63,11 @@ export default function ContatoPage() {
         </ul>
       </section>
 
-      <SecaoDupla
-        titulo="Consultório"
-        apoio={
-          <>
-            <address className="mt-5 text-lg not-italic leading-relaxed text-muted">
-              {site.address.clinic}
-              <br />
-              {site.address.street}
-              <br />
-              {site.address.cityLine}
-            </address>
-            <div className="botoes mt-7">
-              <a
-                href={site.address.mapsUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn-ghost btn-menor"
-              >
-                Traçar rota
-              </a>
-              <Link href="/consultorio" className="btn-ghost btn-menor">
-                Ver fotos
-              </Link>
-            </div>
-          </>
-        }
-      >
-        <iframe
-          title={`Mapa da localização do consultório na ${site.address.clinic}, ${site.address.street}, ${site.address.city}`}
-          src={`https://www.google.com/maps?q=${site.geo.lat},${site.geo.lng}&z=17&output=embed`}
-          className="mapa h-[360px] w-full rounded-xl border hairline lg:h-[400px]"
-          loading="lazy"
-          referrerPolicy="no-referrer-when-downgrade"
-        />
-      </SecaoDupla>
+      <ComoChegar titulo="Consultório">
+        <Link href="/consultorio" className="btn-ghost btn-menor">
+          Ver fotos
+        </Link>
+      </ComoChegar>
 
       <SecaoDupla titulo="Telemedicina">
         <p className="max-w-[65ch] text-lg leading-relaxed text-muted">

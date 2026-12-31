@@ -17,16 +17,18 @@ export const metadata: Metadata = {
   description:
     "Aplicativos desenvolvidos pelo Dr. José Victor e indicações para médicos, pacientes e curiosos.",
   alternates: { canonical: "/aplicativos" },
+  /* Sem aplicativo publicado a página fica fora do Google, do mapa e do rodapé. */
+  ...(temAplicativos() ? {} : { robots: { index: false, follow: true } }),
 };
 
 /**
- * O cartão de um aplicativo.
+ * Um aplicativo da lista.
  *
  * A ordem dos elementos é deliberada: nome, para quem serve, o que faz, a
  * ressalva, e só então o botão de baixar. Quem chega ao botão já passou pelo
  * aviso — o contrário seria pôr a ressalva depois da decisão.
  */
-function Cartao({ app }: { app: Aplicativo }) {
+function Item({ app }: { app: Aplicativo }) {
   return (
     <li className="border-t hairline pt-5 pb-8">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
@@ -37,8 +39,8 @@ function Cartao({ app }: { app: Aplicativo }) {
       </div>
 
       {(app.categoria || app.preco || app.plataformas?.length) && (
-        <p className="font-mono-tech mt-2 text-[0.88rem] text-faint">
-          {[app.categoria, app.plataformas?.join(" · "), app.preco].filter(Boolean).join("  ·  ")}
+        <p className="mt-2 text-sm text-faint">
+          {[app.categoria, app.plataformas?.join(" e "), app.preco].filter(Boolean).join(" · ")}
         </p>
       )}
 
@@ -88,7 +90,8 @@ export default function AplicativosPage() {
         fundo="constelacao"
         semente="/aplicativos"
         title="Aplicativos"
-        lede="O que eu desenvolvi, o que eu indico e o que não tem nada a ver com medicina."
+        compacto
+        lede="O que eu desenvolvi, o que eu indico e o que não tem relação com medicina."
         breadcrumbs={[
           { name: "Início", path: "/" },
           { name: "Aplicativos", path: "/aplicativos" },
@@ -97,13 +100,9 @@ export default function AplicativosPage() {
 
       <section className="mx-auto max-w-7xl px-5 sm:px-8">
         {vazio && (
-          <div className="mb-10 max-w-3xl">
-            <h2 className="font-display text-2xl font-medium">O catálogo está sendo montado</h2>
-            <p className="mt-3 text-lg leading-relaxed text-muted">
-              Prefiro publicar poucos aplicativos que eu realmente use a encher a página de
-              indicações que não conheço a fundo.
-            </p>
-          </div>
+          <p className="mb-8 max-w-3xl text-lg leading-relaxed text-muted">
+            A lista ainda está sendo montada.
+          </p>
         )}
         {/*
           O aviso vem antes de qualquer lista.
@@ -114,27 +113,24 @@ export default function AplicativosPage() {
         */}
         <p className="max-w-3xl border-t hairline pt-6 leading-relaxed text-muted">
           Esta página é <strong className="text-[var(--fg)]">informativa</strong>. Nenhum
-          aplicativo aqui substitui consulta, exame ou orientação individual, e indicar não
-          é prescrever — o que serve para uma pessoa pode não servir para outra. Quando
-          houver qualquer relação comercial com um aplicativo, isso vem escrito junto
-          dele. Em emergência, procure atendimento imediato ou ligue 192 (SAMU).
+          aplicativo aqui substitui consulta, exame ou orientação individual, e o que serve para
+          uma pessoa pode não servir para outra. Quando houver relação comercial com um
+          aplicativo, isso vem escrito junto dele. Em emergência, procure atendimento imediato ou
+          ligue 192 (SAMU).
         </p>
       </section>
 
       {!vazio &&
         COLECOES.map((colecao) => {
           const apps = aplicativosDa(colecao.id);
+          if (apps.length === 0) return null;
           return (
-            <SecaoDupla key={colecao.id} titulo={colecao.titulo} lede={colecao.descricao} className="mt-20">
-              {apps.length === 0 ? (
-                <p className="border-t hairline pt-5 leading-relaxed text-faint">{colecao.vazio}</p>
-              ) : (
-                <ul>
-                  {apps.map((app) => (
-                    <Cartao key={app.slug} app={app} />
-                  ))}
-                </ul>
-              )}
+            <SecaoDupla key={colecao.id} titulo={colecao.titulo} lede={colecao.descricao}>
+              <ul>
+                {apps.map((app) => (
+                  <Item key={app.slug} app={app} />
+                ))}
+              </ul>
             </SecaoDupla>
           );
         })}
