@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { TITULO_DE_ITEM } from "@/components/ui/ListaDeFios";
 import { PageHero } from "@/components/ui/PageHero";
-import { Reveal } from "@/components/ui/Reveal";
 import { Capa } from "@/components/cursos/Capa";
 import type { Curso } from "@/content/cursos";
 import {
@@ -29,7 +29,7 @@ import { site } from "@/lib/site-config";
 export const metadata: Metadata = {
   title: "Cursos e aulas em vídeo",
   description:
-    "Aulas em vídeo sobre saúde, em linguagem sem jargão. Conteúdo gratuito e aberto a qualquer pessoa, além de cursos completos com acesso por matrícula.",
+    "Reflexões em vídeo sobre escolhas e sentido, e leituras dos poemas e do diário do Dr. José Victor. Aulas gratuitas, abertas a qualquer pessoa.",
   alternates: { canonical: "/cursos" },
 };
 
@@ -50,7 +50,7 @@ function condicao(curso: Curso) {
 }
 
 /**
- * A capa do cartão é a miniatura da primeira aula.
+ * A capa do curso é a miniatura da primeira aula.
  *
  * Curso não tem imagem própria no catálogo, e criar um campo para isso
  * obrigaria a produzir uma arte por curso antes de publicar qualquer um. A
@@ -67,10 +67,11 @@ export default function CursosPage() {
   return (
     <>
       <PageHero
+        compacto
         fundo="deriva"
         semente="/cursos"
         title="Cursos e aulas em vídeo"
-        lede="Conteúdo educativo em vídeo, em linguagem sem jargão. As aulas gratuitas são abertas a qualquer pessoa, sem cadastro."
+        lede="Reflexões em vídeo e leituras dos textos do Dr. José Victor, abertas a qualquer pessoa, sem cadastro."
         breadcrumbs={[
           { name: "Início", path: "/" },
           { name: "Cursos", path: "/cursos" },
@@ -84,25 +85,13 @@ export default function CursosPage() {
             no menu, e o primeiro curso entra sem nenhuma mudança de código.
             Dizer "ainda não" é mais honesto que sumir com a página.
           */
-          <Reveal>
-            <div className="max-w-2xl">
-              <h2 className="font-display text-2xl font-medium">
-                As primeiras aulas estão sendo gravadas
-              </h2>
-              <p className="mt-3 leading-relaxed text-muted">
-                Quem se cadastrar é avisado quando a primeira turma abrir — pelo
-                aparelho ou por e-mail, como preferir.
-              </p>
-              <Link href="/cadastro" className="btn-primary mt-7">
-                Quero ser avisado
-              </Link>
-            </div>
-          </Reveal>
+          <p className="max-w-2xl text-lg leading-relaxed text-muted">
+            As primeiras aulas ainda estão sendo gravadas.
+          </p>
         ) : (
           /*
             Um curso por linha, capa à esquerda. Em grade de três colunas, com
-            dois cursos sobrava um buraco à direita — e o selo "Gratuito" caía
-            em cima do título escrito na própria capa.
+            dois cursos sobrava um buraco à direita.
           */
           <ul className="border-b hairline">
             {cursos.map((c) => (
@@ -119,20 +108,20 @@ export default function CursosPage() {
                     />
                   </div>
                   <div>
-                    <h2 className="font-display text-2xl font-medium leading-snug group-hover:text-[var(--accent)]">
+                    <h2 className={`${TITULO_DE_ITEM} text-[var(--accent)] underline-offset-4 group-hover:underline`}>
                       {c.titulo}
                     </h2>
-                    <p className="mt-3 max-w-2xl leading-relaxed text-muted">{c.resumo}</p>
-                    <p className="mt-4 text-sm text-faint">
-                      <strong className="font-semibold text-[var(--accent)]">{condicao(c)}</strong>
-                      {` · ${totalDeAulas(c)} aula${totalDeAulas(c) === 1 ? "" : "s"}`}
-                      {c.cargaHoraria ? ` · ${c.cargaHoraria}` : ""}
+                    <p className="mt-2 max-w-2xl leading-relaxed text-muted">{c.resumo}</p>
+                    <p className="mt-3 text-sm text-faint">
+                      {condicao(c)}
+                      {`, ${totalDeAulas(c)} aula${totalDeAulas(c) === 1 ? "" : "s"}`}
+                      {c.cargaHoraria ? `, ${c.cargaHoraria}` : ""}
                       {/*
                         A duração do acesso aparece já aqui, antes de qualquer
                         clique. Vender acesso limitado sem dizer que é limitado
                         é problema de Código de Defesa do Consumidor.
                       */}
-                      {c.acesso === "pago" ? ` · ${textoDoAcesso(c).toLowerCase()}` : ""}
+                      {c.acesso === "pago" ? `, ${textoDoAcesso(c).toLowerCase()}` : ""}
                     </p>
                   </div>
                 </Link>
@@ -142,13 +131,11 @@ export default function CursosPage() {
         )}
 
         <p className="mt-10 max-w-3xl text-sm leading-relaxed text-faint">
-          As aulas são <strong className="text-[var(--fg)]">conteúdo educativo</strong> e
-          não substituem consulta médica. Nenhuma delas estabelece relação
-          médico-paciente, prescreve tratamento ou avalia caso individual. Em
-          emergência, procure atendimento imediato ou ligue 192 (SAMU).
-          Conteúdo de responsabilidade de {site.name}, {site.crm}.{" "}
+          Os vídeos não substituem consulta médica, não prescrevem tratamento e não avaliam caso
+          individual. Em emergência, procure atendimento imediato ou ligue 192 (SAMU). Conteúdo de
+          responsabilidade de {site.name}, {site.crm}. Leia os{" "}
           <Link href="/termos-dos-cursos" className="underline underline-offset-4">
-            Termos de uso dos cursos
+            termos de uso dos cursos
           </Link>
           .
         </p>

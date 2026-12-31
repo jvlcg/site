@@ -1,4 +1,5 @@
 import QRCode from "qrcode";
+import { SecaoDupla } from "@/components/ui/SecaoDupla";
 import { brCode } from "@/lib/pix";
 import { site } from "@/lib/site-config";
 import { CopiarPix } from "./CopiarPix";
@@ -42,37 +43,30 @@ export async function DoacaoPix({ referencia = "APOIOCONTEUDO" }: Props) {
   });
 
   return (
-    <section className="border-t hairline pt-8">
-      <h2 className="font-display text-2xl font-medium">
-        Se este material te ajudou
-      </h2>
-      <p className="mt-3 leading-relaxed text-muted">
-        A doação é voluntária e serve para produzir mais aulas abertas. Não dá
-        acesso a nada além do que já está aqui, não gera vínculo com o
-        consultório e não substitui consulta.
-      </p>
-
-      <div className="mt-6 flex flex-col items-start gap-6 sm:flex-row sm:items-center">
+    <SecaoDupla
+      titulo="Apoie as aulas abertas"
+      lede="A doação é voluntária e ajuda a produzir mais vídeos. Não dá acesso a nada além do que já está aqui e não gera vínculo com o consultório."
+    >
+      <div className="flex flex-col items-start gap-x-8 gap-y-6 sm:flex-row sm:items-center">
         {/*
           Fundo branco fixo, e não a cor do tema: leitor de QR precisa de
           contraste escuro sobre claro, e no modo escuro um QR invertido
           simplesmente não é lido por boa parte dos aplicativos de banco.
         */}
         <div
-          className="shrink-0 rounded-xl bg-white p-3"
+          className="shrink-0 rounded-xl border hairline bg-white p-3"
           aria-hidden="true"
-          dangerouslySetInnerHTML={{ __html: svg.replace("<svg", '<svg width="148" height="148"') }}
+          dangerouslySetInnerHTML={{ __html: svg.replace("<svg", '<svg width="160" height="160"') }}
         />
         <div className="min-w-0 flex-1">
-          <p className="text-sm text-faint">Chave PIX</p>
-          <p className="mt-1 break-all">{site.pixChave}</p>
-          <CopiarPix codigo={codigo} />
-          <p className="mt-3 text-sm leading-relaxed text-faint">
-            Aponte a câmera do aplicativo do seu banco para o código, ou use o
-            “copia e cola”. O valor é você quem escolhe.
+          <p className="leading-relaxed text-muted">
+            Aponte a câmera do aplicativo do banco para o código ou copie o código PIX. O valor é
+            você quem escolhe.
           </p>
+          <p className="mt-3 text-sm text-faint">Chave PIX: {site.pixChave}</p>
+          <CopiarPix codigo={codigo} />
         </div>
       </div>
-    </section>
+    </SecaoDupla>
   );
 }
