@@ -1,20 +1,17 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { Article } from "@/lib/articles";
-
-const data = (iso: string) =>
-  new Date(iso + "T12:00:00").toLocaleDateString("pt-BR", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  });
+import { dataPorExtenso } from "@/lib/datas";
 
 type Props = {
   artigo: Article;
   /** Largura real da foto na tela, para o navegador baixar o tamanho certo. */
   sizes: string;
   titulo?: "h2" | "h3";
-  /** `linha`: no celular, foto pequena ao lado do título. Para listas longas. */
+  /**
+   * `linha`: no celular, foto pequena ao lado do título. Para listas longas.
+   * `destaque`: ocupa as três colunas da grade do blog, a foto em duas delas.
+   */
   formato?: "cartao" | "linha" | "destaque";
 };
 
@@ -27,6 +24,9 @@ type Props = {
  *
  * Só o título é link, esticado por cima do cartão inteiro (`after:inset-0`):
  * o alvo do clique é grande e o nome do link continua curto.
+ *
+ * Os cartões da mesma fileira têm a mesma altura, com o assunto e a data
+ * encostados embaixo, tenha o título uma ou três linhas.
  */
 export function CartaoArtigo({ artigo, sizes, titulo: Titulo = "h2", formato = "cartao" }: Props) {
   const destaque = formato === "destaque";
@@ -36,10 +36,10 @@ export function CartaoArtigo({ artigo, sizes, titulo: Titulo = "h2", formato = "
     <article
       className={
         destaque
-          ? "group relative grid items-center gap-6 lg:grid-cols-[7fr_5fr] lg:gap-12"
+          ? "group relative grid gap-x-8 gap-y-5 lg:grid-cols-3"
           : linha
-            ? "group relative grid grid-cols-[7.5rem_1fr] items-start gap-4 sm:block"
-            : "group relative"
+            ? "group relative grid h-full grid-cols-[7.5rem_1fr] items-start gap-x-4 sm:flex sm:flex-col sm:items-stretch"
+            : "group relative flex h-full flex-col"
       }
     >
       <Image
@@ -49,14 +49,13 @@ export function CartaoArtigo({ artigo, sizes, titulo: Titulo = "h2", formato = "
         height={800}
         sizes={sizes}
         priority={destaque}
-        className="aspect-[3/2] w-full rounded-xl object-cover"
+        className={`aspect-[3/2] w-full rounded-xl object-cover ${destaque ? "lg:col-span-2" : ""}`}
       />
-      <div className={destaque ? "" : linha ? "sm:mt-4" : "mt-4"}>
-        <p className="text-sm font-semibold text-[var(--accent)]">{artigo.category}</p>
+      <div className={destaque ? "" : `flex flex-1 flex-col ${linha ? "sm:mt-4" : "mt-4"}`}>
         <Titulo
-          className={`font-display mt-1 font-medium leading-snug ${
+          className={`font-display font-medium leading-snug ${
             destaque
-              ? "text-2xl sm:text-3xl lg:text-[2.35rem] lg:leading-tight"
+              ? "text-2xl sm:text-3xl lg:text-[2rem] lg:leading-tight"
               : linha
                 ? "text-lg sm:text-[1.35rem]"
                 : "text-[1.35rem]"
@@ -71,16 +70,17 @@ export function CartaoArtigo({ artigo, sizes, titulo: Titulo = "h2", formato = "
         </Titulo>
         <p
           className={`leading-relaxed text-muted ${
-            destaque ? "mt-3 text-lg" : linha ? "mt-2 hidden text-base sm:block" : "mt-2"
+            destaque ? "mt-3 text-lg" : linha ? "mt-2 hidden sm:line-clamp-4" : "mt-2 line-clamp-4"
           }`}
         >
           {artigo.description}
         </p>
-        <p className={`text-sm text-faint ${linha ? "mt-1.5 sm:mt-3" : "mt-3"}`}>
-          <time dateTime={artigo.date} className={linha ? "hidden sm:inline" : ""}>
-            {data(artigo.date)} ·{" "}
-          </time>
-          {artigo.readingMinutes} min de leitura
+        <p className={`text-sm text-faint ${destaque ? "mt-4" : linha ? "mt-1.5 sm:mt-auto sm:pt-3" : "mt-auto pt-3"}`}>
+          {artigo.category}
+          <span className={linha ? "hidden sm:inline" : ""}>
+            {" · "}
+            <time dateTime={artigo.date}>{dataPorExtenso(artigo.date)}</time>
+          </span>
         </p>
       </div>
     </article>
