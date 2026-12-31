@@ -11,6 +11,9 @@
  *
  * `--foco` é o ponto que não pode sair do corte, em % da largura e da altura.
  *
+ * `--espelhar` desfaz a foto invertida. O Pixnio publica muitas assim: olhe um
+ * relógio, uma placa ou um rótulo antes de usar.
+ *
  * Trocar a capa grava um arquivo de nome novo e apaga o anterior. A Vercel
  * guarda a versão otimizada pelo endereço: com o mesmo nome, a foto antiga
  * continuaria no ar.
@@ -36,6 +39,7 @@ const { values: op, positionals } = parseArgs({
     banco: { type: "string" },
     url: { type: "string" },
     foco: { type: "string", default: "50,50" },
+    espelhar: { type: "boolean", default: false },
     propria: { type: "boolean", default: false },
   },
 });
@@ -53,7 +57,8 @@ const foco = op.foco.split(",").map(Number);
 if (foco.length !== 2 || foco.some((n) => !(n >= 0 && n <= 100))) sair("--foco: dois números de 0 a 100, como 50,30");
 
 /** `rotate()` sem ângulo desvira a foto de celular gravada de lado. */
-const { data, info } = await sharp(foto).rotate().toBuffer({ resolveWithObject: true });
+const emPe = await sharp(foto).rotate().toBuffer();
+const { data, info } = await sharp(emPe).flop(op.espelhar).toBuffer({ resolveWithObject: true });
 const deitada = info.width / info.height > 1.5;
 const largura = deitada ? Math.round(info.height * 1.5) : info.width;
 const altura = deitada ? info.height : Math.round(info.width / 1.5);
