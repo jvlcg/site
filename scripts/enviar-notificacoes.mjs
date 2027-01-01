@@ -61,7 +61,7 @@ function configurarVapid() {
     return false;
   }
   // o "assunto" identifica quem envia, exigido pelo padrão Web Push
-  const assunto = process.env.VAPID_SUBJECT ?? "https://drjosevictor.com";
+  const assunto = process.env.VAPID_SUBJECT || "https://drjosevictor.com";
   webpush.setVapidDetails(assunto, VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY);
   return true;
 }
@@ -99,7 +99,12 @@ async function lerArtigos() {
   return artigos.sort((a, b) => String(b.date).localeCompare(String(a.date)));
 }
 
-const SITE = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://drjosevictor.com").replace(/\/+$/, "");
+/*
+  `||`, e não `??`: no GitHub, um segredo que não foi criado chega como texto
+  vazio, e não como ausente. Com `??` o endereço ficava vazio, a espera pela
+  página nunca dava certo, e em 01/01/2027 o aviso não saiu.
+*/
+const SITE = (process.env.NEXT_PUBLIC_SITE_URL || "https://drjosevictor.com").replace(/\/+$/, "");
 
 /** Devolve `true` quando o endereço responde, ou `false` se o prazo acabar antes. */
 async function esperarNoAr(endereco, limite) {

@@ -25,8 +25,8 @@ const ENDERECO = "Clínica Fisiogyn, Rua 94, nº 408, Setor Sul, Goiânia, GO.";
 /** Vai em todo aviso: é divulgação do médico, e o CFM exige nome e CRM nela. */
 const QUEM = "Dr. José Victor Lisboa Cardoso Gomes, médico, CRM-GO 38508.";
 
-/** Remetente. Precisa ser de um domínio verificado no Resend. */
-const remetente = () => process.env.EMAIL_REMETENTE ?? "avisos@drjosevictor.com";
+/** Remetente. Precisa ser de um domínio verificado no Resend. No GitHub, sem o segredo, ele chega vazio. */
+const remetente = () => process.env.EMAIL_REMETENTE || "avisos@drjosevictor.com";
 
 export async function enviarEmail(e: Email): Promise<{ ok: boolean; erro?: string }> {
   const chave = process.env.RESEND_API_KEY;
