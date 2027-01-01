@@ -17,7 +17,7 @@ de CRM e CFM sobre a publicidade do tema. Ver `AGENTS.md`, item 4.
 
 - **Next.js 15** (App Router) + **TypeScript**, geração estática (SSG) de todas as rotas
 - **Tailwind CSS v4** com tokens de tema dual e `next-themes` (escuro por padrão; a escolha do visitante fica guardada)
-- **Three.js + React Three Fiber** para as cenas 3D (partículas fluidas, rede de nós,
+- **Three.js + React Three Fiber** para as cenas 3D (partículas fluidas, rede de conexões,
   onda) — shaders próprios, carregados sob demanda e desativados quando o usuário
   prefere movimento reduzido
 - **Lenis** (rolagem suave, só no computador)

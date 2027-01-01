@@ -12,12 +12,17 @@ import { useTilt, type TiltRef } from "./useTilt";
  * toque / giroscópio. Cenografia procedural (sem assets).
  */
 
-type Tier = { nodes: number; signals: number; dpr: [number, number] };
+/**
+ * `brilho` é a opacidade dos pontos. Abaixo de 1024 px o texto fica em cima da
+ * rede, e um ponto forte passando atrás do parágrafo baixava o contraste da
+ * letra para 3:1.
+ */
+type Tier = { nodes: number; signals: number; dpr: [number, number]; brilho: number };
 
 function tierFor(width: number): Tier {
-  if (width < 768) return { nodes: 60, signals: 26, dpr: [1, 1.3] };
-  if (width < 1024) return { nodes: 84, signals: 36, dpr: [1, 1.6] };
-  return { nodes: 112, signals: 52, dpr: [1, 1.8] };
+  if (width < 768) return { nodes: 60, signals: 26, dpr: [1, 1.3], brilho: 0.5 };
+  if (width < 1024) return { nodes: 84, signals: 36, dpr: [1, 1.6], brilho: 0.5 };
+  return { nodes: 112, signals: 52, dpr: [1, 1.8], brilho: 1 };
 }
 
 /** Um ponto redondo de borda macia. Sem textura, o `points` desenha quadrados. */
@@ -116,7 +121,7 @@ function Network({ dark, tilt, tier }: { dark: boolean; tilt: RefObject<TiltRef>
       signalGeo.attributes.position.needsUpdate = true;
     }
 
-    if (matRef.current) matRef.current.opacity = dark ? 0.34 : 0.5;
+    if (matRef.current) matRef.current.opacity = dark ? 0.28 : 0.5;
   });
 
   return (
@@ -125,7 +130,9 @@ function Network({ dark, tilt, tier }: { dark: boolean; tilt: RefObject<TiltRef>
         <bufferGeometry>
           <bufferAttribute attach="attributes-position" args={[edges, 3]} />
         </bufferGeometry>
-        <lineBasicMaterial ref={matRef} color={accent} transparent opacity={dark ? 0.34 : 0.5} />
+        {/* sem `depthWrite`, a linha não recorta um risco no ponto que passa sobre ela;
+            sem `toneMapped`, no escuro, ela mantém o verde em vez de acinzentar */}
+        <lineBasicMaterial ref={matRef} color={accent} transparent opacity={dark ? 0.28 : 0.5} depthWrite={false} toneMapped={!dark} />
       </lineSegments>
 
       {/*
@@ -142,28 +149,26 @@ function Network({ dark, tilt, tier }: { dark: boolean; tilt: RefObject<TiltRef>
             size={0.5}
             sizeAttenuation
             transparent
+            opacity={tier.brilho}
             depthWrite={false}
-            blending={THREE.AdditiveBlending}
             toneMapped={false}
           />
         </points>
       )}
 
-      <points geometry={signalGeo}>
+      {/*
+        Mistura comum, e não aditiva: somar luz estourava a cor onde dois pontos
+        se cruzam e, no tema claro, deixava o ponto invisível.
+      */}
+      <points geometry={signalGeo} renderOrder={1}>
         <pointsMaterial
           color={dark ? "#a5fbec" : "#0f766e"}
           map={sprite}
           size={0.16}
           sizeAttenuation
           transparent
+          opacity={tier.brilho}
           depthWrite={false}
-          /*
-            Mistura aditiva soma luz: no escuro isso acende o sinal, mas sobre
-            fundo claro somar luz ao branco dá branco — o pulso ficava
-            literalmente invisível. É o mesmo tratamento que ParticlesCanvas e
-            WaveCanvas já faziam.
-          */
-          blending={dark ? THREE.AdditiveBlending : THREE.NormalBlending}
           toneMapped={false}
         />
       </points>
@@ -177,8 +182,9 @@ export default function NeuralCanvas() {
   const tilt = useTilt();
   const wrap = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(true);
-  const tier =
-    typeof window !== "undefined" ? tierFor(window.innerWidth) : { nodes: 112, signals: 52, dpr: [1, 1.8] as [number, number] };
+  // fixado na chegada: recalculado a cada render, a rede era sorteada de novo ao
+  // trocar o tema ou ao voltar para o topo
+  const [tier] = useState(() => tierFor(typeof window === "undefined" ? 1280 : window.innerWidth));
 
   // pausa o loop quando fora do viewport ou aba oculta (economia de CPU/GPU/bateria)
   useEffect(() => {

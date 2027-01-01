@@ -358,7 +358,9 @@ export function EntrarComGoogle({ aoIdentificar, escuro, uso }: Props) {
       <p ref={escolha} tabIndex={-1} className="font-display text-xl font-medium outline-none">
         Escolha a conta
       </p>
-      <div ref={caixa} className="mt-3 min-h-[44px]" />
+      {/* `colorScheme` claro também no escuro: sem isso o navegador pinta um fundo
+          branco no quadro do Google, e ele aparece como moldura em volta do botão */}
+      <div ref={caixa} className="mt-3 min-h-[44px]" style={{ colorScheme: "light" }} />
       <p role="status" className="text-sm text-faint">
         {fase === "carregando" ? "Carregando…" : ""}
       </p>
