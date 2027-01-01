@@ -57,6 +57,21 @@ export default function NovidadesPage() {
       <section className="mx-auto max-w-7xl px-5 sm:px-8">
         {/* alvo onde o script da Soro injeta o conteúdo */}
         <div id="soro-blog" className="min-h-[24rem]" />
+        {/*
+          As cores do painel são variáveis, e aqui seguem as do site. Sem isto,
+          no tema escuro os títulos saem quase pretos sobre o fundo escuro.
+        */}
+        <style>{`
+          #soro-blog .soro-blog {
+            --soro-text: var(--fg);
+            --soro-text-secondary: var(--fg-muted);
+            --soro-text-muted: var(--fg-faint);
+            --soro-border: var(--line);
+            --soro-border-hover: var(--fg-faint);
+            --soro-hover-bg: var(--faixa);
+            --soro-link: var(--accent);
+          }
+        `}</style>
         <Script
           src={`https://app.trysoro.com/api/embed/${SORO_EMBED_ID}`}
           strategy="afterInteractive"
