@@ -80,7 +80,9 @@ Um médico explicando para alguém inteligente que não é da área.
 - Fatos concretos: valores, prazos, doses de exercício, o que levar à consulta.
 - Frases de tamanhos variados. Parágrafo curto quando a ideia é curta.
 - Subtítulo diz algo. "Quais números definem pré-diabetes", e não "Entendendo".
-- Tabela para comparar faixas; lista só quando os itens são mesmo uma lista.
+- Tabela para comparar faixas, com no máximo três colunas: no celular a quarta
+  fica fora da tela, e costuma ser a do "o que fazer". Lista só quando os itens
+  são mesmo uma lista.
 - Diga o que ainda não se sabe e o que não funciona.
 - Feche com um próximo passo prático, não com um resumo do que foi dito.
 

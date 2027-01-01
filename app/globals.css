@@ -881,9 +881,16 @@ html:is([data-galeria="visivel"], [data-topo="visivel"]) .mascotes {
 .prose-medical th, .prose-medical td {
   padding: 0.6rem 1.8rem 0.6rem 0;
   text-align: left;
+  /* Pelo topo: com uma célula de seis linhas ao lado de uma de duas, o padrão
+     (meio) deixa o rótulo boiando no centro da linha. */
+  vertical-align: top;
   border-bottom: 1px solid var(--line);
 }
-.prose-medical th { color: var(--fg); font-weight: 600; }
+.prose-medical th { color: var(--fg); font-weight: 600; vertical-align: bottom; }
+.prose-medical th:last-child, .prose-medical td:last-child { padding-right: 0; }
+@media (max-width: 640px) {
+  .prose-medical th, .prose-medical td { padding-right: 1rem; }
+}
 
 /*
   ---------- Pular para o conteúdo ----------

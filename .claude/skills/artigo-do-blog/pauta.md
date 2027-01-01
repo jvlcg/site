@@ -6,7 +6,7 @@ mudar a ordem, riscar ou acrescentar à vontade.
 - [x] Pré-diabetes: o que fazer depois do exame alterado
 - [x] Apneia do sono: sinais, exame e tratamento
 - [x] Enxaqueca: como reconhecer e quando prevenir as crises
-- [ ] Refluxo: quando é só azia e quando investigar
+- [x] Refluxo: quando é só azia e quando investigar
 - [ ] Vacinas do adulto: o que tomar em cada idade
 - [ ] Como medir a pressão em casa do jeito certo
 - [ ] Triglicerídeos altos: causas e o que muda no prato
