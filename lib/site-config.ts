@@ -6,8 +6,12 @@ export const site = {
    * `${site.url}/caminho`. Uma barra sobrando na variável de ambiente geraria
    * `https://dominio.com.br//caminho` no sitemap, no robots.txt e no llms.txt —
    * apontando o Google para URLs que não existem.
+   *
+   * `||`, e não `??`: uma variável criada sem valor chega como texto vazio, e o
+   * `??` só cobre a ausente. A exceção é o Analytics, mais abaixo, em que o
+   * vazio desliga a medição.
    */
-  url: (process.env.NEXT_PUBLIC_SITE_URL ?? "https://drjosevictor.com").replace(/\/+$/, ""),
+  url: (process.env.NEXT_PUBLIC_SITE_URL || "https://drjosevictor.com").replace(/\/+$/, ""),
   name: "Dr. José Victor Lisboa Cardoso Gomes",
   shortName: "Dr. José Victor",
   brand: "Dr.JV",
@@ -69,7 +73,7 @@ export const site = {
    * visitante, que o site não faz. Ver `lib/google-identidade.ts`.
    */
   googleClientId:
-    process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID ??
+    process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID ||
     "148201884967-0s8mrmv85h0cssrsum36d68mofp9asps.apps.googleusercontent.com",
   /**
    * WhatsApp em formato internacional (sem "+").
@@ -82,7 +86,7 @@ export const site = {
    * telefone que aparece no código-fonte de um site público está publicado,
    * ainda que nenhuma página o exiba.
    */
-  whatsapp: process.env.NEXT_PUBLIC_WHATSAPP ?? "5562999961365",
+  whatsapp: process.env.NEXT_PUBLIC_WHATSAPP || "5562999961365",
   /**
    * WhatsApp dos cursos — o número pessoal do médico, e não o da secretaria.
    *
@@ -100,7 +104,7 @@ export const site = {
    * Este número aparece no código-fonte do site, como qualquer outro aqui. É
    * uma decisão consciente de publicá-lo, não um descuido.
    */
-  whatsappCursos: process.env.NEXT_PUBLIC_WHATSAPP_CURSOS ?? "5562999758034",
+  whatsappCursos: process.env.NEXT_PUBLIC_WHATSAPP_CURSOS || "5562999758034",
   whatsappMessage:
     "Olá! Encontrei o site do Dr. José Victor e gostaria de agendar uma consulta particular.",
   whatsappMessagePlanos:

@@ -91,7 +91,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html className={`${titulo.variable} ${texto.variable}`} lang="pt-BR" suppressHydrationWarning>
+    <html className={`${titulo.variable} ${texto.variable} dark`} lang="pt-BR" suppressHydrationWarning>
       <body>
         <ThemeProvider>
           <SoundProvider>

@@ -24,7 +24,7 @@ export function CtaSection({
   return (
     <section className={`relative mx-auto mt-28 px-5 sm:px-8 ${coluna ? "max-w-3xl" : "max-w-7xl"}`}>
       {/* Campo de cor cheia, e não mais um cartão claro no meio de cartões
-          claros: é o convite principal da página e o único bloco escuro dela. */}
+          claros: é o convite principal da página e o único bloco verde dela. */}
       <div
         className={`cta-campo grid items-center gap-8 rounded-xl px-6 py-12 sm:px-12 ${
           coluna ? "" : "sm:py-16 lg:grid-cols-[1.4fr_1fr]"

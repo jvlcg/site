@@ -27,7 +27,7 @@ const RAIZ = path.resolve(import.meta.dirname, "..");
 const PASTA_ARTIGOS = path.join(RAIZ, "content/artigos");
 const SAIDA = path.join(RAIZ, "content/faq-oportunidades.md");
 
-const MODELO = process.env.ANTHROPIC_MODEL ?? "claude-haiku-4-5-20251001";
+const MODELO = process.env.ANTHROPIC_MODEL || "claude-haiku-4-5-20251001";
 /** Quantas perguntas novas pedir à IA por rodada. */
 const QUANTAS = 5;
 

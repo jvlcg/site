@@ -36,7 +36,7 @@ export async function GET(req: Request) {
   }
 
   const key = process.env.ANTHROPIC_API_KEY;
-  const model = process.env.ANTHROPIC_MODEL ?? DEFAULT_MODEL;
+  const model = process.env.ANTHROPIC_MODEL || DEFAULT_MODEL;
   if (!key) {
     return json({
       ia: false,
@@ -123,7 +123,7 @@ export async function POST(req: Request) {
         "anthropic-version": "2023-06-01",
       },
       body: JSON.stringify({
-        model: process.env.ANTHROPIC_MODEL ?? DEFAULT_MODEL,
+        model: process.env.ANTHROPIC_MODEL || DEFAULT_MODEL,
         max_tokens: 400,
         system: [
           { type: "text", text: systemPrompt() },

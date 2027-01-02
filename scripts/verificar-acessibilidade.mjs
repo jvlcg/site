@@ -112,6 +112,8 @@ const problemas = [];
 try {
   const navegador = await chromium.launch();
   const ctx = await navegador.newContext({ viewport: { width: 1280, height: 900 } });
+  // o site abre no escuro; com TEMA=claro na frente do comando, confere o claro
+  if (process.env.TEMA === "claro") await ctx.addInitScript(() => localStorage.setItem("theme", "light"));
   const page = await ctx.newPage();
 
   for (let i = 0; i < 60; i++) {

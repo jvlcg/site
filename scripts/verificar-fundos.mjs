@@ -269,6 +269,8 @@ const problemas = [];
  */
 async function comAba(navegador, opcoes, trabalho) {
   const ctx = await navegador.newContext(opcoes);
+  // o site abre no escuro; com TEMA=claro na frente do comando, confere o claro
+  if (process.env.TEMA === "claro") await ctx.addInitScript(() => localStorage.setItem("theme", "light"));
   const page = await ctx.newPage();
 
   // espera o servidor responder

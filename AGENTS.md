@@ -83,6 +83,7 @@ Duas coisas ainda valem:
 | `alt=""` nas capas de aula (`components/cursos/Capa.tsx`) | **correto.** A imagem fica ao lado do próprio título; com texto alternativo o leitor de tela anunciaria a mesma frase duas vezes |
 | a cena 3D dos heróis só monta depois que o visitante mexe o mouse, rola ou toca | **é o portão que sustenta o site.** `components/three/` não é código morto: `ThreeScene` está em `app/page.tsx` e no `PageHero` (também estava na antiga página de cannabis medicinal, removida). Montada de imediato, ela leva o bloqueio da thread principal de 163 ms para **12.518 ms** — praticamente todo o custo do site. Adiar só para depois do `load` já foi tentado: o desktop caiu de 97 para 59. Até o gesto, o que aparece é o degradê animado de `lib/fundos.ts` |
 | nenhum `filter: blur()` nas camadas de fundo | **medido.** Três desfoques de tela cheia custaram 16 pontos de Lighthouse (97→81 desktop, 78→63 celular) |
+| a cena 3D da home sem efeito de brilho (*bloom*) no tema escuro | **medido.** O brilho de tela cheia pesava 93 KB a mais e, em máquina que desenha sem placa de vídeo, derrubava a cena de 40 para 8 quadros por segundo e travava a página por 3 segundos. No lugar dele, cada ponto tem um halo desenhado |
 | títulos de artigo acima de 60 caracteres | **tolerado de propósito.** É manchete escrita pelo médico; encurtar piora o site para quem lê. Só os rótulos de página de serviço foram encurtados |
 | nenhuma página de cannabis medicinal, nem item de menu, mesmo com artigos sobre o tema no blog | **decisão do médico (dez/2026): CRM e CFM estão fiscalizando a publicidade desse tema.** A menção sobrou em `/clinica-medica` (um serviço) e em `/sobre` (uma frase em primeira pessoa), e em nenhum outro lugar: sem rótulo no menu, sem `availableService` no Schema, sem grupo em `lib/auto-links.ts`, sem entrada em `content/paginas.ts`. `/cannabis-medicinal` e `/medicina-endocanabinoide` dão 301 para `/clinica-medica`. **Não repor nada disso sem ele pedir** |
 
@@ -121,6 +122,9 @@ npm run verificar-acessibilidade   teclado, foco visível, leitor de tela
 Precisam de `npm run build` antes, e do Playwright instalado na máquina (não é
 dependência do projeto, de propósito — a Vercel não deve baixar um navegador a
 cada build).
+
+`verificar-fundos` e `verificar-acessibilidade` abrem o site no tema escuro, que é
+o padrão. Com `TEMA=claro` na frente do comando, conferem o claro.
 
 ## 7. Onde dá para melhorar, e com qual folga
 
@@ -169,6 +173,11 @@ o "ar de site feito por IA". Não reponha, por mais que pareça melhoria:
 - texto ou foto que surge, encolhe ou desbota, ao abrir a página ou ao rolar.
   Esconder o título até a fonte chegar custava de 0,6 a 0,9 s de LCP, e o topo
   desbotado parecia defeito. A única entrada é a da troca de página
+
+**O tema escuro é o padrão.** Pedido do médico (jan/2027): quem entra vê o escuro,
+seja qual for o tema do aparelho, e muda no botão do topo. A escolha fica
+guardada. O `<html>` já sai do servidor com a classe `dark`, senão quem bloqueia
+cookies ou JavaScript vê o site claro. Mudança visual se confere nos dois temas.
 
 Cores, cantos e fontes saem dos tokens no topo de `app/globals.css`. Títulos em
 Newsreader, texto em Source Sans 3 (`display: "optional"` no texto é medido).

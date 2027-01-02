@@ -1,32 +1,40 @@
 "use client";
 
 import { Canvas, useFrame } from "@react-three/fiber";
-import dynamic from "next/dynamic";
 import { useTheme } from "next-themes";
 import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import * as THREE from "three";
 import { useTilt, type TiltRef } from "./useTilt";
 
 /**
- * Rede neural / sinapses — assinatura visual do site. Nós e conexões em 3D com
- * SINAIS pulsando pelas arestas, brilho aditivo + bloom (desktop/tablet) e
- * reação a mouse / toque / giroscópio. Cenografia procedural (sem assets).
+ * Rede neural / sinapses — assinatura visual do site. Conexões em 3D com
+ * SINAIS pulsando pelas arestas, com halo no tema escuro, e reação a mouse /
+ * toque / giroscópio. Cenografia procedural (sem assets).
  */
 
 /**
- * O brilho é carregado à parte, e só por quem o vê — são 364 KB.
- * Ver o comentário em `BrilhoNeural.tsx`.
+ * `brilho` é a opacidade dos pontos. Abaixo de 1024 px o texto fica em cima da
+ * rede, e um ponto forte passando atrás do parágrafo baixava o contraste da
+ * letra para 3:1.
  */
-const BrilhoNeural = dynamic(() => import("./BrilhoNeural").then((m) => m.BrilhoNeural), {
-  ssr: false,
-});
-
-type Tier = { nodes: number; signals: number; dpr: [number, number]; bloom: boolean };
+type Tier = { nodes: number; signals: number; dpr: [number, number]; brilho: number };
 
 function tierFor(width: number): Tier {
-  if (width < 768) return { nodes: 60, signals: 26, dpr: [1, 1.3], bloom: false };
-  if (width < 1024) return { nodes: 84, signals: 36, dpr: [1, 1.6], bloom: true };
-  return { nodes: 112, signals: 52, dpr: [1, 1.8], bloom: true };
+  if (width < 768) return { nodes: 60, signals: 26, dpr: [1, 1.3], brilho: 0.5 };
+  if (width < 1024) return { nodes: 84, signals: 36, dpr: [1, 1.6], brilho: 0.5 };
+  return { nodes: 112, signals: 52, dpr: [1, 1.8], brilho: 1 };
+}
+
+/** Um ponto redondo de borda macia. Sem textura, o `points` desenha quadrados. */
+function pontoMacio(paradas: [posicao: number, opacidade: number][]): THREE.CanvasTexture {
+  const c = document.createElement("canvas");
+  c.width = c.height = 64;
+  const ctx = c.getContext("2d")!;
+  const g = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+  paradas.forEach(([posicao, opacidade]) => g.addColorStop(posicao, `rgba(255,255,255,${opacidade})`));
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 64, 64);
+  return new THREE.CanvasTexture(c);
 }
 
 function fibSphere(n: number, r: number): THREE.Vector3[] {
@@ -43,11 +51,9 @@ function fibSphere(n: number, r: number): THREE.Vector3[] {
 
 function Network({ dark, tilt, tier }: { dark: boolean; tilt: RefObject<TiltRef>; tier: Tier }) {
   const group = useRef<THREE.Group>(null);
-  const nodesRef = useRef<THREE.InstancedMesh>(null);
-  const signalsRef = useRef<THREE.Points>(null);
   const matRef = useRef<THREE.LineBasicMaterial>(null);
 
-  const { nodes, edges, edgePairs, signalPos, signals, tmp } = useMemo(() => {
+  const { edges, edgePairs, signalPos, signalGeo, signals } = useMemo(() => {
     const outer = fibSphere(tier.nodes, 1.7);
     outer.forEach((p) => p.multiplyScalar(0.85 + Math.random() * 0.28));
     // núcleo interno para dar profundidade
@@ -70,49 +76,23 @@ function Network({ dark, tilt, tier }: { dark: boolean; tilt: RefObject<TiltRef>
       t: Math.random(),
       speed: 0.25 + Math.random() * 0.6,
     }));
+    const signalPos = new Float32Array(tier.signals * 3);
     return {
-      nodes,
       edges: new Float32Array(linePos),
       edgePairs: pairs,
-      signalPos: new Float32Array(tier.signals * 3),
+      signalPos,
+      // uma geometria só: o sinal e o halo dele andam juntos
+      signalGeo: new THREE.BufferGeometry().setAttribute("position", new THREE.BufferAttribute(signalPos, 3)),
       signals,
-      tmp: new THREE.Object3D(),
     };
   }, [tier]);
 
   // No tema claro as cores são bem mais escuras: sobre fundo quase branco, um
   // teal claro some. O escuro pode usar tons luminosos porque o fundo é grafite.
   const accent = dark ? new THREE.Color("#2dd4bf") : new THREE.Color("#0f766e");
-  const node = dark ? new THREE.Color("#5eead4") : new THREE.Color("#0d5c55");
 
-  // textura circular suave para os sinais (evita pontos quadrados)
-  const sprite = useMemo(() => {
-    const c = document.createElement("canvas");
-    c.width = c.height = 64;
-    const ctx = c.getContext("2d")!;
-    const g = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
-    g.addColorStop(0, "rgba(255,255,255,1)");
-    g.addColorStop(0.4, "rgba(255,255,255,0.7)");
-    g.addColorStop(1, "rgba(255,255,255,0)");
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, 64, 64);
-    const tex = new THREE.CanvasTexture(c);
-    return tex;
-  }, []);
-
-  // posiciona os nós instanciados uma vez
-  useMemo(() => {
-    const mesh = nodesRef.current;
-    if (!mesh) return;
-    nodes.forEach((p, i) => {
-      tmp.position.copy(p);
-      const s = 0.9 + (i % 7 === 0 ? 1.6 : 0);
-      tmp.scale.setScalar(s);
-      tmp.updateMatrix();
-      mesh.setMatrixAt(i, tmp.matrix);
-    });
-    mesh.instanceMatrix.needsUpdate = true;
-  }, [nodes, tmp]);
+  const sprite = useMemo(() => pontoMacio([[0, 1], [0.4, 0.7], [1, 0]]), []);
+  const halo = useMemo(() => pontoMacio([[0, 0.5], [0.3, 0.2], [0.65, 0.05], [1, 0]]), []);
 
   useFrame((state, delta) => {
     const g = group.current;
@@ -138,11 +118,10 @@ function Network({ dark, tilt, tier }: { dark: boolean; tilt: RefObject<TiltRef>
         signalPos[i * 3 + 1] = THREE.MathUtils.lerp(a.y, b.y, s.t);
         signalPos[i * 3 + 2] = THREE.MathUtils.lerp(a.z, b.z, s.t);
       }
-      const geo = signalsRef.current?.geometry;
-      if (geo) (geo.attributes.position as THREE.BufferAttribute).needsUpdate = true;
+      signalGeo.attributes.position.needsUpdate = true;
     }
 
-    if (matRef.current) matRef.current.opacity = dark ? 0.16 : 0.5;
+    if (matRef.current) matRef.current.opacity = dark ? 0.28 : 0.5;
   });
 
   return (
@@ -151,32 +130,45 @@ function Network({ dark, tilt, tier }: { dark: boolean; tilt: RefObject<TiltRef>
         <bufferGeometry>
           <bufferAttribute attach="attributes-position" args={[edges, 3]} />
         </bufferGeometry>
-        <lineBasicMaterial ref={matRef} color={accent} transparent opacity={dark ? 0.18 : 0.5} />
+        {/* sem `depthWrite`, a linha não recorta um risco no ponto que passa sobre ela;
+            sem `toneMapped`, no escuro, ela mantém o verde em vez de acinzentar */}
+        <lineBasicMaterial ref={matRef} color={accent} transparent opacity={dark ? 0.28 : 0.5} depthWrite={false} toneMapped={!dark} />
       </lineSegments>
 
-      <instancedMesh ref={nodesRef} args={[undefined, undefined, nodes.length]}>
-        <sphereGeometry args={[0.022, 12, 12]} />
-        <meshBasicMaterial color={node} toneMapped={false} />
-      </instancedMesh>
+      {/*
+        O brilho em volta de cada sinal, só no escuro: um ponto maior e mais
+        fraco atrás dele. Antes era um `Bloom` de tela cheia, que com o escuro
+        de padrão passaria a custar 93 KB e, em máquina que desenha sem placa de
+        vídeo, 8 quadros por segundo no lugar de 40.
+      */}
+      {dark && (
+        <points geometry={signalGeo}>
+          <pointsMaterial
+            color="#2dd4bf"
+            map={halo}
+            size={0.5}
+            sizeAttenuation
+            transparent
+            opacity={tier.brilho}
+            depthWrite={false}
+            toneMapped={false}
+          />
+        </points>
+      )}
 
-      <points ref={signalsRef}>
-        <bufferGeometry>
-          <bufferAttribute attach="attributes-position" args={[signalPos, 3]} />
-        </bufferGeometry>
+      {/*
+        Mistura comum, e não aditiva: somar luz estourava a cor onde dois pontos
+        se cruzam e, no tema claro, deixava o ponto invisível.
+      */}
+      <points geometry={signalGeo} renderOrder={1}>
         <pointsMaterial
           color={dark ? "#a5fbec" : "#0f766e"}
           map={sprite}
           size={0.16}
           sizeAttenuation
           transparent
+          opacity={tier.brilho}
           depthWrite={false}
-          /*
-            Mistura aditiva soma luz: no escuro isso acende o sinal, mas sobre
-            fundo claro somar luz ao branco dá branco — o pulso ficava
-            literalmente invisível. É o mesmo tratamento que ParticlesCanvas e
-            WaveCanvas já faziam.
-          */
-          blending={dark ? THREE.AdditiveBlending : THREE.NormalBlending}
           toneMapped={false}
         />
       </points>
@@ -187,20 +179,12 @@ function Network({ dark, tilt, tier }: { dark: boolean; tilt: RefObject<TiltRef>
 export default function NeuralCanvas() {
   const { resolvedTheme } = useTheme();
   const dark = resolvedTheme !== "light";
-  /**
-   * Para o brilho, exigimos o tema resolvido como escuro — e não "diferente de
-   * claro". Enquanto o `next-themes` não decide, `resolvedTheme` é indefinido:
-   * a regra frouxa dava "escuro" nesse intervalo, o componente do brilho
-   * montava por um instante e os 364 KB eram baixados mesmo por quem estava em
-   * tema claro. Para as cores a regra frouxa serve — o padrão do site é
-   * escuro, e um piscar de cor não custa nada.
-   */
-  const escuroConfirmado = resolvedTheme === "dark";
   const tilt = useTilt();
   const wrap = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(true);
-  const tier =
-    typeof window !== "undefined" ? tierFor(window.innerWidth) : { nodes: 112, signals: 52, dpr: [1, 1.8] as [number, number], bloom: true };
+  // fixado na chegada: recalculado a cada render, a rede era sorteada de novo ao
+  // trocar o tema ou ao voltar para o topo
+  const [tier] = useState(() => tierFor(typeof window === "undefined" ? 1280 : window.innerWidth));
 
   // pausa o loop quando fora do viewport ou aba oculta (economia de CPU/GPU/bateria)
   useEffect(() => {
@@ -234,11 +218,6 @@ export default function NeuralCanvas() {
     >
       <ambientLight intensity={0.6} />
       <Network dark={dark} tilt={tilt} tier={tier} />
-      {/*
-        Bloom é brilho: só faz sentido onde há escuridão para contrastar — e
-        só é baixado por quem cai nessa condição. Ver `BrilhoNeural`.
-      */}
-      {tier.bloom && escuroConfirmado && <BrilhoNeural />}
     </Canvas>
     </div>
   );
